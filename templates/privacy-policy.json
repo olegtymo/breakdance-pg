@@ -1,0 +1,277 @@
+{
+  "root": {
+    "id": 1,
+    "data": {
+      "type": "root",
+      "properties": []
+    },
+    "children": [
+      {
+        "id": 114,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "background": {
+                "type": null,
+                "image": null,
+                "overlay": null,
+                "image_settings": {
+                  "size": null
+                },
+                "image_hover": null,
+                "image_dynamic_meta": null,
+                "color": null,
+                "color_hover": null
+              },
+              "layout": {
+                "vertical_align": {
+                  "breakpoint_base": null
+                },
+                "horizontal": {
+                  "align": {
+                    "breakpoint_base": "flex-start"
+                  },
+                  "vertical_align": {
+                    "breakpoint_base": "flex-end"
+                  },
+                  "vertical_at": null
+                },
+                "gap": {
+                  "breakpoint_base": {
+                    "number": 20,
+                    "unit": "px",
+                    "style": "20px"
+                  }
+                }
+              },
+              "spacing": {
+                "padding": {
+                  "breakpoint_base": {
+                    "bottom": {
+                      "number": 10,
+                      "unit": "px",
+                      "style": "10px"
+                    },
+                    "top": {
+                      "number": 20,
+                      "unit": "px",
+                      "style": "20px"
+                    }
+                  }
+                }
+              },
+              "size": {
+                "height": null,
+                "min_height": {
+                  "breakpoint_base": {
+                    "number": 300,
+                    "unit": "px",
+                    "style": "300px"
+                  }
+                }
+              }
+            },
+            "meta": {
+              "friendlyName": "Breadcrumbs (Automatic)"
+            },
+            "settings": {
+              "advanced": {
+                "classes": [
+                  "breadcrumbSection"
+                ]
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 111,
+            "data": {
+              "type": "EssentialElements\\Heading",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "[breakdance_dynamic field='site_title'  afterContent=' Privacy Policy']",
+                    "tags": "h1",
+                    "text_dynamic_meta": {
+                      "field": {
+                        "category": "Site Info",
+                        "subcategory": "",
+                        "label": "Site Title",
+                        "slug": "site_title",
+                        "returnTypes": [
+                          "string"
+                        ],
+                        "defaultAttributes": [],
+                        "controls": [
+                          {
+                            "slug": "advanced",
+                            "label": "Advanced",
+                            "children": [
+                              {
+                                "slug": "beforeContent",
+                                "label": "Prepend",
+                                "children": [],
+                                "options": {
+                                  "type": "text",
+                                  "layout": "vertical"
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              },
+                              {
+                                "slug": "afterContent",
+                                "label": "Append",
+                                "children": [],
+                                "options": {
+                                  "type": "text",
+                                  "layout": "vertical"
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              },
+                              {
+                                "slug": "truncate",
+                                "label": "Limit Characters",
+                                "children": [],
+                                "options": {
+                                  "type": "number",
+                                  "layout": "vertical"
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              },
+                              {
+                                "slug": "fallback",
+                                "label": "Fallback",
+                                "children": [],
+                                "options": {
+                                  "type": "text",
+                                  "layout": "vertical",
+                                  "textOptions": {
+                                    "multiline": false
+                                  }
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              }
+                            ],
+                            "options": {
+                              "type": "section",
+                              "sectionOptions": {
+                                "type": "popout"
+                              }
+                            },
+                            "enableMediaQueries": false,
+                            "enableHover": false
+                          }
+                        ],
+                        "proOnly": true
+                      },
+                      "shortcode": "[breakdance_dynamic field='site_title'  afterContent=' Privacy Policy']",
+                      "attributes": {
+                        "advanced": {
+                          "beforeContent": null,
+                          "afterContent": " Privacy Policy"
+                        }
+                      }
+                    }
+                  }
+                },
+                "design": {
+                  "typography": null
+                },
+                "settings": {
+                  "advanced": {
+                    "classes": [
+                      "breadcrumbSection__Heading"
+                    ]
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 114
+          },
+          {
+            "id": 116,
+            "data": {
+              "type": "EssentialElements\\Breadcrumbs",
+              "properties": {
+                "content": {
+                  "breadcrumbs": {
+                    "integration": "yoast"
+                  }
+                },
+                "design": {
+                  "container": {
+                    "width": {
+                      "number": 100,
+                      "unit": "%",
+                      "style": "100%"
+                    }
+                  },
+                  "typography": null
+                },
+                "settings": {
+                  "advanced": {
+                    "classes": [
+                      "breadcrumbSection__content"
+                    ]
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 114
+          }
+        ],
+        "_parentId": 1
+      },
+      {
+        "id": 102,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "layout": {
+                "gap": {
+                  "breakpoint_base": {
+                    "number": 20,
+                    "unit": "px",
+                    "style": "20px"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 109,
+            "data": {
+              "type": "EssentialElements\\RichText",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "<p>For each visitor to our website, our Web server automatically recognizes only the consumer's domain name, but not the e-mail address (where possible). If you wish to subscribe to our mailing list, you can submit your email address directly by opting-in on our toolbox page or communicating with us via email. Otherwise, we may only aggregate information on what pages our consumers access or visit.</p><p>While interacting with our website, you may voluntarily submit personal information to [Name of Company]. By providing such information through our website, you agree that we may utilize that information to provide you with requested or relevant services. We will take reasonable efforts to maintain the security of information you provide to us through our website, but by submitting information through our website you acknowledge that you are ultimately responsible for the information you provide.</p><p>We have created this Privacy Policy, which applies to each and every [Name of Company] webpage, in order to disclose our information gathering and dissemination practices. We are committed to keeping any and all personal information collected of those individuals that visit our website and make use of our online facilities and services accurate, confidential, secure and private. You agree to this Privacy Policy, in its entirety, when you: (1) access or use this website; (2) select, order, register, or subscribe to any of the services, information, products, materials, courses, and/or resources (collectively, “Services”) offered on this website by clicking on item presented and/or submitting personal information; and/or (3) give your express consent to the terms of this Privacy Policy. If you do not agree with the terms and conditions of our Privacy Policy, please do not use or access this website. In addition, your continued use of our website following the posting of any updates or changes to the terms of this Privacy Policy shall mean that you are in agreement and accept such changes.</p><p><strong>Please read this Privacy Policy before using this site or submitting any personal information. If you do not agree to this Privacy Policy, you should not use or access our site.</strong></p><p><strong>1. Information We Collect</strong></p><p>We may collect and may make use of personal information to assist in the operation of this Website and to ensure delivery of the Services you need and request. At times, we may find it necessary to use personally identifiable information as a means to keep you informed of other possible Services that may be available to you from us. We may also be in contact with you with regards to completing surveys and/or questionnaires related to your opinion of current or potential future Services that may be offered.</p><p>If you have opted in, we may also use your phone number to send marketing and promotional SMS text messages, service-related updates, and other communications in accordance with your consent.</p><p><strong>A. Personally Identifiable Information</strong></p><p>Voluntary submissions of personally identifiable information can occur for various reasons, such as if you request to receive information about our Services, subscribe to one of our mailing lists, or purchase any Services.</p><p>We collect personally identifiable information, like names, addresses, phone numbers, email addresses, and IP addresses. You are responsible for ensuring the accuracy of the personal information that you submit to us.</p><p>We will only use your personal information for the following purposes: (1) to deliver the Services to you that you have requested; (2) to validate your compliance with the Terms and Conditions of use of this Website and the terms of this Privacy Policy; (3) to verify accounts and activity, and to monitor suspicious or fraudulent activity; (4) to reach you, when necessary, regarding your use of the Website or Services; (5) for content improvement and feedback purposes; (6) where required by law or where we believe it is necessary to protect our legal rights, interests, and the interests of others; and (7) as additionally described herein to better serve you.</p><p>In addition, we may use personal information about you for other purposes that are disclosed to you at the time we collect the information and/or with your consent.</p><p><strong>B. Non-Personally Identifiable Information</strong></p><p>For each visitor to our Website, our Web server automatically recognizes only the consumer’s domain name, but not the e-mail address (where possible).</p><p>We also may collect various types of non-personally identifiable information to help us make your experience more enjoyable, measure site activity to identify future improvements that should be made, and compile aggregate data on what pages are accessed or visited, to help serve site visitors better. For example, we may use such data to tailor our advertisements, develop proper survey questions, and improve our Services. We may also use your IP address to gather broad demographic information, help prevent fraud and help diagnose problems with our server.</p><p>If you visit this Website with an open ID (such as Facebook), you may also be sharing and integrating data with third-party social media sites, and we may track aggregate data about the number of visits to this Website with an open ID, the number of items “liked” on this Website, or items on this Website that you choose to share with a third-party social media site.</p><p>Additionally, some of our Services are interactive and may request that you submit health-related information; however, we do not associate such health information with personally identifiable information you may have provided (such as for purposes of registering for events or purchasing products).</p><p><strong>2. Relationship with Third Parties</strong></p><p><strong>A. Information Sharing / Advertisements</strong></p><p>This Website may use the Google AdWords remarketing service to advertise on third party websites (including Google) to previous visitors to this or other of our Websites. It could mean that we advertise to previous visitors who haven’t completed a task on our site, for example using the contact form to make an inquiry. This could be in the form of an advertisement on the Google search results page, or a site in the Google Display Network. We may also develop relationships with other companies that we have specifically selected, to place ads on our Websites.</p><p>Third-party vendors, including Google, use cookies to display ads based on someone’s past visits to this or other of our Websites. You can set preferences for how Google advertises to you using the <a href=\"https://adssettings.google.com/authenticated?hl=en\"><u>Google Ad Preferences page</u></a>. By utilizing [Name of Company] website, you acknowledge and consent that [Name of Company] may use cookies to collect information about your use of its website. You also have the option to configure most web browsers to NOT accept cookies. However, be aware that disabling cookies may keep you from having access to some functions or services on our Website or the web-hosted software that runs on our Website.</p><p>You can set preferences for how Google advertises to you using the <a href=\"https://adssettings.google.com/authenticated?hl=en\"><u>Google Ad Preferences page</u></a>, and if you want to, you can<a href=\"https://adssettings.google.com/authenticated?hl=en\"><u> opt out of interest-based advertising entirely by cookie settings</u></a> or<a href=\"https://support.google.com/ads/answer/7395996?hl=en\"><u> permanently using a browser plugin</u></a>. Otherwise all e-mail will include the opportunity to opt-out of any and all correspondence from us automatically. Once you have opted-out, this will permanently remove your email from our servers, preventing us from sending you anything in the future unless a different email address is used. Persons who supply us with their telephone numbers via e-mail communications may receive telephone contact from us in response to the nature of their inquiry.</p><p>With respect to Ad Servers, we may develop relationships with other companies that we have specifically selected to place ads on our web pages. As a result of your visit to their website, ad server companies may collect information such as your domain type, your IP address and clickstream information. For further information, consult the privacy policies of the individual URLs you do business with from our site.</p><p><strong>B. Authorized Disclosures</strong></p><p>We reserve the right to disclose your information if required or authorized to do so by law, or in the good faith belief that such action is reasonably necessary to comply with legal process, respond to claims, or protect the rights, property or safety of [Name of Company] and its employees, visitors to our Website, or the public.</p><p><strong>C. Third party sharing</strong></p><p>No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. Information sharing to subcontractors in support services, such as customer service, is permitted. All other use case categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.</p><p><strong>3. Our Data Security Policy</strong></p><p>All collected information is stored in a technically and physically secure environment. Furthermore, access to this information is strictly limited, and the information is not accessible to the public. Our employees are dedicated to ensuring the security and privacy of all visitor information. To prevent unauthorized access, maintain data accuracy and ensure the correct use of information, we use appropriate industry standard procedures to safeguard the confidentiality of your personal information, such as firewall, encryption, token authentication, application proxies, monitoring technology, and adaptive analysis of network traffic to track abuse of our network and its data.</p><p>In addition, we have appropriate security measures in place in our physical facilities as well to protect against the loss, misuse or alteration of information that we have collected from you on our Website.</p><p>Please be advised that, although we take every reasonable technological precaution available to protect your data, no data transmission over the Internet can be guaranteed to be 100% secure. Please ensure that you take all necessary precautions to protect your personal information while online.</p><p><strong>4. Subscribing, Updating, Or Removing Your Personal Information</strong></p><p>By submitting your email address on this Website, you agree to receive email from us. You can also subscribe to our mailing list by opting-in on our Contact page or communicating with us via email.</p><p>By submitting your email address, you also agree to allow us to use your email address for custom audience targeting on sites like Facebook, where we display custom advertising to specific people who have opted-in to receive communications from us.</p><p>If you are a subscriber to one of our mailing lists, you can customize your information and the mailing lists you have subscribed to, or stop receiving future communications, at any time by simply clicking the link called “Unsubscribe” or “Manage Preferences” at the bottom of any email you receive from us. That will take you to a preferences center where you can update your information and communication preferences. Once you have opted-out, this will permanently remove your email from our servers, preventing us from ever sending you anything in the future unless a different email address is used. Persons who supply us with their telephone numbers via e-mail communications may receive telephone contact from us in response to the nature of their inquiry.</p><p>If you have registered or subscribed with us and you no longer want us to use your registration information to provide the Services to you, you may close your account.</p><p>If you have questions about the use, amendment, or deletion of personal information that you have provided to us, want to prevent your information from being used for purposes other than those for which it was originally collected or if you would like to opt out of future communications from us, you can contact us using the information below in the Contacting Us section.</p><p>To unsubscribe from a third-party service, you must contact that third party directly.</p><p>We reserve the right to retain any data that we are required to maintain under applicable laws. You may also have other rights under applicable federal, state, or local laws.</p><p><strong>5. Children’s Privacy</strong></p><p>This Website is not intended for children, nor is it targeted at children under the age of thirteen (13). Due to the age restrictions of this Website, none of the information obtained by this Website falls within the Children’s Online Privacy Protection Rule (COPPA) and we do not knowingly intend to collect personally identifiable information from children. If your minor child has provided us with personally identifiable information, you may contact us at the phone number or mailing address listed in the Contacting Us section if you want this information deleted from our records. We will then make reasonable efforts to remove your child’s information from the database that stores the information.</p><p><strong>6.</strong> <strong>Jurisdiction Specific Provisions</strong></p><p><strong>A. California Residents</strong></p><p>FOR RESIDENTS OF CALIFORNIA ONLY. The California Online Privacy Protection Act (CalOPPA) requires certain businesses to disclose policies regarding the sharing of certain categories of personal information with third parties. If you are a California resident and have provided personal information to us, you may request information regarding the disclosure of certain categories of personal information to third parties for their direct marketing purposes during the preceding calendar year.</p><p>You may submit such a request by emailing us at the address listed in the Contact Us section below.</p><p><strong>B. Visitors Outside of the United States</strong></p><p>We are located in the United States.&nbsp; The personal information that you provide to us is stored on servers located in the United States. If you are located in another jurisdiction, you should be aware that in order to provide the Services to you, we must transfer your personal information to the United States where it will be stored and processed in accordance with this Privacy Policy. We may transfer your information outside the United States to service providers with operations in other countries. By using the Services, you consent to such collection, storage and processing in the United States and elsewhere, though the United States and other jurisdictions may not afford the same level of data protection as considered adequate in your own country. We will take reasonable steps to protect your personal information. Note that your personal information may be available to the United States government or its agencies under legal process made in the United States.</p><p><strong>C. Visitors from the European Economic Area (“EEA”)</strong></p><p>If you are an individual in the EEA who is visiting this Website or using Services, know that we collect, store, use and otherwise process your personal information as described in this Privacy Policy, where we have legal bases under the applicable EU legislation (General Data Protection Regulation). The legal bases depend on the Services you use and how you use them and include where: (i) necessary for providing and improving the Services, offering you content and advertising and other personalized features that may be of interest to you, and providing customer support; (ii) necessary to perform our contractual obligations with you; (iii) you have consented to the processing; (iv) you have expressly made the information public on the Website, such as in a message board or other public forum; (v) necessary to protect our legitimate business interests and legal rights, and comply with legal obligations such as laws, regulations, or court orders; and (vi) necessary to protect your vital interests, or those of others.</p><p>If you are a visitor from the EEA, you have the following rights: (i) the right to be informed about what personal information is being processed, why, and to who else your information may be passed; (ii) the right to access personal information we have about you, (iii) the right to have your personal information corrected or amended, if what is held is incorrect in some way; (iv) the right to ask for your personal information to be deleted, in circumstances such as if the information is no longer required for the purposes it was collected, or you have withdrawn specific consent (however a withdrawal does not affect the lawfulness of processing of your personal data that occurred prior to the date of withdrawal); (v) the right to ask for a temporary halt to processing of personal information, such as in the case where a dispute or legal case has to be concluded; (vi) the right to receive the personal information you provided us, in a structured, commonly used and machine-readable format; (vii) the right to object to our processing of your personal information (and we will discontinue such processing unless we have compelling legitimate grounds to continue); (viii) the right to not be subject to a decision based solely on automated processing.</p><p><strong>7. Contacting Us</strong></p><p>If you need to contact us, you can email us at [designated company email] or write to us at [company address] or phone us at [company phone number].</p><p>We strive to provide excellent Services. If you have any questions about this Website, this Privacy Policy or our practices, please feel free to contact us using one of the methods listed above.</p><p><strong>8.</strong> <strong>Terms and Conditions</strong></p><p>Please read the Terms and Conditions (“Terms”) carefully to understand other terms and conditions that govern your use of this Website. The Terms are hereby incorporated by reference as part of this Privacy Policy.</p><p><strong>9. Severability</strong></p><p>If any part of this Privacy Policy is held invalid or unenforceable, that portion shall be construed in a manner consistent with applicable law to reflect, as nearly as possible, the original intentions of the parties, and the remaining portions shall remain in full force and effect.</p><p><strong>10. Revisions to Privacy Policy</strong></p><p>Any information that is collected on this or other of our Websites is covered by the Privacy Policy in effect at the time such information is collected. We reserve the right to change or modify this Privacy Policy and any of our Services from time to time, and changes will be effective upon being posted unless we advise otherwise. If we make any material changes to this Privacy Policy, we will notify you of those changes by posting them on this Website or by sending you an email or other notification, and we will update the “Last Revised” date above to indicate when those changes were made.</p><p>11. Disclaimer: By filling out forms on a [Name of Company] website, you are opting in to receive communications from[Name of Company]. If you provide your name, phone number, email address, or other personal information, you acknowledge and consent that [Name of Company] may use this information to contact you, including sending <strong>marketing and promotional communications</strong>, service information, appointment updates, emails, newsletters, and/or telephone or text message communications regarding our products and services.</p><p>Message frequency may vary. Message and data rates may apply for SMS communications. You may opt out of marketing or promotional communications at any time by replying <strong>STOP</strong> to any text message, clicking the unsubscribe link in emails, or by contacting [Name of Company] by email or in writing.</p><p>In the event of a data breach, [Name of Company] will make reasonable efforts to notify affected individuals within 72 hours of becoming aware of the breach.</p><p><br>Copyright [Name of Company] All rights reserved.</p>"
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 102
+          }
+        ],
+        "_parentId": 1
+      }
+    ]
+  },
+  "_nextNodeId": 117,
+  "status": "exported"
+}

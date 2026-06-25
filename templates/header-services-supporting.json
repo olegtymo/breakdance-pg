@@ -1,0 +1,650 @@
+{
+    "element": {
+        "id": 315,
+        "data": {
+            "type": "EssentialElements\\MenuCustomDropdown",
+            "properties": {
+                "content": {
+                    "content": {
+                        "text": "Services",
+                        "custom_width": 500,
+                        "link": null
+                    }
+                },
+                "design": {
+                    "advanced": {
+                        "disable_desktop_styles_at": null
+                    },
+                    "layout_v2": {
+                        "layout": "vertical",
+                        "v_gap": {
+                            "breakpoint_base": {
+                                "number": 20,
+                                "unit": "px",
+                                "style": "20px"
+                            }
+                        },
+                        "h_gap": {
+                            "breakpoint_base": {
+                                "number": 10,
+                                "unit": "px",
+                                "style": "10px"
+                            }
+                        },
+                        "g_items_per_row": {
+                            "breakpoint_base": 2
+                        },
+                        "advanced": {
+                            "use_original_item_dimensions": false,
+                            "item_vertical_alignment": {
+                                "breakpoint_base": "start"
+                            }
+                        }
+                    }
+                },
+                "settings": {
+                    "advanced": {
+                        "css": {
+                            "breakpoint_tablet_portrait": "%%SELECTOR%% .breakdance-dropdown-custom-content{\n  padding-right: 20px;\n  gap: 20px;\n}"
+                        },
+                        "classes": [
+                            "services-custom-dropdown"
+                        ]
+                    }
+                }
+            }
+        },
+        "children": [
+            {
+                "id": 314,
+                "data": {
+                    "type": "EssentialElements\\Div",
+                    "properties": {
+                        "settings": {
+                            "advanced": {
+                                "classes": [
+                                    "custom-nav-dropdown"
+                                ],
+                                "wrapper": null,
+                                "css": {
+                                    "breakpoint_tablet_portrait": null
+                                }
+                            }
+                        },
+                        "design": {
+                            "layout_v2": {
+                                "layout": "vertical",
+                                "v_vertical_align": {
+                                    "breakpoint_base": "center"
+                                },
+                                "v_align": {
+                                    "breakpoint_base": null
+                                },
+                                "v_gap": {
+                                    "breakpoint_base": {
+                                        "number": 10,
+                                        "unit": "px",
+                                        "style": "10px"
+                                    }
+                                }
+                            },
+                            "container": {
+                                "width": {
+                                    "breakpoint_base": {
+                                        "number": 100,
+                                        "unit": "%",
+                                        "style": "100%"
+                                    }
+                                },
+                                "padding": {
+                                    "padding": {
+                                        "breakpoint_tablet_portrait": {
+                                            "right": null,
+                                            "top": null,
+                                            "left": null,
+                                            "bottom": null
+                                        }
+                                    }
+                                }
+                            },
+                            "spacing": {
+                                "margin_bottom": null
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "Custom Nav Dropdown"
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 325,
+                        "data": {
+                            "type": "EssentialElements\\Div",
+                            "properties": {
+                                "design": {
+                                    "layout_v2": {
+                                        "layout": "horizontal",
+                                        "h_align": {
+                                            "breakpoint_base": "space-between"
+                                        },
+                                        "h_gap": {
+                                            "breakpoint_base": {
+                                                "number": 5,
+                                                "unit": "px",
+                                                "style": "5px"
+                                            }
+                                        },
+                                        "h_vertical_align": {
+                                            "breakpoint_base": "center"
+                                        }
+                                    },
+                                    "container": {
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 100,
+                                                "unit": "%",
+                                                "style": "100%"
+                                            }
+                                        },
+                                        "padding": null
+                                    }
+                                },
+                                "meta": {
+                                    "friendlyName": "Heading Box"
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 478,
+                                "data": {
+                                    "type": "EssentialElements\\TextLink",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "link": {
+                                                    "type": "url",
+                                                    "url": "/service-title"
+                                                },
+                                                "text": "Service Title"
+                                            }
+                                        },
+                                        "settings": {
+                                            "advanced": {
+                                                "classes": [],
+                                                "css": {
+                                                    "breakpoint_base": "%%SELECTOR%% {\n  \n}"
+                                                }
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "typography": {
+                                                    "custom": {
+                                                        "customTypography": {
+                                                            "advanced": {
+                                                                "decoration": {
+                                                                    "line": {
+                                                                        "breakpoint_base": []
+                                                                    },
+                                                                    "underline_offset": {
+                                                                        "breakpoint_base": {
+                                                                            "number": 5,
+                                                                            "unit": "px",
+                                                                            "style": "5px"
+                                                                        }
+                                                                    },
+                                                                    "underline_offset_hover": null,
+                                                                    "color_hover": {
+                                                                        "breakpoint_base": "var(--hcl-brand-5)"
+                                                                    },
+                                                                    "style": {
+                                                                        "breakpoint_base": "solid"
+                                                                    },
+                                                                    "thickness": {
+                                                                        "breakpoint_base": {
+                                                                            "number": 2,
+                                                                            "unit": "px",
+                                                                            "style": "2px"
+                                                                        }
+                                                                    },
+                                                                    "color": {
+                                                                        "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                                    },
+                                                                    "style_hover": null,
+                                                                    "thickness_hover": null
+                                                                }
+                                                            },
+                                                            "fontSize": {
+                                                                "breakpoint_base": {
+                                                                    "number": "var(--menu-base-font-size)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--menu-base-font-size)"
+                                                                }
+                                                            },
+                                                            "fontSize_hover": null
+                                                        }
+                                                    }
+                                                },
+                                                "color": {
+                                                    "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                                },
+                                                "color_hover": {
+                                                    "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                                },
+                                                "effects": null
+                                            },
+                                            "lightbox": {
+                                                "background": null
+                                            },
+                                            "spacing": {
+                                                "margin_top": null
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 325
+                            },
+                            {
+                                "id": 326,
+                                "data": {
+                                    "type": "EssentialElements\\Icon",
+                                    "properties": {
+                                        "settings": {
+                                            "advanced": {
+                                                "classes": [
+                                                    "nav-arrow-trigger"
+                                                ]
+                                            }
+                                        },
+                                        "content": {
+                                            "content": {
+                                                "icon": {
+                                                    "id": 2112,
+                                                    "slug": "icon-down-chevron-svgrepo-com",
+                                                    "name": "down chevron svgrepo com",
+                                                    "svgCode": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" fill=\"#000000\" height=\"800px\" width=\"800px\" version=\"1.1\" id=\"Layer_1\" viewBox=\"0 0 407.437 407.437\" xml:space=\"preserve\">\r\n<polygon points=\"386.258,91.567 203.718,273.512 21.179,91.567 0,112.815 203.718,315.87 407.437,112.815 \"/>\r\n</svg>",
+                                                    "iconSetSlug": "uncategorized"
+                                                }
+                                            }
+                                        },
+                                        "design": {
+                                            "icon": {
+                                                "size": {
+                                                    "breakpoint_base": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "breakpoint_tablet_portrait": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    }
+                                                },
+                                                "style": null,
+                                                "background": null,
+                                                "background_hover": null,
+                                                "corners": null,
+                                                "color": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 325
+                            }
+                        ],
+                        "_parentId": 314
+                    },
+                    {
+                        "id": 320,
+                        "data": {
+                            "type": "EssentialElements\\Div",
+                            "properties": {
+                                "settings": {
+                                    "advanced": {
+                                        "classes": [
+                                            "nav-dropdown-content"
+                                        ]
+                                    }
+                                },
+                                "design": {
+                                    "layout_v2": {
+                                        "layout": "vertical",
+                                        "v_gap": {
+                                            "breakpoint_base": {
+                                                "number": 10,
+                                                "unit": "px",
+                                                "style": "10px"
+                                            }
+                                        }
+                                    },
+                                    "container": {
+                                        "padding": {
+                                            "padding": {
+                                                "breakpoint_base": {
+                                                    "left": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "top": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "bottom": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "right": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 100,
+                                                "unit": "%",
+                                                "style": "100%"
+                                            }
+                                        }
+                                    },
+                                    "spacing": {
+                                        "margin_bottom": null
+                                    }
+                                },
+                                "meta": {
+                                    "friendlyName": "Drop-down Content"
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 480,
+                                "data": {
+                                    "type": "EssentialElements\\TextLink",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "link": {
+                                                    "type": "url",
+                                                    "url": "/supporting-page-title"
+                                                },
+                                                "text": "Supporting Page Title"
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "typography": {
+                                                    "custom": {
+                                                        "customTypography": {
+                                                            "advanced": {
+                                                                "decoration": {
+                                                                    "line": {
+                                                                        "breakpoint_base": [
+                                                                            "none"
+                                                                        ]
+                                                                    },
+                                                                    "underline_offset": null,
+                                                                    "underline_offset_hover": null,
+                                                                    "color_hover": null,
+                                                                    "style": null,
+                                                                    "thickness": null,
+                                                                    "color": null,
+                                                                    "style_hover": null,
+                                                                    "thickness_hover": null,
+                                                                    "line_hover": null
+                                                                }
+                                                            },
+                                                            "fontSize": {
+                                                                "breakpoint_base": {
+                                                                    "number": "var(--menu-base-font-size)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--menu-base-font-size)"
+                                                                }
+                                                            },
+                                                            "fontSize_hover": null
+                                                        }
+                                                    }
+                                                },
+                                                "color": {
+                                                    "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                                },
+                                                "color_hover": {
+                                                    "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                },
+                                                "effects": null
+                                            },
+                                            "lightbox": {
+                                                "background": null
+                                            }
+                                        },
+                                        "settings": {
+                                            "advanced": {
+                                                "css": {
+                                                    "breakpoint_base": "%%SELECTOR%%{\n  \n}"
+                                                },
+                                                "wrapper_hover": {
+                                                    "background": {
+                                                        "color": {
+                                                            "breakpoint_base": "var(--hcl-brand-9)"
+                                                        }
+                                                    },
+                                                    "borders": {
+                                                        "radius": {
+                                                            "breakpoint_base": {
+                                                                "all": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "topLeft": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "topRight": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "bottomLeft": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "bottomRight": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "editMode": "all"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "wrapper": {
+                                                    "spacing": {
+                                                        "padding": {
+                                                            "breakpoint_base": {
+                                                                "top": {
+                                                                    "number": 10,
+                                                                    "unit": "px",
+                                                                    "style": "10px"
+                                                                },
+                                                                "left": {
+                                                                    "number": 10,
+                                                                    "unit": "px",
+                                                                    "style": "10px"
+                                                                },
+                                                                "right": {
+                                                                    "number": 10,
+                                                                    "unit": "px",
+                                                                    "style": "10px"
+                                                                },
+                                                                "bottom": {
+                                                                    "number": 10,
+                                                                    "unit": "px",
+                                                                    "style": "10px"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "layout": {
+                                                        "display": {
+                                                            "breakpoint_base": "block"
+                                                        }
+                                                    },
+                                                    "size": {
+                                                        "width": {
+                                                            "breakpoint_base": {
+                                                                "number": 100,
+                                                                "unit": "%",
+                                                                "style": "100%"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 320
+                            }
+                        ],
+                        "_parentId": 314
+                    }
+                ],
+                "_parentId": 315
+            },
+            {
+                "id": 476,
+                "data": {
+                    "type": "EssentialElements\\TextLink",
+                    "properties": {
+                        "content": {
+                            "content": {
+                                "link": {
+                                    "type": "url",
+                                    "url": "/single-service-title"
+                                },
+                                "text": "Single Service Title"
+                            }
+                        },
+                        "settings": {
+                            "advanced": {
+                                "classes": [],
+                                "css": {
+                                    "breakpoint_base": "%%SELECTOR%% {\n  \n}"
+                                }
+                            }
+                        },
+                        "design": {
+                            "typography": {
+                                "typography": {
+                                    "custom": {
+                                        "customTypography": {
+                                            "advanced": {
+                                                "decoration": {
+                                                    "line": {
+                                                        "breakpoint_base": []
+                                                    },
+                                                    "underline_offset": {
+                                                        "breakpoint_base": {
+                                                            "number": 5,
+                                                            "unit": "px",
+                                                            "style": "5px"
+                                                        }
+                                                    },
+                                                    "underline_offset_hover": null,
+                                                    "color_hover": {
+                                                        "breakpoint_base": "var(--hcl-brand-5)"
+                                                    },
+                                                    "style": {
+                                                        "breakpoint_base": "solid"
+                                                    },
+                                                    "thickness": {
+                                                        "breakpoint_base": {
+                                                            "number": 2,
+                                                            "unit": "px",
+                                                            "style": "2px"
+                                                        }
+                                                    },
+                                                    "color": {
+                                                        "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                    },
+                                                    "style_hover": null,
+                                                    "thickness_hover": null
+                                                }
+                                            },
+                                            "fontSize": {
+                                                "breakpoint_base": {
+                                                    "number": "var(--menu-base-font-size)",
+                                                    "unit": "custom",
+                                                    "style": "var(--menu-base-font-size)"
+                                                }
+                                            },
+                                            "fontSize_hover": null
+                                        }
+                                    }
+                                },
+                                "color": {
+                                    "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                },
+                                "color_hover": {
+                                    "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                },
+                                "effects": null
+                            },
+                            "lightbox": {
+                                "background": null
+                            },
+                            "spacing": {
+                                "margin_top": null
+                            }
+                        }
+                    }
+                },
+                "children": [],
+                "_parentId": 315
+            },
+            {
+                "id": 481,
+                "data": {
+                    "type": "EssentialElements\\CodeBlock",
+                    "properties": {
+                        "content": {
+                            "content": {
+                                "css_code": ".breakdance-dropdown-custom-content{\n  gap: 10px;\n}\n\n.nav-dropdown-content {\n  display: none !important; \n  animation: dropdownFadeIn 0.3s ease-in-out;\n}\n\n.nav-dropdown-content.is-open {\n  display: flex !important;\n}\n\n@keyframes dropdownFadeIn {\n  from {\n    opacity: 0;\n    transform: translateY(-5px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.nav-arrow-trigger {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n\n  -webkit-user-select: none; \n  -moz-user-select: none;    \n  user-select: none;        \n}\n\n.nav-arrow-trigger::before {\n  content: '';\n  position: absolute;\n  top: -15px;\n  left: -15px;\n  right: -15px;\n  bottom: -15px;\n  cursor: pointer;\n}\n\n.nav-arrow-trigger svg {\n  position: relative;\n  z-index: 1;\n  transition: transform 0.3s ease; \n  transform-origin: center;\n  pointer-events: none;\n}\n\n.nav-arrow-trigger.is-active svg {\n  transform: rotate(180deg);\n}\n\n@media (hover: hover) {\n  .nav-arrow-trigger {\n    cursor: pointer; \n  }\n\n\n  .nav-arrow-trigger:hover svg {\n    opacity: 0.8;\n  }\n}",
+                                "javascript_code": "document.addEventListener('click', function(e) {\n  const trigger = e.target.closest('.nav-arrow-trigger');\n  \n  if (trigger) {\n    e.preventDefault();\n    \n    const currentWrapper = trigger.closest('.custom-nav-dropdown');\n    const currentContent = currentWrapper.querySelector('.nav-dropdown-content');\n    \n    const allWrappers = document.querySelectorAll('.custom-nav-dropdown');\n    \n    allWrappers.forEach(wrapper => {\n      if (wrapper !== currentWrapper) {\n        const otherTrigger = wrapper.querySelector('.nav-arrow-trigger');\n        const otherContent = wrapper.querySelector('.nav-dropdown-content');\n    \n        if (otherTrigger) otherTrigger.classList.remove('is-active');\n        if (otherContent) otherContent.classList.remove('is-open');\n      }\n    });\n\n    trigger.classList.toggle('is-active');\n    if (currentContent) {\n      currentContent.classList.toggle('is-open');\n    }\n  }\n});"
+                            }
+                        },
+                        "settings": {
+                            "hide_on_breakpoint": {
+                                "hide": [
+                                    "breakpoint_base",
+                                    "breakpoint_tablet_landscape",
+                                    "breakpoint_tablet_portrait",
+                                    "breakpoint_phone_landscape",
+                                    "breakpoint_phone_portrait"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "children": [],
+                "_parentId": 315
+            }
+        ],
+        "_parentId": 265
+    }
+}

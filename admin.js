@@ -1,0 +1,1517 @@
+document.addEventListener('DOMContentLoaded', function () {
+  var phoneInput = document.getElementById('mdbb_phone');
+  if (phoneInput) {
+    phoneInput.addEventListener('input', function () {
+      var digits = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+      var parts = [];
+      if (digits.length > 0) {
+        parts.push(digits.slice(0, 3));
+      }
+      if (digits.length >= 4) {
+        parts.push(digits.slice(3, 6));
+      }
+      if (digits.length >= 7) {
+        parts.push(digits.slice(6, 10));
+      }
+      phoneInput.value = parts.join('-');
+    });
+  }
+
+  var mdFilesInput    = document.getElementById('mdbb_md_files');
+  var mdPagesList     = document.getElementById('mdbb_md_pages_list');
+  var selectAllPages  = document.getElementById('mdbb_select_all_pages');
+  var mdSelectionModeInput = document.getElementById('mdbb_md_selection_mode');
+  var tsvTextarea     = document.getElementById('mdbb_service_pages_textarea');
+  var homeTextarea     = document.getElementById('mdbb_home_textarea');
+  var aboutTextarea    = document.getElementById('mdbb_about_textarea');
+  var supportingTextarea = document.getElementById('mdbb_supporting_pages_textarea');
+
+  function getAllPageCheckboxes() {
+    var list = Array.prototype.slice.call(document.querySelectorAll('.mdbb-page-target, .mdbb-md-file, .mdbb-tsv-row, .mdbb-supporting-tsv-row'));
+    return list.filter(function(checkbox) {
+      var p = checkbox.closest('p');
+      if (p && p.style.display === 'none') {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function refreshSelectAllState() {
+    if (!selectAllPages) {
+      return;
+    }
+    var checkboxes = getAllPageCheckboxes();
+    if (checkboxes.length === 0) {
+      selectAllPages.checked = true;
+      selectAllPages.indeterminate = false;
+      return;
+    }
+    var checkedCount = checkboxes.filter(function (checkbox) { return checkbox.checked; }).length;
+    selectAllPages.checked = checkedCount === checkboxes.length;
+    selectAllPages.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+  }
+
+  function toggleMarkdownFileState() {
+    var markdownTarget = document.querySelector('.mdbb-page-target[value="markdown"]');
+    var isEnabled = !markdownTarget || markdownTarget.checked;
+    var mdFileCheckboxes = document.querySelectorAll('.mdbb-md-file, .mdbb-tsv-row, .mdbb-supporting-tsv-row');
+    mdFileCheckboxes.forEach(function (checkbox) {
+      checkbox.disabled = !isEnabled;
+    });
+    if (mdPagesList) {
+      mdPagesList.style.opacity = isEnabled ? '1' : '0.6';
+    }
+  }
+
+  window.uploadedHasHome = false;
+  window.uploadedHasAbout = false;
+
+  window.uploadedHasHome = false;
+  window.uploadedHasAbout = false;
+  window.uploadedFilesClassifications = {};
+
+  function scanUploadedFiles(callback) {
+    var files = (mdFilesInput && mdFilesInput.files) ? Array.prototype.slice.call(mdFilesInput.files) : [];
+    if (files.length === 0) {
+      window.uploadedHasHome = false;
+      window.uploadedHasAbout = false;
+      window.uploadedFilesClassifications = {};
+      if (callback) callback();
+      return;
+    }
+
+    var pending = files.length;
+    var foundHome = false;
+    var foundAbout = false;
+    window.uploadedFilesClassifications = {};
+
+    files.forEach(function(file, index) {
+      var name = file.name.toLowerCase();
+      var classification = 'service';
+      if (name.indexOf('home') !== -1) {
+        foundHome = true;
+        classification = 'home';
+      } else if (name.indexOf('about') !== -1) {
+        foundAbout = true;
+        classification = 'about';
+      } else if (name.indexOf('supporting') !== -1 || name.indexOf('supportive') !== -1) {
+        classification = 'supporting';
+      }
+      window.uploadedFilesClassifications[index] = classification;
+
+      // Check content for .md, .tsv, .txt files under 1MB
+      if (file.size < 1024 * 1024 && (name.endsWith('.md') || name.endsWith('.tsv') || name.endsWith('.txt'))) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var text = e.target.result || '';
+          if (name.endsWith('.md')) {
+            if (text.match(/\*\*Home Page\*\*/i) || text.match(/page_type:\s*home/i)) {
+              foundHome = true;
+              window.uploadedFilesClassifications[index] = 'home';
+            } else if (text.match(/\*\*About Us\*\*/i) || text.match(/page_type:\s*about/i)) {
+              foundAbout = true;
+              window.uploadedFilesClassifications[index] = 'about';
+            } else if (text.match(/page_type:\s*supporting/i) || text.match(/benefit\s+\d+\s+h3/i) || text.match(/problem\s+solution\s+h2/i)) {
+              window.uploadedFilesClassifications[index] = 'supporting';
+            }
+          } else {
+            var lowerText = text.toLowerCase();
+            if (lowerText.indexOf('home') !== -1) {
+              foundHome = true;
+              window.uploadedFilesClassifications[index] = 'home';
+            } else if (lowerText.indexOf('about') !== -1) {
+              foundAbout = true;
+              window.uploadedFilesClassifications[index] = 'about';
+            }
+          }
+          pending--;
+          if (pending === 0) {
+            window.uploadedHasHome = foundHome;
+            window.uploadedHasAbout = foundAbout;
+            if (callback) callback();
+          }
+        };
+        reader.onerror = function() {
+          pending--;
+          if (pending === 0) {
+            window.uploadedHasHome = foundHome;
+            window.uploadedHasAbout = foundAbout;
+            if (callback) callback();
+          }
+        };
+        reader.readAsText(file);
+      } else {
+        pending--;
+        if (pending === 0) {
+          window.uploadedHasHome = foundHome;
+          window.uploadedHasAbout = foundAbout;
+          if (callback) callback();
+        }
+      }
+    });
+  }
+
+  function parseTSV(text) {
+    if (!text) {
+      return [];
+    }
+
+    var rows = [];
+    var row = [];
+    var col = '';
+    var inQuotes = false;
+
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      var next = text[i + 1];
+
+      if (inQuotes) {
+        if (c === '"') {
+          if (next === '"') {
+            col += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          col += c;
+        }
+      } else {
+        if (c === '"') {
+          inQuotes = true;
+        } else if (c === '\t') {
+          row.push(col);
+          col = '';
+        } else if (c === '\r') {
+          if (next === '\n') {
+            i++;
+          }
+          row.push(col);
+          rows.push(row);
+          row = [];
+          col = '';
+        } else if (c === '\n') {
+          row.push(col);
+          rows.push(row);
+          row = [];
+          col = '';
+        } else {
+          col += c;
+        }
+      }
+    }
+    if (col || row.length > 0) {
+      row.push(col);
+      rows.push(row);
+    }
+
+    if (rows.length < 2) {
+      return [];
+    }
+
+    var header = rows[0].map(function (h) {
+      return h.trim().toLowerCase();
+    });
+
+    var pageTitleIndex = header.indexOf('pagetitle');
+    if (pageTitleIndex === -1) {
+      pageTitleIndex = header.indexOf('page title');
+    }
+    if (pageTitleIndex === -1) {
+      pageTitleIndex = header.indexOf('page_title');
+    }
+    if (pageTitleIndex === -1) {
+      pageTitleIndex = 0;
+    }
+
+    var pages = [];
+    for (var i = 1; i < rows.length; i++) {
+      var cols = rows[i];
+      var hasData = cols.some(function (cell) {
+        return cell.trim() !== '';
+      });
+      if (!hasData) {
+        continue;
+      }
+
+      var title = cols[pageTitleIndex] ? cols[pageTitleIndex].trim() : '';
+      if (!title) {
+        title = cols[0] ? cols[0].trim() : 'Unnamed TSV Row';
+      }
+      pages.push({
+        title: title,
+        index: i - 1
+      });
+    }
+    return pages;
+  }
+
+  function debounce(func, wait) {
+    var timeout;
+    return function () {
+      var context = this, args = arguments;
+      clearTimeout(timeout);
+      timeout = setTimeout(function () {
+        func.apply(context, args);
+      }, wait);
+    };
+  }
+
+  function renderServicePagesList() {
+    if (!mdPagesList) {
+      return;
+    }
+    
+    var files = (mdFilesInput && mdFilesInput.files) ? Array.prototype.slice.call(mdFilesInput.files) : [];
+    
+    var tsvText = tsvTextarea ? tsvTextarea.value : '';
+    var tsvPages = parseTSV(tsvText);
+
+    var supportingText = supportingTextarea ? supportingTextarea.value : '';
+    var supportingPages = parseTSV(supportingText);
+
+    var hasHomeText = homeTextarea ? homeTextarea.value.trim() !== '' : false;
+    var hasAboutText = aboutTextarea ? aboutTextarea.value.trim() !== '' : false;
+
+    // Group items into categories
+    var categoryItems = {
+      home: [],
+      about: [],
+      service: [],
+      supporting: []
+    };
+
+    // Add Textarea Home
+    if (hasHomeText) {
+      categoryItems.home.push({
+        type: 'textarea-home',
+        label: 'Home Page (from Textarea)',
+        checkboxName: 'mdbb_generate_targets[]',
+        checkboxValue: 'home',
+        checkboxClass: 'mdbb-page-target'
+      });
+    }
+
+    // Add Textarea About
+    if (hasAboutText) {
+      categoryItems.about.push({
+        type: 'textarea-about',
+        label: 'About Us Page (from Textarea)',
+        checkboxName: 'mdbb_generate_targets[]',
+        checkboxValue: 'about-us',
+        checkboxClass: 'mdbb-page-target'
+      });
+    }
+
+    // Add Textarea Service TSV Rows
+    tsvPages.forEach(function(page) {
+      categoryItems.service.push({
+        type: 'textarea-tsv',
+        label: page.title + ' (from Textarea)',
+        checkboxName: 'mdbb_generate_tsv_rows[]',
+        checkboxValue: String(page.index),
+        checkboxClass: 'mdbb-tsv-row'
+      });
+    });
+
+    // Add Textarea Supporting TSV Rows
+    supportingPages.forEach(function(page) {
+      categoryItems.supporting.push({
+        type: 'textarea-supporting-tsv',
+        label: page.title + ' (from Textarea)',
+        checkboxName: 'mdbb_generate_supporting_tsv_rows[]',
+        checkboxValue: String(page.index),
+        checkboxClass: 'mdbb-supporting-tsv-row'
+      });
+    });
+
+    // Add Uploaded Files
+    files.forEach(function(file, index) {
+      var classification = window.uploadedFilesClassifications[index] || 'service';
+      categoryItems[classification].push({
+        type: 'file',
+        label: file.name,
+        checkboxName: 'mdbb_generate_md_files[]',
+        checkboxValue: String(index),
+        checkboxClass: 'mdbb-md-file'
+      });
+    });
+
+    mdPagesList.innerHTML = '';
+
+    // Calculate total pages across all categories
+    var totalPages = categoryItems.home.length + categoryItems.about.length + categoryItems.service.length + categoryItems.supporting.length;
+    
+    if (totalPages === 0) {
+      var emptyState = document.createElement('p');
+      emptyState.textContent = 'No files or textarea data provided yet.';
+      emptyState.style.margin = '4px 0 10px';
+      mdPagesList.appendChild(emptyState);
+      refreshSelectAllState();
+      return;
+    }
+
+    if (mdSelectionModeInput) {
+      mdSelectionModeInput.value = 'custom';
+    }
+
+    // Categories definition for rendering
+    var categories = [
+      { key: 'home', title: 'Home' },
+      { key: 'about', title: 'About' },
+      { key: 'service', title: 'Service pages' },
+      { key: 'supporting', title: 'Supporting pages' }
+    ];
+
+    categories.forEach(function(cat) {
+      var items = categoryItems[cat.key];
+      var count = items.length;
+
+      var catHeading = document.createElement('p');
+      catHeading.style.margin = '12px 0 6px';
+      catHeading.innerHTML = '<strong>' + cat.title + ' (' + count + ')</strong>';
+      mdPagesList.appendChild(catHeading);
+
+      if (count === 0) {
+        var emptyMsg = document.createElement('p');
+        emptyMsg.textContent = 'No pages in this category.';
+        emptyMsg.style.margin = '2px 0 4px 12px';
+        emptyMsg.style.color = '#64748b';
+        emptyMsg.style.fontSize = '0.9rem';
+        emptyMsg.style.fontStyle = 'italic';
+        mdPagesList.appendChild(emptyMsg);
+      } else {
+        items.forEach(function(item) {
+          var row = document.createElement('p');
+          row.style.margin = '4px 0 4px 12px';
+          var label = document.createElement('label');
+          var checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.name = item.checkboxName;
+          checkbox.value = item.checkboxValue;
+          checkbox.className = item.checkboxClass;
+          checkbox.checked = true;
+          checkbox.addEventListener('change', refreshSelectAllState);
+          label.appendChild(checkbox);
+          label.appendChild(document.createTextNode(' ' + item.label));
+          row.appendChild(label);
+          mdPagesList.appendChild(row);
+        });
+      }
+    });
+
+    toggleMarkdownFileState();
+    refreshSelectAllState();
+  }
+
+  if (mdFilesInput) {
+    mdFilesInput.addEventListener('change', function() {
+      scanUploadedFiles(renderServicePagesList);
+    });
+  }
+
+  if (tsvTextarea) {
+    var debouncedRender = debounce(renderServicePagesList, 300);
+    tsvTextarea.addEventListener('input', debouncedRender);
+    tsvTextarea.addEventListener('change', renderServicePagesList);
+  }
+
+  if (supportingTextarea) {
+    var debouncedSupportingRender = debounce(renderServicePagesList, 300);
+    supportingTextarea.addEventListener('input', debouncedSupportingRender);
+    supportingTextarea.addEventListener('change', renderServicePagesList);
+  }
+
+  if (homeTextarea) {
+    var debouncedHome = debounce(renderServicePagesList, 300);
+    homeTextarea.addEventListener('input', debouncedHome);
+    homeTextarea.addEventListener('change', renderServicePagesList);
+  }
+
+  if (aboutTextarea) {
+    var debouncedAbout = debounce(renderServicePagesList, 300);
+    aboutTextarea.addEventListener('input', debouncedAbout);
+    aboutTextarea.addEventListener('change', renderServicePagesList);
+  }
+
+  // Run initial render on load
+  scanUploadedFiles(renderServicePagesList);
+
+  var pageTargets = document.querySelectorAll('.mdbb-page-target');
+  pageTargets.forEach(function (checkbox) {
+    checkbox.addEventListener('change', function () {
+      toggleMarkdownFileState();
+      refreshSelectAllState();
+    });
+  });
+
+  if (selectAllPages) {
+    selectAllPages.addEventListener('change', function () {
+      var checkboxes = getAllPageCheckboxes();
+      checkboxes.forEach(function (checkbox) {
+        if (!checkbox.disabled) {
+          checkbox.checked = selectAllPages.checked;
+        }
+      });
+      refreshSelectAllState();
+    });
+  }
+
+  // Copy Header Services JSON
+  var copyServicesBtn = document.getElementById('mdbb_copy_header_services_json');
+  if (copyServicesBtn) {
+    copyServicesBtn.addEventListener('click', function() {
+      var statusSpan = document.getElementById('mdbb_copy_services_status');
+      var hiddenTextarea = document.getElementById('mdbb_header_services_json_val');
+      var jsonText = hiddenTextarea ? hiddenTextarea.value : '';
+      
+      statusSpan.style.display = 'inline';
+      statusSpan.textContent = 'Copying...';
+      statusSpan.style.color = '#666';
+
+      var onSuccess = function() {
+          statusSpan.textContent = 'Copied to clipboard!';
+          statusSpan.style.color = 'green';
+          setTimeout(function() {
+            statusSpan.style.display = 'none';
+          }, 3000);
+      };
+      
+      var onError = function(err) {
+          console.error('Could not copy text: ', err);
+          statusSpan.textContent = 'Failed to copy to clipboard: ' + err;
+          statusSpan.style.color = 'red';
+      };
+
+      if (jsonText) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(jsonText).then(onSuccess, onError);
+          } else {
+              try {
+                  var textarea = document.createElement('textarea');
+                  textarea.value = jsonText;
+                  textarea.style.position = 'fixed';
+                  textarea.style.left = '-9999px';
+                  textarea.style.top = '0';
+                  document.body.appendChild(textarea);
+                  textarea.focus();
+                  textarea.select();
+                  var successful = document.execCommand('copy');
+                  document.body.removeChild(textarea);
+                  if (successful) {
+                      onSuccess();
+                  } else {
+                      onError(new Error('execCommand copy failed'));
+                  }
+              } catch (err) {
+                  onError(err);
+              }
+          }
+      } else {
+          var formData = new FormData();
+          formData.append('action', 'mdbb_get_header_services_json');
+          formData.append('nonce', mdbb_ajax.nonce);
+
+          fetch(mdbb_ajax.ajax_url, {
+            method: 'POST',
+            body: formData
+          })
+          .then(function(response) {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.statusText);
+            }
+            return response.text().then(function(text) {
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error('Invalid JSON response:', text);
+                    throw new Error('Invalid JSON response from server. Check console for details.');
+                }
+            });
+          })
+          .then(function(data) {
+            if (data.success) {
+              if (data.data && data.data.json) {
+                  var textToCopy = data.data.json;
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard.writeText(textToCopy).then(onSuccess, onError);
+                  } else {
+                      try {
+                          var textarea = document.createElement('textarea');
+                          textarea.value = textToCopy;
+                          textarea.style.position = 'fixed';
+                          textarea.style.left = '-9999px';
+                          textarea.style.top = '0';
+                          document.body.appendChild(textarea);
+                          textarea.focus();
+                          textarea.select();
+                          var successful = document.execCommand('copy');
+                          document.body.removeChild(textarea);
+                          if (successful) {
+                              onSuccess();
+                          } else {
+                              onError(new Error('execCommand copy failed'));
+                          }
+                      } catch (err) {
+                          onError(err);
+                      }
+                  }
+              } else {
+                  statusSpan.textContent = 'Error: Missing JSON data in response';
+                  statusSpan.style.color = 'red';
+              }
+            } else {
+              statusSpan.textContent = 'Error: ' + (data.data || 'Unknown error');
+              statusSpan.style.color = 'red';
+            }
+          })
+          .catch(function(err) {
+            console.error(err);
+            statusSpan.textContent = 'Error: ' + err.message;
+            statusSpan.style.color = 'red';
+          });
+      }
+    });
+  }
+
+  // Copy Header Grid JSON
+  var copyJsonBtn = document.getElementById('mdbb_copy_header_grid_json');
+  if (copyJsonBtn) {
+    copyJsonBtn.addEventListener('click', function() {
+      var statusSpan = document.getElementById('mdbb_copy_status');
+      var hiddenTextarea = document.getElementById('mdbb_header_grid_json_val');
+      var jsonText = hiddenTextarea ? hiddenTextarea.value : '';
+      
+      statusSpan.style.display = 'inline';
+      statusSpan.textContent = 'Copying...';
+      statusSpan.style.color = '#666';
+
+      var onSuccess = function() {
+          statusSpan.textContent = 'Copied to clipboard!';
+          statusSpan.style.color = 'green';
+          setTimeout(function() {
+            statusSpan.style.display = 'none';
+          }, 3000);
+      };
+      
+      var onError = function(err) {
+          console.error('Could not copy text: ', err);
+          statusSpan.textContent = 'Failed to copy to clipboard: ' + err;
+          statusSpan.style.color = 'red';
+      };
+
+      if (jsonText) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(jsonText).then(onSuccess, onError);
+          } else {
+              try {
+                  var textarea = document.createElement('textarea');
+                  textarea.value = jsonText;
+                  textarea.style.position = 'fixed';
+                  textarea.style.left = '-9999px';
+                  textarea.style.top = '0';
+                  document.body.appendChild(textarea);
+                  textarea.focus();
+                  textarea.select();
+                  var successful = document.execCommand('copy');
+                  document.body.removeChild(textarea);
+                  if (successful) {
+                      onSuccess();
+                  } else {
+                      onError(new Error('execCommand copy failed'));
+                  }
+              } catch (err) {
+                  onError(err);
+              }
+          }
+      } else {
+          var locations = document.getElementById('mdbb_locations').value;
+          var formData = new FormData();
+          formData.append('action', 'mdbb_get_header_grid_json');
+          formData.append('nonce', mdbb_ajax.nonce);
+          formData.append('locations', locations);
+
+          fetch(mdbb_ajax.ajax_url, {
+            method: 'POST',
+            body: formData
+          })
+          .then(function(response) {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.statusText);
+            }
+            return response.text().then(function(text) {
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error('Invalid JSON response:', text);
+                    throw new Error('Invalid JSON response from server. Check console for details.');
+                }
+            });
+          })
+          .then(function(data) {
+            if (data.success) {
+              if (data.data && data.data.json) {
+                  var textToCopy = data.data.json;
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard.writeText(textToCopy).then(onSuccess, onError);
+                  } else {
+                      try {
+                          var textarea = document.createElement('textarea');
+                          textarea.value = textToCopy;
+                          textarea.style.position = 'fixed';
+                          textarea.style.left = '-9999px';
+                          textarea.style.top = '0';
+                          document.body.appendChild(textarea);
+                          textarea.focus();
+                          textarea.select();
+                          var successful = document.execCommand('copy');
+                          document.body.removeChild(textarea);
+                          if (successful) {
+                              onSuccess();
+                          } else {
+                              onError(new Error('execCommand copy failed'));
+                          }
+                      } catch (err) {
+                          onError(err);
+                      }
+                  }
+              } else {
+                  statusSpan.textContent = 'Error: Missing JSON data in response';
+                  statusSpan.style.color = 'red';
+              }
+            } else {
+              statusSpan.textContent = 'Error: ' + (data.data || 'Unknown error');
+              statusSpan.style.color = 'red';
+            }
+          })
+          .catch(function(err) {
+            console.error(err);
+            statusSpan.textContent = 'Error: ' + err.message;
+            statusSpan.style.color = 'red';
+          });
+      }
+    });
+  }
+
+  // Custom Nav Dropdown Generator with unmatched pages modal
+  var generateCustomNavBtn = document.getElementById('mdbb_generate_custom_nav_dropdown');
+  var unmatchedModal = document.getElementById('mdbb-unmatched-modal');
+  var unmatchedList = document.getElementById('mdbb-unmatched-pages-list');
+  var unmatchedConfirmBtn = document.getElementById('mdbb-unmatched-confirm-btn');
+  var unmatchedDeclineBtn = document.getElementById('mdbb-unmatched-decline-btn');
+
+  var pendingItems = null;
+  var pendingBaseJson = null;
+  var pendingSingleTextLinkTemplate = null;
+  var pendingCustomNavTemplate = null;
+  var pendingCodeBlockTemplate = null;
+  var pendingStatusSpan = null;
+
+  if (generateCustomNavBtn && unmatchedModal && unmatchedList && unmatchedConfirmBtn && unmatchedDeclineBtn) {
+    
+    function findPageUrl(title) {
+      if (!title) return null;
+      var existingPages = mdbb_ajax.existing_pages || [];
+      var cleanTitle = title.toString().replace(/\s+/g, ' ').trim().toLowerCase();
+      var match = existingPages.find(function(p) {
+        if (!p || !p.title) return false;
+        var checkTitle = p.title.toString().replace(/\s+/g, ' ').trim().toLowerCase();
+        return checkTitle === cleanTitle;
+      });
+      return match ? match.url : null;
+    }
+
+    function generateAndCopyJson(manualUrls) {
+      if (!pendingItems || !pendingBaseJson || !pendingSingleTextLinkTemplate || !pendingCustomNavTemplate || !pendingCodeBlockTemplate || !pendingStatusSpan) {
+        return;
+      }
+      
+      var idCounter = 5000;
+      var newChildren = [];
+
+      pendingItems.forEach(function(item) {
+        if (item.supportingPages.length > 0) {
+          // Dropdown template
+          var navDiv = JSON.parse(JSON.stringify(pendingCustomNavTemplate));
+          navDiv.id = idCounter++;
+          
+          // Heading Box -> TextLink -> Service Title
+          var headingBox = navDiv.children[0];
+          var serviceLink = headingBox.children[0];
+          serviceLink.id = idCounter++;
+          serviceLink.data.properties.content.content.text = item.serviceTitle;
+          
+          var serviceUrl = findPageUrl(item.serviceTitle);
+          if (serviceUrl) {
+            serviceLink.data.properties.content.content.link.url = serviceUrl;
+          } else if (manualUrls && manualUrls[item.serviceTitle]) {
+            serviceLink.data.properties.content.content.link.url = manualUrls[item.serviceTitle];
+          } else {
+            serviceLink.data.properties.content.content.link.url = '#';
+          }
+          
+          // Drop-down Content
+          var dropdownContent = navDiv.children[1];
+          var supportingTemplate = JSON.parse(JSON.stringify(dropdownContent.children[0]));
+          
+          dropdownContent.children = [];
+          item.supportingPages.forEach(function(sp) {
+            var spLink = JSON.parse(JSON.stringify(supportingTemplate));
+            spLink.id = idCounter++;
+            spLink.data.properties.content.content.text = sp;
+            
+            var spUrl = findPageUrl(sp);
+            if (spUrl) {
+              spLink.data.properties.content.content.link.url = spUrl;
+            } else if (manualUrls && manualUrls[sp]) {
+              spLink.data.properties.content.content.link.url = manualUrls[sp];
+            } else {
+              spLink.data.properties.content.content.link.url = '#';
+            }
+            dropdownContent.children.push(spLink);
+          });
+          
+          newChildren.push(navDiv);
+        } else {
+          // Single TextLink template
+          var singleLink = JSON.parse(JSON.stringify(pendingSingleTextLinkTemplate));
+          singleLink.id = idCounter++;
+          singleLink.data.properties.content.content.text = item.serviceTitle;
+          
+          var serviceUrl = findPageUrl(item.serviceTitle);
+          if (serviceUrl) {
+            singleLink.data.properties.content.content.link.url = serviceUrl;
+          } else if (manualUrls && manualUrls[item.serviceTitle]) {
+            singleLink.data.properties.content.content.link.url = manualUrls[item.serviceTitle];
+          } else {
+            singleLink.data.properties.content.content.link.url = '#';
+          }
+          
+          newChildren.push(singleLink);
+        }
+      });
+
+      // Clone and append CodeBlock at the end
+      var finalCodeBlock = JSON.parse(JSON.stringify(pendingCodeBlockTemplate));
+      finalCodeBlock.id = idCounter++;
+      newChildren.push(finalCodeBlock);
+
+      pendingBaseJson.element.children = newChildren;
+
+      var finalJson = JSON.stringify(pendingBaseJson, null, 2);
+
+      pendingStatusSpan.textContent = 'Copying...';
+      pendingStatusSpan.style.color = '#666';
+
+      var onSuccess = function() {
+          pendingStatusSpan.textContent = 'Copied to clipboard!';
+          pendingStatusSpan.style.color = 'green';
+          setTimeout(function() {
+            pendingStatusSpan.style.display = 'none';
+          }, 3000);
+      };
+      
+      var onError = function(err) {
+          console.error('Could not copy text: ', err);
+          pendingStatusSpan.textContent = 'Failed to copy to clipboard.';
+          pendingStatusSpan.style.color = 'red';
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(finalJson).then(onSuccess, onError);
+      } else {
+          try {
+              var textarea = document.createElement('textarea');
+              textarea.value = finalJson;
+              textarea.style.position = 'fixed';
+              textarea.style.left = '-9999px';
+              textarea.style.top = '0';
+              document.body.appendChild(textarea);
+              textarea.focus();
+              textarea.select();
+              var successful = document.execCommand('copy');
+              document.body.removeChild(textarea);
+              if (successful) {
+                  onSuccess();
+              } else {
+                  onError(new Error('execCommand copy failed'));
+              }
+          } catch (err) {
+              onError(err);
+          }
+      }
+    }
+
+    generateCustomNavBtn.addEventListener('click', function() {
+      var statusSpan = document.getElementById('mdbb_custom_nav_status');
+      var structureText = document.getElementById('mdbb_services_supporting_menu_structure').value;
+      var baseJsonStr = document.getElementById('mdbb_custom_nav_base_json').value;
+      
+      statusSpan.style.display = 'inline';
+      
+      if (!structureText.trim()) {
+        statusSpan.textContent = 'Please enter menu structure.';
+        statusSpan.style.color = 'red';
+        return;
+      }
+      if (!baseJsonStr.trim()) {
+        statusSpan.textContent = 'Template JSON not found.';
+        statusSpan.style.color = 'red';
+        return;
+      }
+
+      var baseJson;
+      try {
+        baseJson = JSON.parse(baseJsonStr);
+      } catch (e) {
+        statusSpan.textContent = 'Invalid Template JSON.';
+        statusSpan.style.color = 'red';
+        return;
+      }
+
+      var customNavTemplate = JSON.parse(JSON.stringify(baseJson.element.children[0]));
+      var singleTextLinkTemplate = JSON.parse(JSON.stringify(baseJson.element.children[1]));
+      var codeBlockTemplate = JSON.parse(JSON.stringify(baseJson.element.children[2]));
+
+      statusSpan.textContent = 'Fetching latest pages...';
+      statusSpan.style.color = '#666';
+
+      var formData = new FormData();
+      formData.append('action', 'mdbb_ajax_get_existing_pages');
+      formData.append('nonce', mdbb_ajax.nonce);
+
+      fetch(mdbb_ajax.ajax_url, {
+        method: 'POST',
+        body: formData
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.success && data.data && data.data.existing_pages) {
+          mdbb_ajax.existing_pages = data.data.existing_pages;
+        }
+
+        var lines = structureText.split('\n');
+        var items = [];
+        var currentService = null;
+
+        lines.forEach(function(line) {
+          var t = line.trim();
+          if (!t) return;
+          if (t.startsWith('>>')) {
+            if (currentService) {
+              currentService.supportingPages.push(t.substring(2).trim());
+            }
+          } else {
+            currentService = { serviceTitle: t, supportingPages: [] };
+            items.push(currentService);
+          }
+        });
+
+        var unmatchedPages = [];
+        items.forEach(function(item) {
+          if (!findPageUrl(item.serviceTitle)) {
+            unmatchedPages.push(item.serviceTitle);
+          }
+          item.supportingPages.forEach(function(sp) {
+            if (!findPageUrl(sp)) {
+              unmatchedPages.push(sp);
+            }
+          });
+        });
+
+        // Populate pending state
+        pendingItems = items;
+        pendingBaseJson = baseJson;
+        pendingSingleTextLinkTemplate = singleTextLinkTemplate;
+        pendingCustomNavTemplate = customNavTemplate;
+        pendingCodeBlockTemplate = codeBlockTemplate;
+        pendingStatusSpan = statusSpan;
+
+        if (unmatchedPages.length === 0) {
+          // Fast path - no unmatched pages
+          generateAndCopyJson(null);
+        } else {
+          // Remove duplicates for display
+          var uniqueUnmatched = [];
+          unmatchedPages.forEach(function(page) {
+            if (uniqueUnmatched.indexOf(page) === -1) {
+              uniqueUnmatched.push(page);
+            }
+          });
+
+          // Show modal and populate list
+          unmatchedList.innerHTML = '';
+          uniqueUnmatched.forEach(function(page) {
+            var row = document.createElement('div');
+            row.className = 'mdbb-unmatched-row';
+            
+            var titleSpan = document.createElement('span');
+            titleSpan.className = 'mdbb-unmatched-title';
+            titleSpan.textContent = page;
+            
+            var urlInput = document.createElement('input');
+            urlInput.type = 'text';
+            urlInput.className = 'mdbb-unmatched-input';
+            urlInput.placeholder = 'Enter URL or #';
+            urlInput.setAttribute('data-page', page);
+            
+            row.appendChild(titleSpan);
+            row.appendChild(urlInput);
+            unmatchedList.appendChild(row);
+          });
+
+          unmatchedModal.style.display = 'flex';
+        }
+      })
+      .catch(function(err) {
+        console.error('Error fetching page list:', err);
+        statusSpan.textContent = 'Failed to fetch page list.';
+        statusSpan.style.color = 'red';
+      });
+    });
+
+    // Modal action handlers
+    unmatchedConfirmBtn.addEventListener('click', function() {
+      var manualUrls = {};
+      var inputs = unmatchedList.querySelectorAll('.mdbb-unmatched-input');
+      inputs.forEach(function(input) {
+        var page = input.getAttribute('data-page');
+        var val = input.value.trim();
+        if (val) {
+          manualUrls[page] = val;
+        }
+      });
+      unmatchedModal.style.display = 'none';
+      generateAndCopyJson(manualUrls);
+    });
+
+    unmatchedDeclineBtn.addEventListener('click', function() {
+      unmatchedModal.style.display = 'none';
+      generateAndCopyJson(null);
+    });
+  }
+
+  // Media Uploader for Home CTA Background
+  var ctaBgBtn = document.getElementById('mdbb_home_cta_bg_select');
+  var ctaBgInput = document.getElementById('mdbb_home_cta_bg_url');
+  var ctaBgPreview = document.getElementById('mdbb_home_cta_bg_preview');
+
+  if (ctaBgBtn && ctaBgInput) {
+    var ctaBgFrame;
+    ctaBgBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+
+      if (ctaBgFrame) {
+        ctaBgFrame.open();
+        return;
+      }
+
+      ctaBgFrame = wp.media({
+        title: 'Select Background Image',
+        button: {
+          text: 'Use this image'
+        },
+        multiple: false
+      });
+
+      ctaBgFrame.on('select', function() {
+        var attachment = ctaBgFrame.state().get('selection').first().toJSON();
+        ctaBgInput.value = attachment.url;
+        if (ctaBgPreview) {
+          ctaBgPreview.src = attachment.url;
+          ctaBgPreview.style.display = 'block';
+        }
+      });
+
+      ctaBgFrame.open();
+    });
+    
+    // Allow manual input update to refresh preview
+    ctaBgInput.addEventListener('change', function() {
+        if (ctaBgPreview) {
+            if (this.value) {
+                ctaBgPreview.src = this.value;
+                ctaBgPreview.style.display = 'block';
+            } else {
+                ctaBgPreview.style.display = 'none';
+            }
+        }
+    });
+  }
+
+  refreshSelectAllState();
+  toggleMarkdownFileState();
+
+
+
+  // ── Form validation on submit ───────────────────────────────────────────
+  var form = document.getElementById('mdbb-generator-form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      var phoneInput = document.getElementById('mdbb_phone');
+      var buttonTextInput = document.getElementById('mdbb_button_text');
+      var isValid = true;
+      var errors = [];
+
+      if (phoneInput) {
+        var phoneVal = phoneInput.value.trim();
+        if (phoneVal === '') {
+          isValid = false;
+          phoneInput.style.borderColor = '#ef4444';
+          phoneInput.style.boxShadow = '0 0 0 4px rgba(239, 68, 68, 0.1)';
+          errors.push('Phone number is required.');
+        } else if (!/^\d{3}-\d{3}-\d{4}$/.test(phoneVal)) {
+          isValid = false;
+          phoneInput.style.borderColor = '#ef4444';
+          phoneInput.style.boxShadow = '0 0 0 4px rgba(239, 68, 68, 0.1)';
+          errors.push('Phone number must be in XXX-XXX-XXXX format.');
+        } else {
+          phoneInput.style.borderColor = '';
+          phoneInput.style.boxShadow = '';
+        }
+      }
+
+      if (buttonTextInput) {
+        var btnVal = buttonTextInput.value.trim();
+        if (btnVal === '') {
+          isValid = false;
+          buttonTextInput.style.borderColor = '#ef4444';
+          buttonTextInput.style.boxShadow = '0 0 0 4px rgba(239, 68, 68, 0.1)';
+          errors.push('CTA Button Text is required.');
+        } else {
+          buttonTextInput.style.borderColor = '';
+          buttonTextInput.style.boxShadow = '';
+        }
+      }
+
+      if (!isValid) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        
+        var existingNotice = document.querySelector('.mdbb-validation-notice');
+        if (existingNotice) {
+          existingNotice.remove();
+        }
+
+        var notice = document.createElement('div');
+        notice.className = 'notice notice-error mdbb-validation-notice';
+        notice.style.animation = 'fadeIn 0.3s ease-out';
+        
+        var message = document.createElement('p');
+        message.innerHTML = '<strong>Validation Error:</strong> ' + errors.join(' ');
+        notice.appendChild(message);
+
+        form.insertBefore(notice, form.firstChild);
+        notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }
+  
+  // ── Hard Reset Click Confirmation ───────────────────────────────────────
+  var hardResetForm = document.getElementById('mdbb_hard_reset_form');
+  if (hardResetForm) {
+    hardResetForm.addEventListener('submit', function (e) {
+      var confirmed = confirm('⚠️ Are you absolutely sure you want to perform a Hard Reset?\n\nThis will clear all plugin configurations (Phone, CTA Background, Button text, Locations list, Service pages index) and permanently delete all log files under /logs/.\n\nThis action is irreversible!');
+      if (!confirmed) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  // ── Clear All Logs AJAX Action ──────────────────────────────────────────
+  var clearAllLogsBtn = document.getElementById('mdbb_clear_all_logs_btn');
+  if (clearAllLogsBtn) {
+    clearAllLogsBtn.addEventListener('click', function() {
+      if (!confirm('⚠️ Are you sure you want to delete all generated log files? This cannot be undone!')) {
+        return;
+      }
+      clearAllLogsBtn.textContent = 'Clearing...';
+      clearAllLogsBtn.disabled = true;
+      
+      var formData = new FormData();
+      formData.append('action', 'mdbb_ajax_clear_all_logs');
+      formData.append('nonce', mdbb_ajax.nonce);
+      
+      fetch(mdbb_ajax.ajax_url, {
+        method: 'POST',
+        body: formData
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.success) {
+          // Hide logs table and show empty state message
+          var table = document.getElementById('mdbb_logs_table');
+          if (table) {
+            table.style.display = 'none';
+            var tbody = table.querySelector('tbody');
+            if (tbody) {
+              tbody.innerHTML = '';
+            }
+          }
+          var noLogsMsg = document.getElementById('mdbb_no_logs_msg');
+          if (noLogsMsg) {
+            noLogsMsg.style.display = 'block';
+          }
+        } else {
+          alert('Failed to clear logs: ' + (data.data || 'Unknown error'));
+        }
+      })
+      .catch(function(err) {
+        console.error(err);
+        alert('Error clearing logs: ' + err.message);
+      })
+      .finally(function() {
+        clearAllLogsBtn.textContent = 'Clear All Logs';
+        clearAllLogsBtn.disabled = false;
+      });
+    });
+  }
+
+  // ── AJAX Logs view/copy/close actions ───────────────────────────────────
+  
+  // View JSON click
+  document.querySelectorAll('.mdbb-view-json-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var row = btn.closest('tr');
+      var basename = row.getAttribute('data-basename');
+      var previewRow = document.querySelector('.mdbb-log-preview-row[data-basename="' + basename + '"]');
+      
+      if (!previewRow) return;
+      
+      if (previewRow.style.display !== 'none') {
+        previewRow.style.display = 'none';
+        btn.textContent = 'View JSON';
+        return;
+      }
+      
+      var pre = previewRow.querySelector('.mdbb-log-json-pre');
+      if (pre.textContent === '') {
+        pre.textContent = 'Loading log JSON...';
+        btn.disabled = true;
+        
+        var formData = new FormData();
+        formData.append('action', 'mdbb_ajax_get_log_json');
+        formData.append('nonce', mdbb_ajax.nonce);
+        formData.append('log_file', basename);
+        
+        fetch(mdbb_ajax.ajax_url, {
+          method: 'POST',
+          body: formData
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.success && data.data && data.data.json) {
+            pre.textContent = data.data.json;
+          } else {
+            pre.textContent = 'Error: ' + (data.data || 'Could not fetch JSON log details.');
+          }
+        })
+        .catch(function(err) {
+          pre.textContent = 'Error: ' + err.message;
+        })
+        .finally(function() {
+          btn.disabled = false;
+        });
+      }
+      
+      previewRow.style.display = '';
+      btn.textContent = 'Hide JSON';
+    });
+  });
+
+  // Close Preview inside inline pre container
+  document.querySelectorAll('.mdbb-close-preview-btn').forEach(function(closeBtn) {
+    closeBtn.addEventListener('click', function() {
+      var previewRow = closeBtn.closest('.mdbb-log-preview-row');
+      var basename = previewRow.getAttribute('data-basename');
+      var mainRow = document.querySelector('tr[data-basename="' + basename + '"]');
+      
+      if (previewRow) {
+        previewRow.style.display = 'none';
+      }
+      if (mainRow) {
+        var viewBtn = mainRow.querySelector('.mdbb-view-json-btn');
+        if (viewBtn) {
+          viewBtn.textContent = 'View JSON';
+        }
+      }
+    });
+  });
+
+  // Copy JSON Helper
+  document.querySelectorAll('.mdbb-copy-json-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var row = btn.closest('tr');
+      var basename = row.getAttribute('data-basename');
+      var previewRow = document.querySelector('.mdbb-log-preview-row[data-basename="' + basename + '"]');
+      
+      if (!previewRow) return;
+      
+      var pre = previewRow.querySelector('.mdbb-log-json-pre');
+      
+      var performCopy = function(textToCopy) {
+        var originalText = btn.textContent;
+        var onSuccess = function() {
+          btn.textContent = 'Copied! ✅';
+          btn.style.color = '#056f46';
+          btn.style.fontWeight = 'bold';
+          setTimeout(function() {
+            btn.textContent = originalText;
+            btn.style.color = '';
+            btn.style.fontWeight = '';
+          }, 2000);
+        };
+        
+        var onError = function(err) {
+          alert('Could not copy JSON to clipboard: ' + err);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(onSuccess, onError);
+        } else {
+          try {
+            var textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            var successful = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            if (successful) {
+              onSuccess();
+            } else {
+              onError('Clipboard execution failed.');
+            }
+          } catch(err) {
+            onError(err);
+          }
+        }
+      };
+
+      if (pre.textContent !== '' && pre.textContent !== 'Loading log JSON...' && !pre.textContent.startsWith('Error:')) {
+        performCopy(pre.textContent);
+      } else {
+        // Fetch JSON first, then copy
+        btn.disabled = true;
+        var originalText = btn.textContent;
+        btn.textContent = 'Fetching...';
+        
+        var formData = new FormData();
+        formData.append('action', 'mdbb_ajax_get_log_json');
+        formData.append('nonce', mdbb_ajax.nonce);
+        formData.append('log_file', basename);
+        
+        fetch(mdbb_ajax.ajax_url, {
+          method: 'POST',
+          body: formData
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.success && data.data && data.data.json) {
+            pre.textContent = data.data.json;
+            performCopy(data.data.json);
+          } else {
+            alert('Error fetching JSON: ' + (data.data || 'unknown error'));
+          }
+        })
+        .catch(function(err) {
+          alert('Error fetching JSON: ' + err.message);
+        })
+        .finally(function() {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        });
+      }
+    });
+  });
+
+  // Check Existing Pages before Form Submit
+  var generatorForm = document.getElementById('mdbb-generator-form');
+  var overwriteModal = document.getElementById('mdbb-overwrite-modal');
+  var existingPagesList = document.getElementById('mdbb-existing-pages-list');
+  var confirmBtn = document.getElementById('mdbb-modal-confirm-btn');
+  var cancelBtn = document.getElementById('mdbb-modal-cancel-btn');
+  var replacePagesInput = document.getElementById('mdbb_replace_pages_input');
+  var bypassModal = false;
+
+  if (generatorForm && overwriteModal && existingPagesList && confirmBtn && cancelBtn) {
+    generatorForm.addEventListener('submit', function (e) {
+      if (bypassModal) {
+        return; // Proceed with submit
+      }
+
+      e.preventDefault();
+
+      // Collect form data including files
+      var formData = new FormData(generatorForm);
+      formData.append('action', 'mdbb_check_existing_pages');
+      formData.append('nonce', mdbb_ajax.nonce);
+
+      // Disable generate button and show loading indicator
+      var generateBtn = document.getElementById('mdbb_generate_pages_btn');
+      var originalBtnVal = '';
+      if (generateBtn) {
+        originalBtnVal = generateBtn.value;
+        generateBtn.value = 'Checking...';
+        generateBtn.disabled = true;
+      }
+
+      fetch(mdbb_ajax.ajax_url, {
+        method: 'POST',
+        body: formData
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.success && data.data && data.data.existing && data.data.existing.length > 0) {
+          // Populate list and show modal
+          existingPagesList.innerHTML = '';
+          data.data.existing.forEach(function (page) {
+            var li = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = page.url;
+            link.target = '_blank';
+            link.textContent = page.title + ' (' + page.slug + ')';
+            li.appendChild(link);
+            existingPagesList.appendChild(li);
+          });
+          overwriteModal.style.display = 'flex';
+        } else {
+          // No duplicates found, submit form normally
+          bypassModal = true;
+          if (replacePagesInput) {
+            replacePagesInput.value = '';
+          }
+          generatorForm.submit();
+        }
+      })
+      .catch(function (err) {
+        alert('Error checking existing pages: ' + err.message);
+        // Fallback: submit form anyway
+        bypassModal = true;
+        generatorForm.submit();
+      })
+      .finally(function () {
+        if (generateBtn) {
+          generateBtn.value = originalBtnVal;
+          generateBtn.disabled = false;
+        }
+      });
+    });
+
+    confirmBtn.addEventListener('click', function () {
+      bypassModal = true;
+      if (replacePagesInput) {
+        replacePagesInput.value = '1';
+      }
+      overwriteModal.style.display = 'none';
+      generatorForm.submit();
+    });
+
+    cancelBtn.addEventListener('click', function () {
+      overwriteModal.style.display = 'none';
+    });
+  }
+
+  // ── Info Page Tabs Navigation & Copy-to-Clipboard Schema actions ─────────
+  var infoTabs = document.querySelectorAll('.mdbb-info-tab-btn');
+  infoTabs.forEach(function (tabBtn) {
+    tabBtn.addEventListener('click', function () {
+      infoTabs.forEach(function (btn) {
+        btn.classList.remove('active');
+        btn.style.background = 'transparent';
+        btn.style.color = '#64748b';
+      });
+      tabBtn.classList.add('active');
+      tabBtn.style.background = '#e2e8f0';
+      tabBtn.style.color = '#1e293b';
+
+      var tabContentId = 'mdbb-info-tab-content-' + tabBtn.getAttribute('data-tab');
+      document.querySelectorAll('.mdbb-info-tab-content').forEach(function (content) {
+        content.style.display = 'none';
+      });
+      var activeContent = document.getElementById(tabContentId);
+      if (activeContent) {
+        activeContent.style.display = 'block';
+      }
+    });
+  });
+
+  var schemaSubtabs = document.querySelectorAll('.mdbb-schema-subtab');
+  schemaSubtabs.forEach(function (subtabBtn) {
+    subtabBtn.addEventListener('click', function () {
+      schemaSubtabs.forEach(function (btn) {
+        btn.classList.remove('active');
+        btn.style.background = 'transparent';
+        btn.style.color = '#475569';
+      });
+      subtabBtn.classList.add('active');
+      subtabBtn.style.background = '#ffffff';
+      subtabBtn.style.color = '#0f172a';
+
+      var subtabContentId = 'mdbb-schema-content-' + subtabBtn.getAttribute('data-subtab');
+      document.querySelectorAll('.mdbb-schema-content-block').forEach(function (content) {
+        content.style.display = 'none';
+      });
+      var activeContent = document.getElementById(subtabContentId);
+      if (activeContent) {
+        activeContent.style.display = 'block';
+      }
+    });
+  });
+
+  document.querySelectorAll('.mdbb-copy-schema-btn').forEach(function (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var targetSelector = copyBtn.getAttribute('data-clipboard-target');
+      var codeElem = document.querySelector(targetSelector);
+      if (!codeElem) return;
+
+      var textToCopy = codeElem.textContent;
+      var originalText = copyBtn.textContent;
+
+      var onSuccess = function () {
+        copyBtn.textContent = 'Copied! ✅';
+        copyBtn.style.background = '#10b981';
+        copyBtn.style.color = '#ffffff';
+        copyBtn.style.borderColor = '#10b981';
+        setTimeout(function () {
+          copyBtn.textContent = originalText;
+          copyBtn.style.background = '#ffffff';
+          copyBtn.style.color = '';
+          copyBtn.style.borderColor = '';
+        }, 2000);
+      };
+
+      var onError = function (err) {
+        alert('Could not copy schema: ' + err);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).then(onSuccess, onError);
+      } else {
+        try {
+          var textarea = document.createElement('textarea');
+          textarea.value = textToCopy;
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          var successful = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (successful) {
+            onSuccess();
+          } else {
+            onError('execCommand fallback failed');
+          }
+        } catch (err) {
+          onError(err);
+        }
+      }
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+});

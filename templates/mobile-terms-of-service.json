@@ -1,0 +1,200 @@
+{
+  "root": {
+    "id": 1,
+    "data": {
+      "type": "root",
+      "properties": []
+    },
+    "children": [
+      {
+        "id": 100,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "background": {
+                "type": null,
+                "image": null,
+                "overlay": null,
+                "image_settings": {
+                  "size": null
+                },
+                "image_hover": null,
+                "image_dynamic_meta": null,
+                "color": null,
+                "color_hover": null
+              },
+              "layout": {
+                "vertical_align": {
+                  "breakpoint_base": null
+                },
+                "horizontal": {
+                  "align": {
+                    "breakpoint_base": "flex-start"
+                  },
+                  "vertical_align": {
+                    "breakpoint_base": "flex-end"
+                  },
+                  "vertical_at": null
+                },
+                "gap": {
+                  "breakpoint_base": {
+                    "number": 20,
+                    "unit": "px",
+                    "style": "20px"
+                  }
+                }
+              },
+              "spacing": {
+                "padding": {
+                  "breakpoint_base": {
+                    "bottom": {
+                      "number": 10,
+                      "unit": "px",
+                      "style": "10px"
+                    },
+                    "top": {
+                      "number": 20,
+                      "unit": "px",
+                      "style": "20px"
+                    }
+                  }
+                }
+              },
+              "size": {
+                "height": null,
+                "min_height": {
+                  "breakpoint_base": {
+                    "number": 300,
+                    "unit": "px",
+                    "style": "300px"
+                  }
+                }
+              }
+            },
+            "meta": {
+              "friendlyName": "Breadcrumbs (Automatic)"
+            },
+            "settings": {
+              "advanced": {
+                "classes": [
+                  "breadcrumbSection"
+                ]
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 101,
+            "data": {
+              "type": "EssentialElements\\Heading",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "[breakdance_dynamic field='site_title' params='{\"aftercontent\":\" Mobile Terms of Service\"}']",
+                    "tags": "h1",
+                    "text_dynamic_meta": {
+                      "field": "site_title",
+                      "shortcode": "[breakdance_dynamic field='site_title' params='{\"aftercontent\":\" Mobile Terms of Service\"}']",
+                      "attributes": {
+                        "advanced": {
+                          "beforeContent": null,
+                          "afterContent": " Mobile Terms of Service"
+                        }
+                      }
+                    }
+                  }
+                },
+                "design": {
+                  "typography": null
+                },
+                "settings": {
+                  "advanced": {
+                    "classes": [
+                      "breadcrumbSection__Heading"
+                    ]
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 100
+          },
+          {
+            "id": 102,
+            "data": {
+              "type": "EssentialElements\\Breadcrumbs",
+              "properties": {
+                "content": {
+                  "breadcrumbs": {
+                    "integration": "yoast"
+                  }
+                },
+                "design": {
+                  "container": {
+                    "width": {
+                      "number": 100,
+                      "unit": "%",
+                      "style": "100%"
+                    }
+                  },
+                  "typography": null
+                },
+                "settings": {
+                  "advanced": {
+                    "classes": [
+                      "breadcrumbSection__content"
+                    ]
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 100
+          }
+        ],
+        "_parentId": 1
+      },
+      {
+        "id": 103,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "layout": {
+                "gap": {
+                  "breakpoint_base": {
+                    "number": 20,
+                    "unit": "px",
+                    "style": "20px"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 104,
+            "data": {
+              "type": "EssentialElements\\RichText",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "<h2><strong>(COMPANY NAME) SMS Messaging Program Terms of Service</strong></h2><p>By using our services or opting into our communications, you agree to our <strong>(COMPANY NAME) </strong>Terms and Privacy Policy, which govern your use of our services, including our website and SMS communications.&nbsp;</p><p>By opting in, you agree to receive SMS and email messages from <strong>(Company Name)</strong>. Messages may include appointment confirmations, appointment reminders, service notifications, follow-ups, and promotional, or service-related updates after you submit a form, schedule an appointment, or otherwise provide express consent to receive text messages.</p><p>This messaging program may also be used by authorized representatives of <strong>(Company Name)</strong> to communicate with customers who have opted in to receive SMS communications. You may opt out of SMS communications at any time by replying <strong>STOP</strong> to any message. After you send <strong>STOP</strong>, you will receive a confirmation message, and no additional texts will be sent unless you re-subscribe by opting in again through our website or other approved channels.</p><p>If you need assistance or experience issues with our messaging program, reply <strong>HELP</strong> to any message or contact us at [designated company email].&nbsp;</p><p>Message and data rates may apply for messages sent to you and from you. Message frequency may vary based on your interaction with our company. Please consult your wireless carrier for details regarding your mobile plan.</p><p>Wireless carriers are not responsible for delayed or undelivered messages.</p><p>You must be 18 years or older to participate in our SMS program.</p><p>For information on how we collect, use, and protect your personal data, please review our <a target=\"_self\" href=\"/privacy-policy/\"><strong>Privacy Policy</strong></a><strong>. </strong>This policy governs our messaging program.</p>"
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 103
+          }
+        ],
+        "_parentId": 1
+      }
+    ]
+  },
+  "_nextNodeId": 105,
+  "status": "exported"
+}

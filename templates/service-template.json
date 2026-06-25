@@ -1,0 +1,2462 @@
+{
+    "root": {
+        "id": 1,
+        "data": {
+            "type": "root",
+            "properties": []
+        },
+        "children": [
+            {
+                "id": 100,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "design": {
+                            "background": {
+                                "type": null,
+                                "image": null,
+                                "overlay": null,
+                                "image_settings": {
+                                    "size": null
+                                },
+                                "image_hover": null,
+                                "image_dynamic_meta": null,
+                                "color": null,
+                                "color_hover": null
+                            },
+                            "layout": {
+                                "vertical_align": {
+                                    "breakpoint_base": null
+                                },
+                                "horizontal": {
+                                    "align": {
+                                        "breakpoint_base": "flex-start"
+                                    },
+                                    "vertical_align": {
+                                        "breakpoint_base": "flex-end"
+                                    },
+                                    "vertical_at": null
+                                },
+                                "gap": {
+                                    "breakpoint_base": {
+                                        "number": 20,
+                                        "unit": "px",
+                                        "style": "20px"
+                                    }
+                                }
+                            },
+                            "spacing": {
+                                "padding": {
+                                    "breakpoint_base": {
+                                        "bottom": {
+                                            "number": 10,
+                                            "unit": "px",
+                                            "style": "10px"
+                                        },
+                                        "top": {
+                                            "number": 20,
+                                            "unit": "px",
+                                            "style": "20px"
+                                        }
+                                    }
+                                }
+                            },
+                            "size": {
+                                "height": null,
+                                "min_height": {
+                                    "breakpoint_base": {
+                                        "number": 300,
+                                        "unit": "px",
+                                        "style": "300px"
+                                    }
+                                }
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "Breadcrumbs (Automatic)"
+                        },
+                        "settings": {
+                            "advanced": {
+                                "classes": [
+                                    "breadcrumbSection"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 101,
+                        "data": {
+                            "type": "EssentialElements\\Text",
+                            "properties": {
+                                "content": {
+                                    "content": {
+                                        "text": "[breakdance_dynamic field='post_title']",
+                                        "text_dynamic_meta": {
+                                            "field": {
+                                                "category": "Post",
+                                                "subcategory": "",
+                                                "label": "Post Title",
+                                                "slug": "post_title",
+                                                "returnTypes": [
+                                                    "string"
+                                                ],
+                                                "defaultAttributes": [],
+                                                "controls": [
+                                                    {
+                                                        "slug": "advanced",
+                                                        "label": "Advanced",
+                                                        "children": [
+                                                            {
+                                                                "slug": "beforeContent",
+                                                                "label": "Prepend",
+                                                                "children": [],
+                                                                "options": {
+                                                                    "type": "text",
+                                                                    "layout": "vertical"
+                                                                },
+                                                                "enableMediaQueries": false,
+                                                                "enableHover": false,
+                                                                "keywords": []
+                                                            },
+                                                            {
+                                                                "slug": "afterContent",
+                                                                "label": "Append",
+                                                                "children": [],
+                                                                "options": {
+                                                                    "type": "text",
+                                                                    "layout": "vertical"
+                                                                },
+                                                                "enableMediaQueries": false,
+                                                                "enableHover": false,
+                                                                "keywords": []
+                                                            },
+                                                            {
+                                                                "slug": "truncate",
+                                                                "label": "Limit Characters",
+                                                                "children": [],
+                                                                "options": {
+                                                                    "type": "number",
+                                                                    "layout": "vertical"
+                                                                },
+                                                                "enableMediaQueries": false,
+                                                                "enableHover": false,
+                                                                "keywords": []
+                                                            },
+                                                            {
+                                                                "slug": "fallback",
+                                                                "label": "Fallback",
+                                                                "children": [],
+                                                                "options": {
+                                                                    "type": "text",
+                                                                    "layout": "vertical",
+                                                                    "textOptions": {
+                                                                        "multiline": false
+                                                                    }
+                                                                },
+                                                                "enableMediaQueries": false,
+                                                                "enableHover": false,
+                                                                "keywords": []
+                                                            }
+                                                        ],
+                                                        "options": {
+                                                            "type": "section",
+                                                            "sectionOptions": {
+                                                                "type": "popout"
+                                                            }
+                                                        },
+                                                        "enableMediaQueries": false,
+                                                        "enableHover": false
+                                                    }
+                                                ],
+                                                "proOnly": false
+                                            },
+                                            "shortcode": "[breakdance_dynamic field='post_title']",
+                                            "attributes": []
+                                        }
+                                    }
+                                },
+                                "design": {
+                                    "typography": {
+                                        "typography": {
+                                            "custom": {
+                                                "customTypography": {
+                                                    "fontSize": null
+                                                }
+                                            }
+                                        },
+                                        "color": null
+                                    }
+                                },
+                                "settings": {
+                                    "advanced": {
+                                        "classes": [
+                                            "breadcrumbSection__Heading"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 100
+                    },
+                    {
+                        "id": 102,
+                        "data": {
+                            "type": "EssentialElements\\Breadcrumbs",
+                            "properties": {
+                                "content": {
+                                    "breadcrumbs": {
+                                        "integration": "yoast"
+                                    }
+                                },
+                                "design": {
+                                    "container": {
+                                        "width": {
+                                            "number": 100,
+                                            "unit": "%",
+                                            "style": "100%"
+                                        }
+                                    },
+                                    "typography": {
+                                        "text": {
+                                            "color": {
+                                                "breakpoint_base": "var(--hcl-brand-1)"
+                                            }
+                                        },
+                                        "links": {
+                                            "color": {
+                                                "breakpoint_base": "var(--hcl-brand-1)"
+                                            }
+                                        },
+                                        "separator": null
+                                    }
+                                },
+                                "settings": {
+                                    "advanced": {
+                                        "classes": [
+                                            "breadcrumbSection__content"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 100
+                    }
+                ],
+                "_parentId": 1
+            },
+            {
+                "id": 103,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "design": {
+                            "layout": {
+                                "gap": {
+                                    "breakpoint_base": {
+                                        "number": 20,
+                                        "unit": "px",
+                                        "style": "20px"
+                                    }
+                                }
+                            },
+                            "spacing": {
+                                "padding": {
+                                    "breakpoint_base": {
+                                        "top": {
+                                            "number": "var(--hsp-xl)",
+                                            "unit": "custom",
+                                            "style": "var(--hsp-xl)"
+                                        },
+                                        "bottom": {
+                                            "number": "var(--hsp-xl)",
+                                            "unit": "custom",
+                                            "style": "var(--hsp-xl)"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "Intro Section"
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 104,
+                        "data": {
+                            "type": "EssentialElements\\Heading",
+                            "properties": {
+                                "content": {
+                                    "content": {
+                                        "text": "IntroSectionHeading",
+                                        "tags": "h1",
+                                        "text_dynamic_meta": null
+                                    }
+                                },
+                                "design": {
+                                    "typography": {
+                                        "typography": {
+                                            "custom": {
+                                                "customTypography": []
+                                            }
+                                        }
+                                    },
+                                    "spacing": {
+                                        "margin_bottom": {
+                                            "breakpoint_base": {
+                                                "number": "var(--hsp-s)",
+                                                "unit": "custom",
+                                                "style": "var(--hsp-s)"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 103
+                    },
+                    {
+                        "id": 105,
+                        "data": {
+                            "type": "EssentialElements\\Columns",
+                            "properties": {
+                                "design": {
+                                    "spacing": {
+                                        "column_gap": null
+                                    },
+                                    "layout": {
+                                        "reverse_order": "breakpoint_tablet_landscape"
+                                    }
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 106,
+                                "data": {
+                                    "type": "EssentialElements\\Column",
+                                    "properties": {
+                                        "design": {
+                                            "size": {
+                                                "width": {
+                                                    "unit": "%",
+                                                    "number": 50,
+                                                    "style": "50%"
+                                                }
+                                            },
+                                            "layout": {
+                                                "gap": {
+                                                    "breakpoint_base": {
+                                                        "number": 20,
+                                                        "unit": "px",
+                                                        "style": "20px"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": 107,
+                                        "data": {
+                                            "type": "EssentialElements\\RichText",
+                                            "properties": {
+                                                "content": {
+                                                    "content": {
+                                                        "text": "<p>IntroSectionBody</p>"
+                                                    }
+                                                },
+                                                "design": {
+                                                    "typography": {
+                                                        "default": {
+                                                            "color": {
+                                                                "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "children": [],
+                                        "_parentId": 106
+                                    }
+                                ],
+                                "_parentId": 105
+                            },
+                            {
+                                "id": 108,
+                                "data": {
+                                    "type": "EssentialElements\\Column",
+                                    "properties": {
+                                        "design": {
+                                            "size": {
+                                                "width": {
+                                                    "unit": "%",
+                                                    "number": 50,
+                                                    "style": "50%"
+                                                }
+                                            },
+                                            "layout_v2": {
+                                                "layout": "vertical",
+                                                "v_align": {
+                                                    "breakpoint_tablet_landscape": "center"
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": 109,
+                                        "data": {
+                                            "type": "EssentialElements\\Image",
+                                            "properties": {
+                                                "content": {
+                                                    "content": {
+                                                        "image": null,
+                                                        "image_dynamic_meta": null
+                                                    }
+                                                },
+                                                "design": {
+                                                    "image": {
+                                                        "aspect_ratio": {
+                                                            "breakpoint_base": "3/2"
+                                                        },
+                                                        "object_fit": {
+                                                            "breakpoint_base": "cover"
+                                                        },
+                                                        "custom_ratio": {
+                                                            "width": {
+                                                                "breakpoint_base": 6
+                                                            },
+                                                            "height": {
+                                                                "breakpoint_base": 7
+                                                            }
+                                                        },
+                                                        "width": {
+                                                            "breakpoint_tablet_landscape": {
+                                                                "number": 600,
+                                                                "unit": "px",
+                                                                "style": "600px"
+                                                            }
+                                                        },
+                                                        "object_position": {
+                                                            "breakpoint_base": {
+                                                                "x": 50,
+                                                                "y": 73
+                                                            }
+                                                        }
+                                                    },
+                                                    "borders": {
+                                                        "radius": {
+                                                            "breakpoint_base": {
+                                                                "all": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "topLeft": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "topRight": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "bottomLeft": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "bottomRight": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "editMode": "all"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "children": [],
+                                        "_parentId": 108
+                                    }
+                                ],
+                                "_parentId": 105
+                            }
+                        ],
+                        "_parentId": 103
+                    }
+                ],
+                "_parentId": 1
+            },
+            {
+                "id": 110,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "design": {
+                            "layout": {
+                                "gap": {
+                                    "breakpoint_base": {
+                                        "number": "var(--hsp-m)",
+                                        "unit": "custom",
+                                        "style": "var(--hsp-m)"
+                                    }
+                                },
+                                "align": {
+                                    "breakpoint_base": "center"
+                                }
+                            },
+                            "spacing": {
+                                "padding": {
+                                    "breakpoint_base": {
+                                        "top": {
+                                            "number": "var(--hss-m)",
+                                            "unit": "custom",
+                                            "style": "var(--hss-m)"
+                                        },
+                                        "bottom": {
+                                            "number": "var(--hss-m)",
+                                            "unit": "custom",
+                                            "style": "var(--hss-m)"
+                                        }
+                                    }
+                                }
+                            },
+                            "background": {
+                                "color": "var(--hcl-neutral-3)"
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "Solution Section"
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 111,
+                        "data": {
+                            "type": "EssentialElements\\Heading",
+                            "properties": {
+                                "content": {
+                                    "content": {
+                                        "text": "SolutionSectionHeading",
+                                        "tags": "h2"
+                                    }
+                                },
+                                "design": {
+                                    "typography": {
+                                        "typography": {
+                                            "custom": {
+                                                "customTypography": []
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 110
+                    },
+                    {
+                        "id": 112,
+                        "data": {
+                            "type": "EssentialElements\\RichText",
+                            "properties": {
+                                "content": {
+                                    "content": {
+                                        "text": "<p>SolutionSectionBody</p>"
+                                    }
+                                },
+                                "design": {
+                                    "typography": {
+                                        "default": {
+                                            "text_align": {
+                                                "breakpoint_base": "left"
+                                            },
+                                            "color": {
+                                                "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                            }
+                                        },
+                                        "h3": {
+                                            "typography": {
+                                                "custom": {
+                                                    "customTypography": {
+                                                        "fontSize": {
+                                                            "breakpoint_base": {
+                                                                "number": "var(--hfs-text-l)",
+                                                                "unit": "custom",
+                                                                "style": "var(--hfs-text-l)"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "size": {
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 1000,
+                                                "unit": "px",
+                                                "style": "1000px"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 110
+                    }
+                ],
+                "_parentId": 1
+            },
+            {
+                "id": 113,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "meta": {
+                            "friendlyName": "Key Services/Benefits Section"
+                        },
+                        "design": {
+                            "layout": {
+                                "align": {
+                                    "breakpoint_base": null
+                                },
+                                "gap": {
+                                    "breakpoint_base": {
+                                        "number": "var(--hsp-m)",
+                                        "unit": "custom",
+                                        "style": "var(--hsp-m)"
+                                    }
+                                }
+                            },
+                            "background": {
+                                "type": null,
+                                "image": {
+                                    "breakpoint_base": {
+                                        "id": 45,
+                                        "filename": "Depositphotos_8669995_XL.jpg",
+                                        "url": "",
+                                        "alt": "",
+                                        "caption": "Kitchen in new construction home with double deck island",
+                                        "mime": "image/jpeg",
+                                        "type": "image",
+                                        "sizes": {
+                                            "thumbnail": {
+                                                "height": 150,
+                                                "width": 150,
+                                                "url": "",
+                                                "orientation": "landscape"
+                                            },
+                                            "medium": {
+                                                "height": 200,
+                                                "width": 300,
+                                                "url": "",
+                                                "orientation": "landscape"
+                                            },
+                                            "large": {
+                                                "height": 683,
+                                                "width": 1024,
+                                                "url": "",
+                                                "orientation": "landscape"
+                                            },
+                                            "medium_large": {
+                                                "height": 512,
+                                                "width": 768,
+                                                "url": "",
+                                                "orientation": "landscape"
+                                            },
+                                            "1536x1536": {
+                                                "height": 1024,
+                                                "width": 1536,
+                                                "url": "",
+                                                "orientation": "landscape"
+                                            },
+                                            "full": {
+                                                "url": "",
+                                                "height": 1067,
+                                                "width": 1600,
+                                                "orientation": "landscape"
+                                            }
+                                        },
+                                        "attributes": {
+                                            "srcset": "",
+                                            "sizes": "(max-width: 1600px) 100vw, 1600px"
+                                        }
+                                    }
+                                },
+                                "overlay": null,
+                                "color": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                            },
+                            "spacing": {
+                                "padding": {
+                                    "breakpoint_base": {
+                                        "top": {
+                                            "number": "var(--hss-s)",
+                                            "unit": "custom",
+                                            "style": "var(--hss-s)"
+                                        },
+                                        "bottom": {
+                                            "number": "var(--hss-s)",
+                                            "unit": "custom",
+                                            "style": "var(--hss-s)"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "settings": {
+                            "advanced": {
+                                "attributes": []
+                            }
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 114,
+                        "data": {
+                            "type": "EssentialElements\\Div",
+                            "properties": {
+                                "design": {
+                                    "container": {
+                                        "padding": {
+                                            "padding": {
+                                                "breakpoint_base": {
+                                                    "left": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "right": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "top": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "bottom": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 100,
+                                                "unit": "%",
+                                                "style": "100%"
+                                            }
+                                        }
+                                    },
+                                    "layout": {
+                                        "align": {
+                                            "breakpoint_base": "center"
+                                        },
+                                        "gap": {
+                                            "breakpoint_base": {
+                                                "number": 20,
+                                                "unit": "px",
+                                                "style": "20px"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 115,
+                                "data": {
+                                    "type": "EssentialElements\\Heading",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "text": "BenefitsSectionHeading",
+                                                "tags": "h2"
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "typography": {
+                                                    "custom": {
+                                                        "customTypography": []
+                                                    }
+                                                },
+                                                "text_align": {
+                                                    "breakpoint_base": null
+                                                },
+                                                "color": {
+                                                    "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                }
+                                            },
+                                            "spacing": {
+                                                "margin_top": {
+                                                    "breakpoint_base": null
+                                                },
+                                                "margin_bottom": null
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 114
+                            },
+                            {
+                                "id": 116,
+                                "data": {
+                                    "type": "EssentialElements\\RichText",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "text": "<p>BenefitsSectionBody</p>"
+                                            }
+                                        },
+                                        "design": {
+                                            "size": {
+                                                "width": {
+                                                    "breakpoint_base": {
+                                                        "number": 900,
+                                                        "unit": "px",
+                                                        "style": "900px"
+                                                    }
+                                                }
+                                            },
+                                            "typography": {
+                                                "default": {
+                                                    "color": {
+                                                        "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 114
+                            }
+                        ],
+                        "_parentId": 113
+                    },
+                    {
+                        "id": 117,
+                        "data": {
+                            "type": "EssentialElements\\Columns",
+                            "properties": {
+                                "design": {
+                                    "layout": {
+                                        "stack_vertically": "breakpoint_tablet_portrait"
+                                    },
+                                    "spacing": {
+                                        "column_gap": null
+                                    }
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 118,
+                                "data": {
+                                    "type": "EssentialElements\\Column",
+                                    "properties": {
+                                        "design": {
+                                            "size": {
+                                                "width": {
+                                                    "unit": "%",
+                                                    "number": 50,
+                                                    "style": "50%"
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": 119,
+                                        "data": {
+                                            "type": "EssentialElements\\Image",
+                                            "properties": {
+                                                "content": {
+                                                    "content": {
+                                                        "image": null,
+                                                        "image_dynamic_meta": null
+                                                    }
+                                                },
+                                                "settings": {
+                                                    "animations": {
+                                                        "sticky": {
+                                                            "position": "top",
+                                                            "offset": {
+                                                                "breakpoint_base": {
+                                                                    "number": 160,
+                                                                    "unit": "px",
+                                                                    "style": "160px"
+                                                                }
+                                                            },
+                                                            "relative_to": "parent",
+                                                            "disable_at": "breakpoint_tablet_portrait"
+                                                        }
+                                                    }
+                                                },
+                                                "design": {
+                                                    "borders": {
+                                                        "radius": {
+                                                            "breakpoint_base": {
+                                                                "all": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "topLeft": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "topRight": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "bottomLeft": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "bottomRight": {
+                                                                    "number": "var(--hrd-m)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hrd-m)"
+                                                                },
+                                                                "editMode": "all"
+                                                            }
+                                                        }
+                                                    },
+                                                    "image": {
+                                                        "aspect_ratio": {
+                                                            "breakpoint_base": "4/3"
+                                                        },
+                                                        "object_fit": {
+                                                            "breakpoint_base": "cover"
+                                                        },
+                                                        "object_position": {
+                                                            "breakpoint_base": {
+                                                                "x": 50,
+                                                                "y": 77.2
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "children": [],
+                                        "_parentId": 118
+                                    }
+                                ],
+                                "_parentId": 117
+                            },
+                            {
+                                "id": 120,
+                                "data": {
+                                    "type": "EssentialElements\\Column",
+                                    "properties": {
+                                        "design": {
+                                            "size": {
+                                                "width": {
+                                                    "unit": "%",
+                                                    "number": 50,
+                                                    "style": "50%"
+                                                }
+                                            },
+                                            "background": {
+                                                "color": null,
+                                                "color_hover": null
+                                            },
+                                            "spacing": {
+                                                "padding": null
+                                            },
+                                            "layout": {
+                                                "vertical_align": {
+                                                    "breakpoint_base": null
+                                                },
+                                                "align": {
+                                                    "breakpoint_base": "left"
+                                                },
+                                                "gap": {
+                                                    "breakpoint_base": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    }
+                                                }
+                                            },
+                                            "borders": {
+                                                "radius": {
+                                                    "breakpoint_base": {
+                                                        "all": {
+                                                            "number": "var(--hrd-m)",
+                                                            "unit": "custom",
+                                                            "style": "var(--hrd-m)"
+                                                        },
+                                                        "topLeft": {
+                                                            "number": "var(--hrd-m)",
+                                                            "unit": "custom",
+                                                            "style": "var(--hrd-m)"
+                                                        },
+                                                        "topRight": {
+                                                            "number": "var(--hrd-m)",
+                                                            "unit": "custom",
+                                                            "style": "var(--hrd-m)"
+                                                        },
+                                                        "bottomLeft": {
+                                                            "number": "var(--hrd-m)",
+                                                            "unit": "custom",
+                                                            "style": "var(--hrd-m)"
+                                                        },
+                                                        "bottomRight": {
+                                                            "number": "var(--hrd-m)",
+                                                            "unit": "custom",
+                                                            "style": "var(--hrd-m)"
+                                                        },
+                                                        "editMode": "all"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": 121,
+                                        "data": {
+                                            "type": "EssentialElements\\Div",
+                                            "properties": {
+                                                "meta": {
+                                                    "friendlyName": "Key Service"
+                                                },
+                                                "design": {
+                                                    "layout": {
+                                                        "gap": {
+                                                            "breakpoint_base": {
+                                                                "number": "var(--hsp-xs)",
+                                                                "unit": "custom",
+                                                                "style": "var(--hsp-xs)"
+                                                            }
+                                                        },
+                                                        "align": {
+                                                            "breakpoint_tablet_portrait": "center"
+                                                        }
+                                                    },
+                                                    "container": {
+                                                        "padding": null,
+                                                        "borders": null
+                                                    },
+                                                    "background": null
+                                                },
+                                                "settings": {
+                                                    "advanced": {
+                                                        "wrapper": {
+                                                            "layout": {
+                                                                "display": {
+                                                                    "breakpoint_base": "flex",
+                                                                    "breakpoint_tablet_portrait": "flex"
+                                                                },
+                                                                "flex_direction": {
+                                                                    "breakpoint_base": "row",
+                                                                    "breakpoint_tablet_portrait": "column"
+                                                                }
+                                                            }
+                                                        },
+                                                        "classes": [
+                                                            "interiorServiceBoxes"
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "children": [
+                                            {
+                                                "id": 122,
+                                                "data": {
+                                                    "type": "EssentialElements\\Div",
+                                                    "properties": {
+                                                        "meta": {
+                                                            "friendlyName": "Content"
+                                                        },
+                                                        "design": {
+                                                            "layout": {
+                                                                "gap": {
+                                                                    "breakpoint_base": {
+                                                                        "number": "var(--hsp-xxs)",
+                                                                        "unit": "custom",
+                                                                        "style": "var(--hsp-xxs)"
+                                                                    }
+                                                                },
+                                                                "align": {
+                                                                    "breakpoint_tablet_portrait": "center"
+                                                                }
+                                                            }
+                                                        },
+                                                        "settings": {
+                                                            "advanced": {
+                                                                "classes": []
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": 123,
+                                                        "data": {
+                                                            "type": "EssentialElements\\Div",
+                                                            "properties": {
+                                                                "meta": {
+                                                                    "friendlyName": "Heading"
+                                                                },
+                                                                "settings": {
+                                                                    "advanced": {
+                                                                        "wrapper": {
+                                                                            "layout": {
+                                                                                "display": {
+                                                                                    "breakpoint_base": "inline"
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "children": [
+                                                            {
+                                                                "id": 124,
+                                                                "data": {
+                                                                    "type": "EssentialElements\\Heading",
+                                                                    "properties": {
+                                                                        "content": {
+                                                                            "content": {
+                                                                                "text": "BenefitItemHeading",
+                                                                                "tags": "h3"
+                                                                            }
+                                                                        },
+                                                                        "design": {
+                                                                            "typography": {
+                                                                                "typography": {
+                                                                                    "custom": {
+                                                                                        "customTypography": {
+                                                                                            "fontSize": {
+                                                                                                "breakpoint_base": {
+                                                                                                    "number": "var(--hfs-h4)",
+                                                                                                    "unit": "custom",
+                                                                                                    "style": "var(--hfs-h4)"
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                },
+                                                                                "color": {
+                                                                                    "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                                                },
+                                                                                "text_align": {
+                                                                                    "breakpoint_phone_landscape": "center",
+                                                                                    "breakpoint_phone_portrait": "center"
+                                                                                }
+                                                                            },
+                                                                            "spacing": {
+                                                                                "margin_top": null
+                                                                            }
+                                                                        },
+                                                                        "settings": {
+                                                                            "advanced": {
+                                                                                "wrapper": {
+                                                                                    "layout": {
+                                                                                        "display": {
+                                                                                            "breakpoint_base": "inline-block"
+                                                                                        }
+                                                                                    }
+                                                                                },
+                                                                                "attributes": []
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "children": [],
+                                                                "_parentId": 123
+                                                            }
+                                                        ],
+                                                        "_parentId": 122
+                                                    },
+                                                    {
+                                                        "id": 125,
+                                                        "data": {
+                                                            "type": "EssentialElements\\RichText",
+                                                            "properties": {
+                                                                "content": {
+                                                                    "content": {
+                                                                        "text": "<p>BenefitItemBody</p>"
+                                                                    }
+                                                                },
+                                                                "design": {
+                                                                    "typography": {
+                                                                        "default": {
+                                                                            "color": {
+                                                                                "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "children": [],
+                                                        "_parentId": 122
+                                                    }
+                                                ],
+                                                "_parentId": 121
+                                            }
+                                        ],
+                                        "_parentId": 120
+                                    }
+                                ],
+                                "_parentId": 117
+                            }
+                        ],
+                        "_parentId": 113
+                    }
+                ],
+                "_parentId": 1
+            },
+            {
+                "id": 126,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "design": {
+                            "layout": {
+                                "gap": {
+                                    "breakpoint_base": {
+                                        "number": "var(--hsp-m)",
+                                        "unit": "custom",
+                                        "style": "var(--hsp-m)"
+                                    }
+                                },
+                                "align": {
+                                    "breakpoint_base": "center"
+                                }
+                            },
+                            "spacing": {
+                                "padding": {
+                                    "breakpoint_base": {
+                                        "top": {
+                                            "number": "var(--hss-m)",
+                                            "unit": "custom",
+                                            "style": "var(--hss-m)"
+                                        },
+                                        "bottom": {
+                                            "number": "var(--hss-m)",
+                                            "unit": "custom",
+                                            "style": "var(--hss-m)"
+                                        }
+                                    }
+                                }
+                            },
+                            "background": {
+                                "color": "var(--hcl-neutral-3)"
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "Services Section"
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 127,
+                        "data": {
+                            "type": "EssentialElements\\Div",
+                            "properties": {
+                                "design": {
+                                    "container": {
+                                        "padding": {
+                                            "padding": {
+                                                "breakpoint_base": {
+                                                    "left": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "right": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "top": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "bottom": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 100,
+                                                "unit": "%",
+                                                "style": "100%"
+                                            }
+                                        }
+                                    },
+                                    "layout": {
+                                        "align": {
+                                            "breakpoint_base": "center"
+                                        },
+                                        "gap": {
+                                            "breakpoint_base": {
+                                                "number": 20,
+                                                "unit": "px",
+                                                "style": "20px"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 128,
+                                "data": {
+                                    "type": "EssentialElements\\Heading",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "text": "ServicesSectionHeading",
+                                                "tags": "h2"
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "typography": {
+                                                    "custom": {
+                                                        "customTypography": []
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 127
+                            }
+                        ],
+                        "_parentId": 126
+                    },
+                    {
+                        "id": 129,
+                        "data": {
+                            "type": "EssentialElements\\RichText",
+                            "properties": {
+                                "content": {
+                                    "content": {
+                                        "text": "<p>Services</p>"
+                                    }
+                                },
+                                "design": {
+                                    "typography": {
+                                        "default": {
+                                            "text_align": {
+                                                "breakpoint_base": "left"
+                                            },
+                                            "color": {
+                                                "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                            }
+                                        },
+                                        "h3": {
+                                            "typography": {
+                                                "custom": {
+                                                    "customTypography": {
+                                                        "fontSize": {
+                                                            "breakpoint_base": {
+                                                                "number": "var(--hfs-text-l)",
+                                                                "unit": "custom",
+                                                                "style": "var(--hfs-text-l)"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "size": {
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 1000,
+                                                "unit": "px",
+                                                "style": "1000px"
+                                            }
+                                        }
+                                    }
+                                },
+                                "settings": {
+                                    "advanced": {
+                                        "css": {
+                                            "breakpoint_base": "%%SELECTOR%% p{\n  margin-top:0px;\n  margin-bottom:0px;\n}\n%%SELECTOR%% h3{\n  margin-top:10px;\n  margin-bottom:5px;\n}",
+                                            "breakpoint_tablet_landscape": null
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 126
+                    }
+                ],
+                "_parentId": 1
+            },
+            {
+                "id": 130,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "design": {
+                            "layout": {
+                                "align": {
+                                    "breakpoint_base": "center"
+                                },
+                                "vertical_align": {
+                                    "breakpoint_base": "center"
+                                }
+                            },
+                            "background": {
+                                "color": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                            },
+                            "size": {
+                                "height": {
+                                    "breakpoint_base": "custom"
+                                },
+                                "min_height": null
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "Why Choose Section"
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 131,
+                        "data": {
+                            "type": "EssentialElements\\Div",
+                            "properties": {
+                                "design": {
+                                    "container": {
+                                        "padding": {
+                                            "padding": {
+                                                "breakpoint_base": {
+                                                    "left": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "right": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "top": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    },
+                                                    "bottom": {
+                                                        "number": "var(--hsp-xxs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xxs)"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 100,
+                                                "unit": "%",
+                                                "style": "100%"
+                                            }
+                                        }
+                                    },
+                                    "layout": {
+                                        "align": {
+                                            "breakpoint_base": "center"
+                                        },
+                                        "gap": {
+                                            "breakpoint_base": {
+                                                "number": 20,
+                                                "unit": "px",
+                                                "style": "20px"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 132,
+                                "data": {
+                                    "type": "EssentialElements\\Heading",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "text": "WhychooseSectionHeading",
+                                                "tags": "h2"
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "color": {
+                                                    "breakpoint_base": "var(--bde-headings-color)"
+                                                }
+                                            },
+                                            "spacing": {
+                                                "margin_bottom": {
+                                                    "breakpoint_base": {
+                                                        "number": 12,
+                                                        "unit": "px",
+                                                        "style": "12px"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 131
+                            },
+                            {
+                                "id": 133,
+                                "data": {
+                                    "type": "EssentialElements\\RichText",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "text": "<p>WhychooseBody</p>"
+                                            }
+                                        },
+                                        "design": {
+                                            "size": {
+                                                "width": {
+                                                    "breakpoint_base": {
+                                                        "number": 900,
+                                                        "unit": "px",
+                                                        "style": "900px"
+                                                    }
+                                                }
+                                            },
+                                            "typography": {
+                                                "default": {
+                                                    "color": {
+                                                        "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 131
+                            }
+                        ],
+                        "_parentId": 130
+                    },
+                    {
+                        "id": 134,
+                        "data": {
+                            "type": "EssentialElements\\Grid",
+                            "properties": {
+                                "design": {
+                                    "grid": {
+                                        "advanced": null,
+                                        "items_per_row": {
+                                            "breakpoint_base": 2,
+                                            "breakpoint_tablet_landscape": 2,
+                                            "breakpoint_tablet_portrait": 2,
+                                            "breakpoint_phone_landscape": 1
+                                        },
+                                        "stack_vertically_at": null,
+                                        "space_between_items": {
+                                            "breakpoint_base": {
+                                                "number": 20,
+                                                "unit": "px",
+                                                "style": "20px"
+                                            }
+                                        }
+                                    },
+                                    "spacing": {
+                                        "margin_top": {
+                                            "breakpoint_base": {
+                                                "number": 20,
+                                                "unit": "px",
+                                                "style": "20px"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 135,
+                                "data": {
+                                    "type": "EssentialElements\\Div",
+                                    "properties": {
+                                        "meta": {
+                                            "friendlyName": "Item"
+                                        },
+                                        "design": {
+                                            "layout": {
+                                                "gap": {
+                                                    "breakpoint_base": {
+                                                        "number": "var(--hsp-xs)",
+                                                        "unit": "custom",
+                                                        "style": "var(--hsp-xs)"
+                                                    }
+                                                },
+                                                "align": {
+                                                    "breakpoint_tablet_portrait": "center"
+                                                }
+                                            },
+                                            "container": {
+                                                "padding": null,
+                                                "borders": null
+                                            },
+                                            "background": {
+                                                "color": "var(--hcl-brand-9)"
+                                            }
+                                        },
+                                        "settings": {
+                                            "advanced": {
+                                                "wrapper": {
+                                                    "layout": {
+                                                        "display": {
+                                                            "breakpoint_base": "flex",
+                                                            "breakpoint_tablet_portrait": "flex"
+                                                        },
+                                                        "flex_direction": {
+                                                            "breakpoint_base": "row",
+                                                            "breakpoint_tablet_portrait": "column"
+                                                        }
+                                                    }
+                                                },
+                                                "classes": [
+                                                    "whyChooseBox"
+                                                ],
+                                                "css": {
+                                                    "breakpoint_base": null
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": 136,
+                                        "data": {
+                                            "type": "EssentialElements\\Icon",
+                                            "properties": {
+                                                "content": {
+                                                    "content": {
+                                                        "icon": {
+                                                            "slug": "icon-checkmark",
+                                                            "name": "icon-checkmark",
+                                                            "svgCode": "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"icon-checkmark\" viewBox=\"0 0 32 32\">\n<path d=\"M27 4l-15 15-7-7-5 5 12 12 20-20z\"/>\n</svg>",
+                                                            "iconSetSlug": "IcoMoon Free"
+                                                        }
+                                                    }
+                                                },
+                                                "design": {
+                                                    "icon": {
+                                                        "style": "solid",
+                                                        "padding": {
+                                                            "breakpoint_base": {
+                                                                "number": 10,
+                                                                "unit": "px",
+                                                                "style": "10px"
+                                                            }
+                                                        },
+                                                        "size": {
+                                                            "breakpoint_base": {
+                                                                "number": 25,
+                                                                "unit": "px",
+                                                                "style": "25px"
+                                                            }
+                                                        },
+                                                        "background": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)",
+                                                        "color": "var(--hcl-brand-1)",
+                                                        "corners": "round",
+                                                        "radius": null
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "children": [],
+                                        "_parentId": 135
+                                    },
+                                    {
+                                        "id": 137,
+                                        "data": {
+                                            "type": "EssentialElements\\Div",
+                                            "properties": {
+                                                "meta": {
+                                                    "friendlyName": "Content"
+                                                },
+                                                "design": {
+                                                    "layout": {
+                                                        "gap": {
+                                                            "breakpoint_base": {
+                                                                "number": "var(--hsp-xxs)",
+                                                                "unit": "custom",
+                                                                "style": "var(--hsp-xxs)"
+                                                            }
+                                                        },
+                                                        "align": {
+                                                            "breakpoint_tablet_portrait": "center"
+                                                        }
+                                                    }
+                                                },
+                                                "settings": {
+                                                    "advanced": {
+                                                        "classes": []
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "children": [
+                                            {
+                                                "id": 138,
+                                                "data": {
+                                                    "type": "EssentialElements\\Div",
+                                                    "properties": {
+                                                        "meta": {
+                                                            "friendlyName": "Heading"
+                                                        },
+                                                        "settings": {
+                                                            "advanced": {
+                                                                "wrapper": {
+                                                                    "layout": {
+                                                                        "display": {
+                                                                            "breakpoint_base": "inline"
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": 139,
+                                                        "data": {
+                                                            "type": "EssentialElements\\Heading",
+                                                            "properties": {
+                                                                "content": {
+                                                                    "content": {
+                                                                        "text": "WhyChooseItemHeading",
+                                                                        "tags": "h3"
+                                                                    }
+                                                                },
+                                                                "design": {
+                                                                    "typography": {
+                                                                        "typography": {
+                                                                            "custom": {
+                                                                                "customTypography": {
+                                                                                    "fontSize": {
+                                                                                        "breakpoint_base": {
+                                                                                            "number": "var(--hfs-h4)",
+                                                                                            "unit": "custom",
+                                                                                            "style": "var(--hfs-h4)"
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "color": {
+                                                                            "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                                        }
+                                                                    },
+                                                                    "spacing": {
+                                                                        "margin_top": null
+                                                                    }
+                                                                },
+                                                                "settings": {
+                                                                    "advanced": {
+                                                                        "wrapper": {
+                                                                            "layout": {
+                                                                                "display": {
+                                                                                    "breakpoint_base": "inline-block"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "attributes": []
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "children": [],
+                                                        "_parentId": 138
+                                                    }
+                                                ],
+                                                "_parentId": 137
+                                            },
+                                            {
+                                                "id": 140,
+                                                "data": {
+                                                    "type": "EssentialElements\\RichText",
+                                                    "properties": {
+                                                        "content": {
+                                                            "content": {
+                                                                "text": "<p>WhyChooseItemBody</p>"
+                                                            }
+                                                        },
+                                                        "design": {
+                                                            "typography": {
+                                                                "default": {
+                                                                    "color": {
+                                                                        "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "children": [],
+                                                "_parentId": 137
+                                            }
+                                        ],
+                                        "_parentId": 135
+                                    }
+                                ],
+                                "_parentId": 134
+                            }
+                        ],
+                        "_parentId": 130
+                    }
+                ],
+                "_parentId": 1
+            },
+            {
+                "id": 141,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "design": {
+                            "layout_v2": {
+                                "layout": "vertical",
+                                "v_gap": {
+                                    "breakpoint_base": {
+                                        "number": "var(--hsp-s)",
+                                        "unit": "custom",
+                                        "style": "var(--hsp-s)"
+                                    }
+                                },
+                                "v_align": {
+                                    "breakpoint_base": "center"
+                                }
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "FAQ"
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 142,
+                        "data": {
+                            "type": "EssentialElements\\Heading",
+                            "properties": {
+                                "content": {
+                                    "content": {
+                                        "text": "faq_section_heading",
+                                        "tags": "h2"
+                                    }
+                                },
+                                "design": {
+                                    "spacing": {
+                                        "margin_bottom": {
+                                            "breakpoint_base": {
+                                                "number": 15,
+                                                "unit": "px",
+                                                "style": "15px"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 141
+                    },
+                    {
+                        "id": 143,
+                        "data": {
+                            "type": "EssentialElements\\FrequentlyAskedQuestions",
+                            "properties": {
+                                "content": {
+                                    "settings": {
+                                        "questions": [
+                                            {
+                                                "question": "Is this a lifetime license?",
+                                                "answer": "<p>Yes. You can use it on an unlimited number of sites. There are no limits.</p><ul><li><p>Lorem ipsum sit dolor amet</p></li><li><p>Lorem ipsum sit dolor amet</p></li></ul><p></p>"
+                                            },
+                                            {
+                                                "question": "Where can in edit my address?",
+                                                "answer": "<p>If you created a new account after or while ordering you can edit both addresses (for billing and shipping) in your&nbsp;<a href=\"#\" rel=\"noopener noreferrer nofollow\">customer account</a>.<br></p>",
+                                                "button": null
+                                            },
+                                            {
+                                                "answer": "<p>Unfortunately, we’re unable to offer free samples. As a retailer, we buy all magazines from their publishers at the regular trade price. However, you could contact the magazine’s publisher directly to ask if they can send you a free copy.</p>",
+                                                "question": "Can I order a free copy of a magazine to sample?",
+                                                "button": {
+                                                    "text": "Click Here"
+                                                }
+                                            }
+                                        ],
+                                        "accordion": true,
+                                        "first_tab_open": false,
+                                        "first_tab_opened": false,
+                                        "items": [
+                                            {
+                                                "answer": "<p>A1</p>",
+                                                "question": "Q1"
+                                            },
+                                            {
+                                                "answer": "<p>A2</p>",
+                                                "question": "Q2"
+                                            },
+                                            {
+                                                "answer": "<p>A3</p>",
+                                                "question": "Q3"
+                                            },
+                                            {
+                                                "answer": "<p>A4</p>",
+                                                "question": "Q4"
+                                            },
+                                            {
+                                                "answer": "<p>A5</p>",
+                                                "question": "Q5"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "design": {
+                                    "main_container": {
+                                        "borders": {
+                                            "border": null
+                                        },
+                                        "max_width": {
+                                            "number": 650,
+                                            "unit": "px",
+                                            "style": "650px"
+                                        }
+                                    },
+                                    "item_containers": {
+                                        "spacing": {
+                                            "padding": null
+                                        },
+                                        "borders": null
+                                    },
+                                    "icon": {
+                                        "icon_animation": "rotation",
+                                        "icon": {
+                                            "slug": "icon-chevron-right.",
+                                            "name": "chevron right",
+                                            "svgCode": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 512\"><!-- Font Awesome Free 5.15.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) --><path d=\"M285.476 272.971L91.132 467.314c-9.373 9.373-24.569 9.373-33.941 0l-22.667-22.667c-9.357-9.357-9.375-24.522-.04-33.901L188.505 256 34.484 101.255c-9.335-9.379-9.317-24.544.04-33.901l22.667-22.667c9.373-9.373 24.569-9.373 33.941 0L285.475 239.03c9.373 9.372 9.373 24.568.001 33.941z\"/></svg>"
+                                        },
+                                        "icon_rotation": {
+                                            "number": 90,
+                                            "unit": "deg",
+                                            "style": "90deg"
+                                        },
+                                        "second_icon": {
+                                            "slug": "icon-times.",
+                                            "name": "times",
+                                            "svgCode": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 352 512\"><!-- Font Awesome Free 5.15.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) --><path d=\"M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z\"/></svg>"
+                                        },
+                                        "icon_size": {
+                                            "number": 16,
+                                            "unit": "px",
+                                            "style": "16px"
+                                        }
+                                    },
+                                    "spacing": null,
+                                    "typography": {
+                                        "title": {
+                                            "color": {
+                                                "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                            }
+                                        },
+                                        "content": {
+                                            "color": {
+                                                "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                                            }
+                                        }
+                                    },
+                                    "colors": {
+                                        "question": null,
+                                        "answer": null
+                                    },
+                                    "animation": {
+                                        "duration": null,
+                                        "icon_rotation": {
+                                            "number": 0,
+                                            "unit": "deg",
+                                            "style": 0
+                                        }
+                                    },
+                                    "border": {
+                                        "bottom_border": null
+                                    },
+                                    "question": {
+                                        "container_width": null,
+                                        "between_items": null,
+                                        "icon": null,
+                                        "background": null,
+                                        "bottom_border": null,
+                                        "button": null
+                                    },
+                                    "wrapper": {
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 100,
+                                                "unit": "%",
+                                                "style": "100%"
+                                            }
+                                        },
+                                        "background": null
+                                    },
+                                    "item": {
+                                        "icon": {
+                                            "icon": {
+                                                "slug": "icon-plus",
+                                                "name": "plus",
+                                                "svgCode": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\">\r\n<path d=\"M31 12h-11v-11c0-0.552-0.448-1-1-1h-6c-0.552 0-1 0.448-1 1v11h-11c-0.552 0-1 0.448-1 1v6c0 0.552 0.448 1 1 1h11v11c0 0.552 0.448 1 1 1h6c0.552 0 1-0.448 1-1v-11h11c0.552 0 1-0.448 1-1v-6c0-0.552-0.448-1-1-1z\"/>\r\n</svg>"
+                                            },
+                                            "active_icon": {
+                                                "slug": "icon-minus.",
+                                                "name": "minus",
+                                                "svgCode": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><!-- Font Awesome Free 5.15.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) --><path d=\"M416 208H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h384c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z\"/></svg>"
+                                            }
+                                        },
+                                        "horizontal_padding": {
+                                            "number": 16,
+                                            "unit": "px",
+                                            "style": "16px",
+                                            "breakpoint_base": {
+                                                "number": 16,
+                                                "unit": "px",
+                                                "style": "16px"
+                                            }
+                                        },
+                                        "vertical_padding": {
+                                            "number": 16,
+                                            "unit": "px",
+                                            "style": "16px",
+                                            "breakpoint_base": {
+                                                "number": 16,
+                                                "unit": "px",
+                                                "style": "16px"
+                                            }
+                                        },
+                                        "below_title": null
+                                    },
+                                    "borders": {
+                                        "wrapper_border": true,
+                                        "border_color": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)",
+                                        "border_width": {
+                                            "breakpoint_base": {
+                                                "number": 2,
+                                                "unit": "px",
+                                                "style": "2px"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 141
+                    },
+                    {
+                        "id": 144,
+                        "data": {
+                            "type": "EssentialElements\\RichText",
+                            "properties": {
+                                "content": {
+                                    "content": {
+                                        "text": "<p>FAQBody</p>"
+                                    }
+                                }
+                            }
+                        },
+                        "children": [],
+                        "_parentId": 141
+                    }
+                ],
+                "_parentId": 1
+            },
+            {
+                "id": 145,
+                "data": {
+                    "type": "EssentialElements\\Section",
+                    "properties": {
+                        "design": {
+                            "layout": {
+                                "align": {
+                                    "breakpoint_base": "center"
+                                }
+                            },
+                            "background": {
+                                "color": "var(--hcl-brand-12)",
+                                "color_hover": null,
+                                "type": "image",
+                                "image": {
+                                    "breakpoint_base": {
+                                        "id": 26,
+                                        "filename": "placeholder-image.png",
+                                        "url": "https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image.png",
+                                        "alt": "Placeholder Image",
+                                        "caption": "",
+                                        "mime": "image/png",
+                                        "type": "image",
+                                        "sizes": {
+                                            "thumbnail": {
+                                                "height": 150,
+                                                "width": 150,
+                                                "url": "https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image-150x150.png",
+                                                "orientation": "landscape"
+                                            },
+                                            "medium": {
+                                                "height": 200,
+                                                "width": 300,
+                                                "url": "https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image-300x200.png",
+                                                "orientation": "landscape"
+                                            },
+                                            "large": {
+                                                "height": 683,
+                                                "width": 1024,
+                                                "url": "https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image-1024x683.png",
+                                                "orientation": "landscape"
+                                            },
+                                            "medium_large": {
+                                                "height": 512,
+                                                "width": 768,
+                                                "url": "https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image-768x512.png",
+                                                "orientation": "landscape"
+                                            },
+                                            "full": {
+                                                "url": "https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image.png",
+                                                "height": 800,
+                                                "width": 1200,
+                                                "orientation": "landscape"
+                                            }
+                                        },
+                                        "attributes": {
+                                            "srcset": "https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image.png 1200w, https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image-300x200.png 300w, https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image-1024x683.png 1024w, https://toptierdraistg.wpenginepowered.com/wp-content/uploads/placeholder-image-768x512.png 768w",
+                                            "sizes": "(max-width: 1200px) 100vw, 1200px"
+                                        }
+                                    }
+                                },
+                                "overlay": {
+                                    "color": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)",
+                                    "opacity": 0.6
+                                },
+                                "image_hover": null,
+                                "image_dynamic_meta": null
+                            },
+                            "spacing": {
+                                "padding": null
+                            }
+                        },
+                        "meta": {
+                            "friendlyName": "CTA Section"
+                        }
+                    }
+                },
+                "children": [
+                    {
+                        "id": 146,
+                        "data": {
+                            "type": "EssentialElements\\Div",
+                            "properties": {
+                                "design": {
+                                    "container": {
+                                        "width": {
+                                            "breakpoint_base": {
+                                                "number": 950,
+                                                "unit": "px",
+                                                "style": "950px"
+                                            }
+                                        },
+                                        "padding": {
+                                            "padding": {
+                                                "breakpoint_base": {
+                                                    "left": {
+                                                        "number": 20,
+                                                        "unit": "px",
+                                                        "style": "20px"
+                                                    },
+                                                    "right": {
+                                                        "number": 20,
+                                                        "unit": "px",
+                                                        "style": "20px"
+                                                    },
+                                                    "top": {
+                                                        "number": 20,
+                                                        "unit": "px",
+                                                        "style": "20px"
+                                                    },
+                                                    "bottom": {
+                                                        "number": 20,
+                                                        "unit": "px",
+                                                        "style": "20px"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "borders": {
+                                            "radius": {
+                                                "breakpoint_base": {
+                                                    "all": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "topLeft": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "topRight": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "bottomLeft": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "bottomRight": {
+                                                        "number": 10,
+                                                        "unit": "px",
+                                                        "style": "10px"
+                                                    },
+                                                    "editMode": "all"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "layout": {
+                                        "gap": {
+                                            "breakpoint_base": {
+                                                "number": "var(--hsp-xs)",
+                                                "unit": "custom",
+                                                "style": "var(--hsp-xs)"
+                                            }
+                                        },
+                                        "align": {
+                                            "breakpoint_base": "center"
+                                        }
+                                    },
+                                    "background": {
+                                        "color": null,
+                                        "color_hover": null
+                                    },
+                                    "spacing": {
+                                        "margin_top": null
+                                    }
+                                },
+                                "settings": {
+                                    "animations": null
+                                }
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": 147,
+                                "data": {
+                                    "type": "EssentialElements\\Heading",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "text": "CTAHeading",
+                                                "tags": "h2"
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "text_align": {
+                                                    "breakpoint_base": "center"
+                                                },
+                                                "color": {
+                                                    "breakpoint_base": "var(--hcl-brand-1)"
+                                                },
+                                                "typography": {
+                                                    "custom": {
+                                                        "customTypography": {
+                                                            "fontSize": {
+                                                                "breakpoint_base": {
+                                                                    "number": "var(--hfs-h3)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hfs-h3)"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "spacing": null
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 146
+                            },
+                            {
+                                "id": 148,
+                                "data": {
+                                    "type": "EssentialElements\\RichText",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "text": "<p>CTABody</p>"
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "default": {
+                                                    "color": {
+                                                        "breakpoint_base": "var(--hcl-brand-1)"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 146
+                            },
+                            {
+                                "id": 149,
+                                "data": {
+                                    "type": "EssentialElements\\TextLink",
+                                    "properties": {
+                                        "content": {
+                                            "content": {
+                                                "link": {
+                                                    "type": "url",
+                                                    "url": "tel:+10000000000"
+                                                },
+                                                "text": "Call 000-000-0000 Today!"
+                                            }
+                                        },
+                                        "design": {
+                                            "typography": {
+                                                "color": {
+                                                    "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                                },
+                                                "typography": {
+                                                    "custom": {
+                                                        "customTypography": {
+                                                            "advanced": {
+                                                                "decoration": {
+                                                                    "line": {
+                                                                        "breakpoint_base": [
+                                                                            "none"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "lineHeight": {
+                                                                    "breakpoint_base": {
+                                                                        "number": 1,
+                                                                        "unit": "em",
+                                                                        "style": "1em"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "fontSize": {
+                                                                "breakpoint_base": {
+                                                                    "number": "var(--hfs-h2)",
+                                                                    "unit": "custom",
+                                                                    "style": "var(--hfs-h2)"
+                                                                }
+                                                            },
+                                                            "fontWeight": {
+                                                                "breakpoint_base": "700"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 146
+                            },
+                            {
+                                "id": 150,
+                                "data": {
+                                    "type": "EssentialElements\\Button",
+                                    "properties": {
+                                        "design": {
+                                            "button": {
+                                                "style": "primary"
+                                            }
+                                        },
+                                        "content": {
+                                            "content": {
+                                                "text": "ButtonText",
+                                                "link": {
+                                                    "type": "url",
+                                                    "url": "/contact-us/"
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "children": [],
+                                "_parentId": 146
+                            }
+                        ],
+                        "_parentId": 145
+                    }
+                ],
+                "_parentId": 1
+            }
+        ]
+    },
+    "_nextNodeId": 151,
+    "status": "exported"
+}

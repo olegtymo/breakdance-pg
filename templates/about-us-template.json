@@ -1,0 +1,1394 @@
+{
+  "root": {
+    "id": 1,
+    "data": {
+      "type": "root",
+      "properties": []
+    },
+    "children": [
+      {
+        "id": 207,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "background": {
+                "type": null,
+                "image": null,
+                "overlay": null,
+                "image_settings": {
+                  "size": null
+                },
+                "image_hover": null,
+                "image_dynamic_meta": null,
+                "color": null,
+                "color_hover": null
+              },
+              "layout": {
+                "vertical_align": {
+                  "breakpoint_base": null
+                },
+                "horizontal": {
+                  "align": {
+                    "breakpoint_base": "flex-start"
+                  },
+                  "vertical_align": {
+                    "breakpoint_base": "flex-end"
+                  },
+                  "vertical_at": null
+                },
+                "gap": {
+                  "breakpoint_base": {
+                    "number": 20,
+                    "unit": "px",
+                    "style": "20px"
+                  }
+                }
+              },
+              "spacing": {
+                "padding": {
+                  "breakpoint_base": {
+                    "bottom": {
+                      "number": 10,
+                      "unit": "px",
+                      "style": "10px"
+                    },
+                    "top": {
+                      "number": 20,
+                      "unit": "px",
+                      "style": "20px"
+                    }
+                  }
+                }
+              },
+              "size": {
+                "height": null,
+                "min_height": {
+                  "breakpoint_base": {
+                    "number": 300,
+                    "unit": "px",
+                    "style": "300px"
+                  }
+                }
+              }
+            },
+            "meta": {
+              "friendlyName": "Breadcrumbs (Automatic)"
+            },
+            "settings": {
+              "advanced": {
+                "classes": [
+                  "breadcrumbSection"
+                ]
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 208,
+            "data": {
+              "type": "EssentialElements\\Text",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "[breakdance_dynamic field='post_title']",
+                    "text_dynamic_meta": {
+                      "field": {
+                        "category": "Post",
+                        "subcategory": "",
+                        "label": "Post Title",
+                        "slug": "post_title",
+                        "returnTypes": [
+                          "string"
+                        ],
+                        "defaultAttributes": [],
+                        "controls": [
+                          {
+                            "slug": "advanced",
+                            "label": "Advanced",
+                            "children": [
+                              {
+                                "slug": "beforeContent",
+                                "label": "Prepend",
+                                "children": [],
+                                "options": {
+                                  "type": "text",
+                                  "layout": "vertical"
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              },
+                              {
+                                "slug": "afterContent",
+                                "label": "Append",
+                                "children": [],
+                                "options": {
+                                  "type": "text",
+                                  "layout": "vertical"
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              },
+                              {
+                                "slug": "truncate",
+                                "label": "Limit Characters",
+                                "children": [],
+                                "options": {
+                                  "type": "number",
+                                  "layout": "vertical"
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              },
+                              {
+                                "slug": "fallback",
+                                "label": "Fallback",
+                                "children": [],
+                                "options": {
+                                  "type": "text",
+                                  "layout": "vertical",
+                                  "textOptions": {
+                                    "multiline": false
+                                  }
+                                },
+                                "enableMediaQueries": false,
+                                "enableHover": false,
+                                "keywords": []
+                              }
+                            ],
+                            "options": {
+                              "type": "section",
+                              "sectionOptions": {
+                                "type": "popout"
+                              }
+                            },
+                            "enableMediaQueries": false,
+                            "enableHover": false
+                          }
+                        ],
+                        "proOnly": false
+                      },
+                      "shortcode": "[breakdance_dynamic field='post_title']",
+                      "attributes": []
+                    }
+                  }
+                },
+                "design": {
+                  "typography": {
+                    "typography": {
+                      "custom": {
+                        "customTypography": {
+                          "fontSize": null
+                        }
+                      }
+                    },
+                    "color": null
+                  }
+                },
+                "settings": {
+                  "advanced": {
+                    "classes": [
+                      "breadcrumbSection__Heading"
+                    ]
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 207
+          },
+          {
+            "id": 209,
+            "data": {
+              "type": "EssentialElements\\Breadcrumbs",
+              "properties": {
+                "content": {
+                  "breadcrumbs": {
+                    "integration": "yoast"
+                  }
+                },
+                "design": {
+                  "container": {
+                    "width": {
+                      "number": 100,
+                      "unit": "%",
+                      "style": "100%"
+                    }
+                  },
+                  "typography": null
+                },
+                "settings": {
+                  "advanced": {
+                    "classes": [
+                      "breadcrumbSection__content"
+                    ]
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 207
+          }
+        ],
+        "_parentId": 1
+      },
+      {
+        "id": 210,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "layout": {
+                "gap": {
+                  "breakpoint_base": {
+                    "number": 20,
+                    "unit": "px",
+                    "style": "20px"
+                  }
+                }
+              },
+              "spacing": {
+                "padding": {
+                  "breakpoint_base": {
+                    "top": {
+                      "number": "var(--hsp-xl)",
+                      "unit": "custom",
+                      "style": "var(--hsp-xl)"
+                    },
+                    "bottom": {
+                      "number": "var(--hsp-xl)",
+                      "unit": "custom",
+                      "style": "var(--hsp-xl)"
+                    }
+                  }
+                }
+              }
+            },
+            "meta": {
+              "friendlyName": "Intro Section"
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 211,
+            "data": {
+              "type": "EssentialElements\\Heading",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "IntroSectionHeading",
+                    "tags": "h1",
+                    "text_dynamic_meta": null
+                  }
+                },
+                "design": {
+                  "typography": {
+                    "typography": {
+                      "custom": {
+                        "customTypography": []
+                      }
+                    }
+                  },
+                  "spacing": {
+                    "margin_bottom": {
+                      "breakpoint_base": {
+                        "number": "var(--hsp-s)",
+                        "unit": "custom",
+                        "style": "var(--hsp-s)"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 210
+          },
+          {
+            "id": 212,
+            "data": {
+              "type": "EssentialElements\\Columns",
+              "properties": {
+                "design": {
+                  "spacing": {
+                    "column_gap": null
+                  },
+                  "layout": {
+                    "reverse_order": "breakpoint_tablet_landscape"
+                  }
+                }
+              }
+            },
+            "children": [
+              {
+                "id": 213,
+                "data": {
+                  "type": "EssentialElements\\Column",
+                  "properties": {
+                    "design": {
+                      "size": {
+                        "width": {
+                          "unit": "%",
+                          "number": 50,
+                          "style": "50%"
+                        }
+                      },
+                      "layout": {
+                        "gap": {
+                          "breakpoint_base": {
+                            "number": 20,
+                            "unit": "px",
+                            "style": "20px"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "id": 214,
+                    "data": {
+                      "type": "EssentialElements\\RichText",
+                      "properties": {
+                        "content": {
+                          "content": {
+                            "text": "<p>IntroSectionBody</p>"
+                          }
+                        },
+                        "design": {
+                          "typography": {
+                            "default": {
+                              "color": {
+                                "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "children": [],
+                    "_parentId": 213
+                  }
+                ],
+                "_parentId": 212
+              },
+              {
+                "id": 215,
+                "data": {
+                  "type": "EssentialElements\\Column",
+                  "properties": {
+                    "design": {
+                      "size": {
+                        "width": {
+                          "unit": "%",
+                          "number": 50,
+                          "style": "50%"
+                        }
+                      },
+                      "layout_v2": {
+                        "layout": "vertical",
+                        "v_align": {
+                          "breakpoint_tablet_landscape": "center"
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "id": 216,
+                    "data": {
+                      "type": "EssentialElements\\Image",
+                      "properties": {
+                        "content": {
+                          "content": {
+                            "image": null,
+                            "image_dynamic_meta": null
+                          }
+                        },
+                        "design": {
+                          "image": {
+                            "aspect_ratio": {
+                              "breakpoint_base": "4/3"
+                            },
+                            "object_fit": {
+                              "breakpoint_base": "cover"
+                            },
+                            "custom_ratio": {
+                              "width": {
+                                "breakpoint_base": 6
+                              },
+                              "height": {
+                                "breakpoint_base": 7
+                              }
+                            },
+                            "width": {
+                              "breakpoint_tablet_landscape": {
+                                "number": 600,
+                                "unit": "px",
+                                "style": "600px"
+                              }
+                            }
+                          },
+                          "borders": {
+                            "radius": {
+                              "breakpoint_base": {
+                                "all": {
+                                  "number": "var(--hrd-m)",
+                                  "unit": "custom",
+                                  "style": "var(--hrd-m)"
+                                },
+                                "topLeft": {
+                                  "number": "var(--hrd-m)",
+                                  "unit": "custom",
+                                  "style": "var(--hrd-m)"
+                                },
+                                "topRight": {
+                                  "number": "var(--hrd-m)",
+                                  "unit": "custom",
+                                  "style": "var(--hrd-m)"
+                                },
+                                "bottomLeft": {
+                                  "number": "var(--hrd-m)",
+                                  "unit": "custom",
+                                  "style": "var(--hrd-m)"
+                                },
+                                "bottomRight": {
+                                  "number": "var(--hrd-m)",
+                                  "unit": "custom",
+                                  "style": "var(--hrd-m)"
+                                },
+                                "editMode": "all"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "children": [],
+                    "_parentId": 215
+                  }
+                ],
+                "_parentId": 212
+              }
+            ],
+            "_parentId": 210
+          }
+        ],
+        "_parentId": 1
+      },
+      {
+        "id": 217,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "layout": {
+                "gap": {
+                  "breakpoint_base": {
+                    "number": "var(--hsp-m)",
+                    "unit": "custom",
+                    "style": "var(--hsp-m)"
+                  }
+                },
+                "align": {
+                  "breakpoint_base": "center"
+                }
+              },
+              "spacing": {
+                "padding": {
+                  "breakpoint_base": {
+                    "top": {
+                      "number": "var(--hss-m)",
+                      "unit": "custom",
+                      "style": "var(--hss-m)"
+                    },
+                    "bottom": {
+                      "number": "var(--hss-m)",
+                      "unit": "custom",
+                      "style": "var(--hss-m)"
+                    }
+                  }
+                }
+              },
+              "background": {
+                "color": "var(--hcl-neutral-3)"
+              }
+            },
+            "meta": {
+              "friendlyName": "Services Section"
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 218,
+            "data": {
+              "type": "EssentialElements\\Div",
+              "properties": {
+                "design": {
+                  "container": {
+                    "padding": {
+                      "padding": {
+                        "breakpoint_base": {
+                          "left": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          },
+                          "right": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          },
+                          "top": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          },
+                          "bottom": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          }
+                        }
+                      }
+                    },
+                    "width": {
+                      "breakpoint_base": {
+                        "number": 100,
+                        "unit": "%",
+                        "style": "100%"
+                      }
+                    }
+                  },
+                  "layout": {
+                    "align": {
+                      "breakpoint_base": "center"
+                    },
+                    "gap": {
+                      "breakpoint_base": {
+                        "number": 20,
+                        "unit": "px",
+                        "style": "20px"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "children": [
+              {
+                "id": 219,
+                "data": {
+                  "type": "EssentialElements\\Heading",
+                  "properties": {
+                    "content": {
+                      "content": {
+                        "text": "ServicesSectionHeading",
+                        "tags": "h2"
+                      }
+                    },
+                    "design": {
+                      "typography": {
+                        "typography": {
+                          "custom": {
+                            "customTypography": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [],
+                "_parentId": 218
+              }
+            ],
+            "_parentId": 217
+          },
+          {
+            "id": 220,
+            "data": {
+              "type": "EssentialElements\\RichText",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "<p>Services</p>"
+                  }
+                },
+                "design": {
+                  "typography": {
+                    "default": {
+                      "text_align": {
+                        "breakpoint_base": "left"
+                      },
+                      "color": {
+                        "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                      }
+                    },
+                    "h3": {
+                      "typography": {
+                        "custom": {
+                          "customTypography": {
+                            "fontSize": {
+                              "breakpoint_base": {
+                                "number": "var(--hfs-text-l)",
+                                "unit": "custom",
+                                "style": "var(--hfs-text-l)"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "size": {
+                    "width": {
+                      "breakpoint_base": {
+                        "number": 1000,
+                        "unit": "px",
+                        "style": "1000px"
+                      }
+                    }
+                  }
+                },
+                "settings": {
+                  "advanced": {
+                    "css": {
+                      "breakpoint_base": "%%SELECTOR%% p{\n  margin-top:0px;\n  margin-bottom:0px;\n}\n%%SELECTOR%% h3{\n  margin-top:10px;\n  margin-bottom:5px;\n}",
+                      "breakpoint_tablet_landscape": null
+                    }
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 217
+          }
+        ],
+        "_parentId": 1
+      },
+      {
+        "id": 221,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "layout": {
+                "align": {
+                  "breakpoint_base": "center"
+                },
+                "vertical_align": {
+                  "breakpoint_base": "center"
+                }
+              },
+              "background": {
+                "color": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+              },
+              "size": {
+                "height": {
+                  "breakpoint_base": "custom"
+                },
+                "min_height": null
+              }
+            },
+            "meta": {
+              "friendlyName": "Why Choose Section"
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 222,
+            "data": {
+              "type": "EssentialElements\\Div",
+              "properties": {
+                "design": {
+                  "container": {
+                    "padding": {
+                      "padding": {
+                        "breakpoint_base": {
+                          "left": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          },
+                          "right": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          },
+                          "top": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          },
+                          "bottom": {
+                            "number": "var(--hsp-xxs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xxs)"
+                          }
+                        }
+                      }
+                    },
+                    "width": {
+                      "breakpoint_base": {
+                        "number": 100,
+                        "unit": "%",
+                        "style": "100%"
+                      }
+                    }
+                  },
+                  "layout": {
+                    "align": {
+                      "breakpoint_base": "center"
+                    },
+                    "gap": {
+                      "breakpoint_base": {
+                        "number": 20,
+                        "unit": "px",
+                        "style": "20px"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "children": [
+              {
+                "id": 223,
+                "data": {
+                  "type": "EssentialElements\\Heading",
+                  "properties": {
+                    "content": {
+                      "content": {
+                        "text": "WhyChooseSectionHeading",
+                        "tags": "h2"
+                      }
+                    },
+                    "design": {
+                      "typography": {
+                        "color": {
+                          "breakpoint_base": "var(--bde-headings-color)"
+                        }
+                      },
+                      "spacing": {
+                        "margin_bottom": {
+                          "breakpoint_base": {
+                            "number": 12,
+                            "unit": "px",
+                            "style": "12px"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [],
+                "_parentId": 222
+              },
+              {
+                "id": 224,
+                "data": {
+                  "type": "EssentialElements\\RichText",
+                  "properties": {
+                    "content": {
+                      "content": {
+                        "text": "<p>WhyChooseBody</p>"
+                      }
+                    },
+                    "design": {
+                      "size": {
+                        "width": {
+                          "breakpoint_base": {
+                            "number": 900,
+                            "unit": "px",
+                            "style": "900px"
+                          }
+                        }
+                      },
+                      "typography": {
+                        "default": {
+                          "color": {
+                            "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [],
+                "_parentId": 222
+              }
+            ],
+            "_parentId": 221
+          },
+          {
+            "id": 225,
+            "data": {
+              "type": "EssentialElements\\Grid",
+              "properties": {
+                "design": {
+                  "grid": {
+                    "advanced": null,
+                    "items_per_row": {
+                      "breakpoint_base": 2,
+                      "breakpoint_tablet_landscape": 2,
+                      "breakpoint_tablet_portrait": 2,
+                      "breakpoint_phone_landscape": 1
+                    },
+                    "stack_vertically_at": null,
+                    "space_between_items": {
+                      "breakpoint_base": {
+                        "number": 20,
+                        "unit": "px",
+                        "style": "20px"
+                      }
+                    }
+                  },
+                  "spacing": {
+                    "margin_top": {
+                      "breakpoint_base": {
+                        "number": 20,
+                        "unit": "px",
+                        "style": "20px"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "children": [
+              {
+                "id": 268,
+                "data": {
+                  "type": "EssentialElements\\Div",
+                  "properties": {
+                    "meta": {
+                      "friendlyName": "Item"
+                    },
+                    "design": {
+                      "layout": {
+                        "gap": {
+                          "breakpoint_base": {
+                            "number": "var(--hsp-xs)",
+                            "unit": "custom",
+                            "style": "var(--hsp-xs)"
+                          }
+                        },
+                        "align": {
+                          "breakpoint_tablet_portrait": "center"
+                        }
+                      },
+                      "container": {
+                        "padding": null,
+                        "borders": null
+                      },
+                      "background": null
+                    },
+                    "settings": {
+                      "advanced": {
+                        "wrapper": {
+                          "layout": {
+                            "display": {
+                              "breakpoint_base": "flex",
+                              "breakpoint_tablet_portrait": "flex"
+                            },
+                            "flex_direction": {
+                              "breakpoint_base": "row",
+                              "breakpoint_tablet_portrait": "column"
+                            }
+                          }
+                        },
+                        "classes": [
+                          "whyChooseBox"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "id": 269,
+                    "data": {
+                      "type": "EssentialElements\\Icon",
+                      "properties": {
+                        "content": {
+                          "content": {
+                            "icon": {
+                              "slug": "icon-checkmark2",
+                              "name": "icon-checkmark2",
+                              "svgCode": "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"icon-checkmark2\" viewBox=\"0 0 32 32\">\n<path d=\"M12.42 28.678l-12.433-12.238 6.168-6.071 6.265 6.167 13.426-13.214 6.168 6.071-19.594 19.285zM3.372 16.441l9.048 8.905 16.208-15.953-2.782-2.739-13.426 13.214-6.265-6.167-2.782 2.739z\"/>\n</svg>",
+                              "iconSetSlug": "IcoMoon Free"
+                            }
+                          }
+                        },
+                        "design": {
+                          "icon": {
+                            "style": "solid",
+                            "padding": {
+                              "breakpoint_base": {
+                                "number": 10,
+                                "unit": "px",
+                                "style": "10px"
+                              }
+                            },
+                            "size": {
+                              "breakpoint_base": {
+                                "number": 25,
+                                "unit": "px",
+                                "style": "25px"
+                              }
+                            },
+                            "background": "var(--hcl-brand-9)",
+                            "color": "var(--hcl-brand-1)",
+                            "corners": "round",
+                            "radius": null
+                          }
+                        }
+                      }
+                    },
+                    "children": [],
+                    "_parentId": 268
+                  },
+                  {
+                    "id": 270,
+                    "data": {
+                      "type": "EssentialElements\\Div",
+                      "properties": {
+                        "meta": {
+                          "friendlyName": "Content"
+                        },
+                        "design": {
+                          "layout": {
+                            "gap": {
+                              "breakpoint_base": {
+                                "number": "var(--hsp-xxs)",
+                                "unit": "custom",
+                                "style": "var(--hsp-xxs)"
+                              }
+                            },
+                            "align": {
+                              "breakpoint_tablet_portrait": "center"
+                            }
+                          }
+                        },
+                        "settings": {
+                          "advanced": {
+                            "classes": []
+                          }
+                        }
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": 271,
+                        "data": {
+                          "type": "EssentialElements\\Div",
+                          "properties": {
+                            "meta": {
+                              "friendlyName": "Heading"
+                            },
+                            "settings": {
+                              "advanced": {
+                                "wrapper": {
+                                  "layout": {
+                                    "display": {
+                                      "breakpoint_base": "inline"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": 272,
+                            "data": {
+                              "type": "EssentialElements\\Heading",
+                              "properties": {
+                                "content": {
+                                  "content": {
+                                    "text": "WhyChooseItemHeading",
+                                    "tags": "h3"
+                                  }
+                                },
+                                "design": {
+                                  "typography": {
+                                    "typography": {
+                                      "custom": {
+                                        "customTypography": {
+                                          "fontSize": {
+                                            "breakpoint_base": {
+                                              "number": "var(--hfs-h4)",
+                                              "unit": "custom",
+                                              "style": "var(--hfs-h4)"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "color": {
+                                      "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                    },
+                                    "text_align": {
+                                      "breakpoint_phone_landscape": "center",
+                                      "breakpoint_phone_portrait": "center"
+                                    }
+                                  },
+                                  "spacing": {
+                                    "margin_top": null
+                                  }
+                                },
+                                "settings": {
+                                  "advanced": {
+                                    "wrapper": {
+                                      "layout": {
+                                        "display": {
+                                          "breakpoint_base": "inline-block"
+                                        }
+                                      }
+                                    },
+                                    "attributes": []
+                                  }
+                                }
+                              }
+                            },
+                            "children": [],
+                            "_parentId": 271
+                          }
+                        ],
+                        "_parentId": 270
+                      },
+                      {
+                        "id": 292,
+                        "data": {
+                          "type": "EssentialElements\\RichText",
+                          "properties": {
+                            "content": {
+                              "content": {
+                                "text": "<p>WhyChooseItemBody</p>"
+                              }
+                            },
+                            "design": {
+                              "typography": {
+                                "default": {
+                                  "color": {
+                                    "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "children": [],
+                        "_parentId": 270
+                      }
+                    ],
+                    "_parentId": 268
+                  }
+                ],
+                "_parentId": 225
+              }
+            ],
+            "_parentId": 221
+          }
+        ],
+        "_parentId": 1
+      },
+      {
+        "id": 250,
+        "data": {
+          "type": "EssentialElements\\Section",
+          "properties": {
+            "design": {
+              "layout": {
+                "align": {
+                  "breakpoint_base": "center"
+                }
+              },
+              "background": {
+                "color": "var(--hcl-brand-12)",
+                "color_hover": null,
+                "type": "image",
+                "image": null,
+                "overlay": {
+                  "color": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)",
+                  "opacity": 0.6
+                },
+                "image_hover": null,
+                "image_dynamic_meta": null
+              },
+              "spacing": {
+                "padding": null
+              }
+            },
+            "meta": {
+              "friendlyName": "CTA Section"
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 251,
+            "data": {
+              "type": "EssentialElements\\Div",
+              "properties": {
+                "design": {
+                  "container": {
+                    "width": {
+                      "breakpoint_base": {
+                        "number": 950,
+                        "unit": "px",
+                        "style": "950px"
+                      }
+                    },
+                    "padding": {
+                      "padding": {
+                        "breakpoint_base": {
+                          "left": {
+                            "number": 20,
+                            "unit": "px",
+                            "style": "20px"
+                          },
+                          "right": {
+                            "number": 20,
+                            "unit": "px",
+                            "style": "20px"
+                          },
+                          "top": {
+                            "number": 20,
+                            "unit": "px",
+                            "style": "20px"
+                          },
+                          "bottom": {
+                            "number": 20,
+                            "unit": "px",
+                            "style": "20px"
+                          }
+                        }
+                      }
+                    },
+                    "borders": {
+                      "radius": {
+                        "breakpoint_base": {
+                          "all": {
+                            "number": 10,
+                            "unit": "px",
+                            "style": "10px"
+                          },
+                          "topLeft": {
+                            "number": 10,
+                            "unit": "px",
+                            "style": "10px"
+                          },
+                          "topRight": {
+                            "number": 10,
+                            "unit": "px",
+                            "style": "10px"
+                          },
+                          "bottomLeft": {
+                            "number": 10,
+                            "unit": "px",
+                            "style": "10px"
+                          },
+                          "bottomRight": {
+                            "number": 10,
+                            "unit": "px",
+                            "style": "10px"
+                          },
+                          "editMode": "all"
+                        }
+                      }
+                    }
+                  },
+                  "layout": {
+                    "gap": {
+                      "breakpoint_base": {
+                        "number": "var(--hsp-xs)",
+                        "unit": "custom",
+                        "style": "var(--hsp-xs)"
+                      }
+                    },
+                    "align": {
+                      "breakpoint_base": "center"
+                    }
+                  },
+                  "background": {
+                    "color": null,
+                    "color_hover": null
+                  },
+                  "spacing": {
+                    "margin_top": null
+                  }
+                },
+                "settings": {
+                  "animations": null
+                }
+              }
+            },
+            "children": [
+              {
+                "id": 252,
+                "data": {
+                  "type": "EssentialElements\\Heading",
+                  "properties": {
+                    "content": {
+                      "content": {
+                        "text": "CTAHeading",
+                        "tags": "h2"
+                      }
+                    },
+                    "design": {
+                      "typography": {
+                        "text_align": {
+                          "breakpoint_base": "center"
+                        },
+                        "color": {
+                          "breakpoint_base": "var(--hcl-brand-1)"
+                        },
+                        "typography": {
+                          "custom": {
+                            "customTypography": {
+                              "fontSize": {
+                                "breakpoint_base": {
+                                  "number": "var(--hfs-h3)",
+                                  "unit": "custom",
+                                  "style": "var(--hfs-h3)"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "spacing": null
+                    }
+                  }
+                },
+                "children": [],
+                "_parentId": 251
+              },
+              {
+                "id": 293,
+                "data": {
+                  "type": "EssentialElements\\RichText",
+                  "properties": {
+                    "content": {
+                      "content": {
+                        "text": "<p>CTABody</p>"
+                      }
+                    },
+                    "design": {
+                      "typography": {
+                        "default": {
+                          "color": {
+                            "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [],
+                "_parentId": 251
+              },
+              {
+                "id": 254,
+                "data": {
+                  "type": "EssentialElements\\TextLink",
+                  "properties": {
+                    "content": {
+                      "content": {
+                        "link": {
+                          "type": "url",
+                          "url": "tel:+10000000000"
+                        },
+                        "text": "Call 000 000 0000 Today!"
+                      }
+                    },
+                    "design": {
+                      "typography": {
+                        "color": {
+                          "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+                        },
+                        "typography": {
+                          "custom": {
+                            "customTypography": {
+                              "advanced": {
+                                "decoration": {
+                                  "line": {
+                                    "breakpoint_base": [
+                                      "none"
+                                    ]
+                                  }
+                                },
+                                "lineHeight": {
+                                  "breakpoint_base": {
+                                    "number": 1,
+                                    "unit": "em",
+                                    "style": "1em"
+                                  }
+                                }
+                              },
+                              "fontSize": {
+                                "breakpoint_base": {
+                                  "number": "var(--hfs-h2)",
+                                  "unit": "custom",
+                                  "style": "var(--hfs-h2)"
+                                }
+                              },
+                              "fontWeight": {
+                                "breakpoint_base": "700"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [],
+                "_parentId": 251
+              },
+              {
+                "id": 255,
+                "data": {
+                  "type": "EssentialElements\\Button",
+                  "properties": {
+                    "design": {
+                      "button": {
+                        "style": "primary"
+                      }
+                    },
+                    "content": {
+                      "content": {
+                        "text": "ButtonText",
+                        "link": {
+                          "type": "url",
+                          "url": "/contact-us/"
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [],
+                "_parentId": 251
+              }
+            ],
+            "_parentId": 250
+          }
+        ],
+        "_parentId": 1
+      }
+    ]
+  },
+  "_nextNodeId": 294,
+  "status": "exported"
+}

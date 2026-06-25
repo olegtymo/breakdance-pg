@@ -1,0 +1,305 @@
+{
+  "element": {
+    "id": 188,
+    "data": {
+      "type": "EssentialElements\\MenuDropdown",
+      "properties": {
+        "content": {
+          "content": {
+            "text": "Services",
+            "columns": [
+              {
+                "title": null,
+                "links": [
+                  {
+                    "text": "Service",
+                    "url": {
+                      "type": "url",
+                      "url": "/service/"
+                    }
+                  }
+                ],
+                "title_dynamic_meta": null
+              }
+            ],
+            "show_another_section": false,
+            "columns_2": []
+          }
+        },
+        "design": {
+          "columns": {
+            "stack": null,
+            "gap_between_columns": {
+              "number": 15,
+              "unit": "px",
+              "style": "15px"
+            },
+            "stack_vertically": false,
+            "title": {
+              "color": {
+                "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+              }
+            }
+          },
+          "links": {
+            "title": {
+              "typography": {
+                "preset": "preset-id-2d255132-7d27-4b2d-8bd0-21a42bc087da",
+                "previousCustom": {
+                  "customTypography": []
+                }
+              },
+              "color": {
+                "breakpoint_base": "var(--bde-headings-color)"
+              },
+              "color_hover": {
+                "breakpoint_base": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+              }
+            },
+            "hover_background": "var(--hcl-brand-9)",
+            "padding": {
+              "padding": {
+                "breakpoint_base": {
+                  "left": {
+                    "number": 16,
+                    "unit": "px",
+                    "style": "16px"
+                  },
+                  "right": {
+                    "number": 16,
+                    "unit": "px",
+                    "style": "16px"
+                  },
+                  "top": {
+                    "number": 10,
+                    "unit": "px",
+                    "style": "10px"
+                  },
+                  "bottom": {
+                    "number": 10,
+                    "unit": "px",
+                    "style": "10px"
+                  }
+                }
+              }
+            },
+            "radius": {
+              "all": {
+                "number": 6,
+                "unit": "px",
+                "style": "6px"
+              },
+              "topLeft": {
+                "number": 6,
+                "unit": "px",
+                "style": "6px"
+              },
+              "topRight": {
+                "number": 6,
+                "unit": "px",
+                "style": "6px"
+              },
+              "bottomLeft": {
+                "number": 6,
+                "unit": "px",
+                "style": "6px"
+              },
+              "bottomRight": {
+                "number": 6,
+                "unit": "px",
+                "style": "6px"
+              },
+              "editMode": "all"
+            },
+            "spacing": {
+              "between_links": {
+                "number": 4,
+                "unit": "px",
+                "style": "4px"
+              },
+              "after_graphic": {
+                "number": 16,
+                "unit": "px",
+                "style": "16px"
+              }
+            },
+            "description": {
+              "typography": {
+                "custom": {
+                  "customTypography": {
+                    "fontFamily": {
+                      "breakpoint_base": "gfont-ptsans"
+                    },
+                    "fontSize": {
+                      "breakpoint_base": {
+                        "number": 14,
+                        "unit": "px",
+                        "style": "14px"
+                      }
+                    },
+                    "fontWeight": {
+                      "breakpoint_base": "400"
+                    },
+                    "advanced": {
+                      "lineHeight": {
+                        "breakpoint_base": {
+                          "number": 1.6,
+                          "unit": "em",
+                          "style": "1.6em"
+                        }
+                      },
+                      "letterSpacing": {
+                        "breakpoint_base": {
+                          "number": 0,
+                          "unit": "px",
+                          "style": "0px"
+                        }
+                      },
+                      "wordSpacing": {
+                        "breakpoint_base": {
+                          "number": 0,
+                          "unit": "px",
+                          "style": "0px"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "wrapper": {
+            "width": null,
+            "padding": {
+              "padding": {
+                "breakpoint_base": {
+                  "left": {
+                    "number": 24,
+                    "unit": "px",
+                    "style": "24px"
+                  },
+                  "right": {
+                    "number": 24,
+                    "unit": "px",
+                    "style": "24px"
+                  },
+                  "top": {
+                    "number": 24,
+                    "unit": "px",
+                    "style": "24px"
+                  },
+                  "bottom": {
+                    "number": 24,
+                    "unit": "px",
+                    "style": "24px"
+                  }
+                }
+              }
+            },
+            "background": "var(--bde-palette-color-1-a44037d1-42cb-4699-9b7b-fcd56f0f860a)"
+          },
+          "advanced": {
+            "disable_desktop_styles_at": "breakpoint_tablet_portrait"
+          },
+          "additional_section": {
+            "background": "var(--bd-palette-color-1)",
+            "padding": {
+              "padding": {
+                "breakpoint_base": {
+                  "top": {
+                    "number": 12,
+                    "unit": "px",
+                    "style": "12px"
+                  },
+                  "bottom": {
+                    "number": 12,
+                    "unit": "px",
+                    "style": "12px"
+                  },
+                  "left": {
+                    "number": 24,
+                    "unit": "px",
+                    "style": "24px"
+                  },
+                  "right": {
+                    "number": 24,
+                    "unit": "px",
+                    "style": "24px"
+                  }
+                }
+              }
+            },
+            "links": {
+              "title": {
+                "typography": {
+                  "preset": "preset-id-2d255132-7d27-4b2d-8bd0-21a42bc087da",
+                  "previousCustom": {
+                    "customTypography": []
+                  }
+                },
+                "color": {
+                  "breakpoint_base": "var(--bde-headings-color)"
+                }
+              },
+              "description": {
+                "typography": {
+                  "custom": {
+                    "customTypography": {
+                      "fontFamily": {
+                        "breakpoint_base": "gfont-ptsans"
+                      },
+                      "fontSize": {
+                        "breakpoint_base": {
+                          "number": 14,
+                          "unit": "px",
+                          "style": "14px"
+                        }
+                      },
+                      "fontWeight": {
+                        "breakpoint_base": "400"
+                      },
+                      "advanced": {
+                        "lineHeight": {
+                          "breakpoint_base": {
+                            "number": 28,
+                            "unit": "px",
+                            "style": "28px"
+                          }
+                        },
+                        "letterSpacing": {
+                          "breakpoint_base": {
+                            "number": 0,
+                            "unit": "px",
+                            "style": "0px"
+                          }
+                        },
+                        "wordSpacing": {
+                          "breakpoint_base": {
+                            "number": 0,
+                            "unit": "px",
+                            "style": "0px"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "stack_horizontally": true,
+            "columns": {
+              "gap_between_columns": {
+                "number": 0,
+                "unit": "px",
+                "style": "0px"
+              },
+              "stack_vertically": true
+            }
+          }
+        }
+      }
+    },
+    "children": [],
+    "_parentId": 186
+  }
+}

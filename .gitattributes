@@ -1,0 +1,5 @@
+# Normalize line endings: store LF in the repo, check out native on each OS
+* text=auto
+
+# Treat large template trees and audit JSON as text but never diff them inline
+*.json -diff

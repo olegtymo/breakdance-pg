@@ -1,0 +1,256 @@
+{
+  "element": {
+    "id": 206,
+    "data": {
+      "type": "EssentialElements\\Grid",
+      "properties": {
+        "design": {
+          "grid": {
+            "advanced": null,
+            "items_per_row": {
+              "breakpoint_base": 3,
+              "breakpoint_tablet_landscape": 2,
+              "breakpoint_tablet_portrait": 2,
+              "breakpoint_phone_landscape": 2,
+              "breakpoint_phone_portrait": 1
+            },
+            "stack_vertically_at": null,
+            "space_between_items": {
+              "breakpoint_base": {
+                "number": 10,
+                "unit": "px",
+                "style": "10px"
+              },
+              "breakpoint_tablet_portrait": {
+                "number": 10,
+                "unit": "px",
+                "style": "10px"
+              },
+              "breakpoint_phone_portrait": {
+                "number": 0,
+                "unit": "px",
+                "style": "0px"
+              },
+              "breakpoint_phone_landscape": {
+                "number": 0,
+                "unit": "px",
+                "style": "0px"
+              }
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "id": 207,
+        "data": {
+          "type": "EssentialElements\\Div",
+          "properties": null
+        },
+        "children": [
+          {
+            "id": 208,
+            "data": {
+              "type": "EssentialElements\\RichText",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "locations group 1"
+                  }
+                },
+                "design": {
+                  "typography": {
+                    "default": {
+                      "typography": {
+                        "custom": {
+                          "customTypography": {
+                            "advanced": {
+                              "lineHeight": {
+                                "breakpoint_base": {
+                                  "number": "1.6",
+                                  "unit": "custom",
+                                  "style": "1.6"
+                                }
+                              },
+                              "decoration": {
+                                "line": {
+                                  "breakpoint_base": [
+                                    "none"
+                                  ]
+                                }
+                              },
+                              "textTransform": {
+                                "breakpoint_base": null
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "color": {
+                        "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                      }
+                    },
+                    "link": {
+                      "typography": {
+                        "custom": {
+                          "customTypography": {
+                            "advanced": {
+                              "decoration": {
+                                "line": {
+                                  "breakpoint_base": [
+                                    "none"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "settings": {
+                  "advanced": {
+                    "css": {
+                      "breakpoint_base": "%%SELECTOR%% a:before,%%SELECTOR%% span:before{\n\n    content: \"\";\n\tdisplay:inline-block;\n\tbackground-color: currentColor;\n\twidth: 0.9em;\n\theight: 0.9em;\n\tmargin-right: 4px;\n\tmargin-left: 4px;\n\tmask-image: url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20512%22%3E%3Cpath%20d%3D%22M172.268%20501.67C26.97%20291.031%200%20269.413%200%20192%200%2085.961%2085.961%200%20192%200s192%2085.961%20192%20192c0%2077.413-26.97%2099.031-172.268%20309.67-9.535%2013.774-29.93%2013.773-39.464%200zM192%20272c44.183%200%2080-35.817%2080-80s-35.817-80-80-80-80%2035.817-80%2080%2035.817%2080%2080%2080z%22%2F%3E%3C%2Fsvg%3E);\n\tmask-position: 0 0;\n\tmask-size: 100% 100%;\n\tmask-repeat: no-repeat;\n\t-webkit-mask-image: url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20512%22%3E%3Cpath%20d%3D%22M172.268%20501.67C26.97%20291.031%200%20269.413%200%20192%200%2085.961%2085.961%200%20192%200s192%2085.961%20192%20192c0%2077.413-26.97%2099.031-172.268%20309.67-9.535%2013.774-29.93%2013.773-39.464%200zM192%20272c44.183%200%2080-35.817%2080-80s-35.817-80-80-80-80%2035.817-80%2080%2035.817%2080%2080%2080z%22%2F%3E%3C%2Fsvg%3E);\n\t-webkit-mask-position: 0 0;\n\t-webkit-mask-size: 100% 100%;\n\ttransition-timing-function: ease-in-out;\n\ttransition-property: transform;\n\ttransition-duration: var(--bde-transition-duration);\n}\n%%SELECTOR%% a,%%SELECTOR%% span{\n    display:block;\n    margin:2px 0px;\n}\n%%SELECTOR%% a,%%SELECTOR%% span,%%SELECTOR%% a:before,%%SELECTOR%% span:before{\n    color:inherit;\n}\n"
+                    }
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 209
+          }
+        ],
+        "_parentId": 206
+      },
+      {
+        "id": 220,
+        "data": {
+          "type": "EssentialElements\\Div",
+          "properties": null
+        },
+        "children": [
+          {
+            "id": 221,
+            "data": {
+              "type": "EssentialElements\\RichText",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "locations group 2"
+                  }
+                },
+                "design": {
+                  "typography": {
+                    "default": {
+                      "typography": {
+                        "custom": {
+                          "customTypography": {
+                            "advanced": {
+                              "lineHeight": {
+                                "breakpoint_base": {
+                                  "number": "1.6",
+                                  "unit": "custom",
+                                  "style": "1.6"
+                                }
+                              },
+                              "decoration": {
+                                "line": {
+                                  "breakpoint_base": [
+                                    "none"
+                                  ]
+                                }
+                              },
+                              "textTransform": {
+                                "breakpoint_base": null
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "color": {
+                        "breakpoint_base": "var(--bde-palette-color-1-8bce7a06-fa30-4742-961e-a1d92ee72c19)"
+                      }
+                    },
+                    "link": {
+                      "typography": {
+                        "custom": {
+                          "customTypography": {
+                            "advanced": {
+                              "decoration": {
+                                "line": {
+                                  "breakpoint_base": [
+                                    "none"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "settings": {
+                  "advanced": {
+                    "css": {
+                      "breakpoint_base": "%%SELECTOR%% a:before,%%SELECTOR%% span:before{\n\n    content: \"\";\n\tdisplay:inline-block;\n\tbackground-color: currentColor;\n\twidth: 0.9em;\n\theight: 0.9em;\n\tmargin-right: 4px;\n\tmargin-left: 4px;\n\tmask-image: url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20512%22%3E%3Cpath%20d%3D%22M172.268%20501.67C26.97%20291.031%200%20269.413%200%20192%200%2085.961%2085.961%200%20192%200s192%2085.961%20192%20192c0%2077.413-26.97%2099.031-172.268%20309.67-9.535%2013.774-29.93%2013.773-39.464%200zM192%20272c44.183%200%2080-35.817%2080-80s-35.817-80-80-80-80%2035.817-80%2080%2035.817%2080%2080%2080z%22%2F%3E%3C%2Fsvg%3E);\n\tmask-position: 0 0;\n\tmask-size: 100% 100%;\n\tmask-repeat: no-repeat;\n\t-webkit-mask-image: url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20384%20512%22%3E%3Cpath%20d%3D%22M172.268%20501.67C26.97%20291.031%200%20269.413%200%20192%200%2085.961%2085.961%200%20192%200s192%2085.961%20192%20192c0%2077.413-26.97%2099.031-172.268%20309.67-9.535%2013.774-29.93%2013.773-39.464%200zM192%20272c44.183%200%2080-35.817%2080-80s-35.817-80-80-80-80%2035.817-80%2080%2035.817%2080%2080%2080z%22%2F%3E%3C%2Fsvg%3E);\n\t-webkit-mask-position: 0 0;\n\t-webkit-mask-size: 100% 100%;\n\ttransition-timing-function: ease-in-out;\n\ttransition-property: transform;\n\ttransition-duration: var(--bde-transition-duration);\n}\n%%SELECTOR%% a,%%SELECTOR%% span{\n    display:block;\n    margin:2px 0px;\n}\n%%SELECTOR%% a,%%SELECTOR%% span,%%SELECTOR%% a:before,%%SELECTOR%% span:before{\n    color:inherit;\n}\n"
+                    }
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 220
+          }
+        ],
+        "_parentId": 206
+      },
+      {
+        "id": 211,
+        "data": {
+          "type": "EssentialElements\\Div",
+          "properties": {
+            "design": {
+              "layout": {
+                "align": {
+                  "breakpoint_base": "right",
+                  "breakpoint_phone_landscape": "left",
+                  "breakpoint_tablet_landscape": "left"
+                },
+                "vertical_align": {
+                  "breakpoint_base": "center"
+                }
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "id": 212,
+            "data": {
+              "type": "EssentialElements\\Button",
+              "properties": {
+                "content": {
+                  "content": {
+                    "text": "View More",
+                    "link": {
+                      "type": "url",
+                      "url": "/service-areas/"
+                    }
+                  }
+                }
+              }
+            },
+            "children": [],
+            "_parentId": 211
+          }
+        ],
+        "_parentId": 206
+      }
+    ],
+    "_parentId": 194
+  }
+}
