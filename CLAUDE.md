@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Breakdance PG** (`Plugin Name: Breakdance PG`, currently v7.3.0) is a WordPress admin plugin that batch-generates [Breakdance](https://breakdance.com/) page-builder pages for local-service business sites (HVAC, roofing, etc.). It ingests page content as Markdown / TSV / XLSX, injects it into pre-built Breakdance JSON templates, and writes the result to WordPress posts as `_breakdance_data` post meta.
+**Breakdance PG** (`Plugin Name: Breakdance PG`, currently v7.4.0) is a WordPress admin plugin that batch-generates [Breakdance](https://breakdance.com/) page-builder pages for local-service business sites (HVAC, roofing, etc.). It ingests page content as Markdown / TSV / XLSX, injects it into pre-built Breakdance JSON templates, and writes the result to WordPress posts as `_breakdance_data` post meta.
 
 It runs **inside WordPress** (Admin → Settings → Breakdance PG). There is no build step, package manager, or framework — it is plain PHP + vanilla JS/CSS loaded directly by WordPress.
 
@@ -37,6 +37,7 @@ Generation runs in **3 passes** (`mdbb_handle_generate_pages()` in `includes/gen
 - **`md-breakdance-builder-admin.php`** — admin page rendering, options handling, and all AJAX endpoints. Defines the `mdbb_register_menu` / `mdbb_admin_assets` callbacks the entry file hooks.
 - **`admin.js` / `admin.css`** — admin UI: file scanning/type-detection, client-side TSV preview, page-selection checklist, log viewer.
 - **`templates/*.json`** — Breakdance page trees with placeholder text nodes, one per page type (`home`, `service`, `about-us`, `supporting-page`, `service-areas`, `sitemap`, `privacy-policy`, `mobile-terms-of-service`). These are large (home is ~330KB); edit with care.
+- **`templates/sections/*.json`** — shared section subtrees that act as a single source of truth. At generation, `BDPG_Generator::inject_shared_section()` (called from `apply_content()`) replaces the matching inline section in each page tree with a re-id'd clone of the shared file, so one edit propagates to all page types. Currently `why-choose.json` (matched by friendlyName `/why\s*choose/i`) is shared across Home/Service/Supporting. Missing file → pages keep their inline section.
 - **`logs/*.json`** — timestamped audit output of each generated page (parser-normalized form). Safe to clear (admin UI "clear logs" / Hard Reset does this).
 - **`scratch/*.php`** — standalone dev test scripts (see below).
 - **`input-examples/`** — sample input files used by scratch tests (note: some, e.g. the "Core Electric" sample, are not committed, so parts of `validate_plugin_changes.php` report missing-file warnings).
@@ -70,4 +71,4 @@ Run the relevant scratch test after changing parser or generator logic — it's 
 
 ## Key AJAX actions (admin.js ↔ PHP)
 
-`mdbb_get_header_grid_json`, `mdbb_get_header_services_json`, `mdbb_check_existing_pages`, `mdbb_ajax_get_log_json`, `mdbb_ajax_clear_all_logs`, `mdbb_ajax_get_existing_pages` (all registered as `wp_ajax_*` in `md-breakdance-builder-admin.php`).
+`mdbb_get_header_grid_json`, `mdbb_get_header_services_json`, `mdbb_check_existing_pages`, `mdbb_ajax_get_log_json`, `mdbb_ajax_clear_all_logs`, `mdbb_ajax_get_existing_pages`, `mdbb_ajax_update_sitemap_menu`, `mdbb_ajax_search_icons` (all registered as `wp_ajax_*` in `md-breakdance-builder-admin.php`).

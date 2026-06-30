@@ -33,6 +33,34 @@ function mdbb_normalize_files_array($files)
 }
 
 
+/**
+ * Load a shared section template node (single source of truth) from
+ * templates/sections/<name>.json. Returns the decoded node array, or null when
+ * the file is missing/invalid (callers then keep the page template's inline
+ * section as a graceful fallback).
+ *
+ * @param string $name Section slug, e.g. 'why-choose'.
+ * @return array|null
+ */
+function mdbb_load_section_template($name)
+{
+    $name = sanitize_file_name((string) $name);
+    if ($name === '' || !defined('MDBB_SECTIONS_DIR')) {
+        return null;
+    }
+    $path = MDBB_SECTIONS_DIR . '/' . $name . '.json';
+    if (!file_exists($path)) {
+        return null;
+    }
+    $raw = file_get_contents($path);
+    if ($raw === false) {
+        return null;
+    }
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : null;
+}
+
+
 function mdbb_load_template($path = MDBB_SERVICE_TEMPLATE_PATH)
 {
     if (!file_exists($path)) {

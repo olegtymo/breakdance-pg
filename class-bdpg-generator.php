@@ -62,6 +62,17 @@ class BDPG_Generator
             $next_id = self::find_max_id($tree) + 1;
         }
 
+        // Build-time shared sections: a single source of truth in
+        // templates/sections/*.json overrides the matching inline page section,
+        // so one edit propagates to Home/Service/Supporting on next generation.
+        // Missing/invalid file → no-op (page keeps its inline section).
+        if (isset($tree['root']) && function_exists('mdbb_load_section_template')) {
+            $shared_why_choose = mdbb_load_section_template('why-choose');
+            if (is_array($shared_why_choose) && isset($shared_why_choose['data'])) {
+                self::inject_shared_section($tree['root'], '/why\s*choose/i', $shared_why_choose, $next_id);
+            }
+        }
+
         // Clean values and set up safe string replacements
         $replaceMap = array();
         $richTextMap = array();
@@ -432,12 +443,28 @@ class BDPG_Generator
                 );
             }
             if (isset($extra['home_cta_bg_url']) && $extra['home_cta_bg_url'] !== '') {
-                self::replace_home_cta_background($tree['root'], $extra['home_cta_bg_url']);
+                $cta_bg_type = isset($extra['home_cta_bg_type']) ? $extra['home_cta_bg_type'] : 'image';
+                self::replace_home_cta_background($tree['root'], $extra['home_cta_bg_url'], $cta_bg_type);
             }
 
             // Button texts
             $button_text = get_option('mdbb_button_text', 'Get A Free Estimate!');
             self::replace_button_text($tree['root'], $button_text);
+
+            // Global "Why Choose" item icon + background color (applies to
+            // home/service/supporting). When neither is configured, the
+            // template's default icon/background is kept.
+            $why_choose_icon_json = get_option('mdbb_why_choose_icon', '');
+            $why_choose_icon = $why_choose_icon_json ? json_decode($why_choose_icon_json, true) : null;
+            $has_wc_icon = is_array($why_choose_icon) && !empty($why_choose_icon['svgCode']);
+            $why_choose_icon_bg = (string) get_option('mdbb_why_choose_icon_bg', '');
+            if ($has_wc_icon || $why_choose_icon_bg !== '') {
+                self::replace_why_choose_icon(
+                    $tree['root'],
+                    $has_wc_icon ? $why_choose_icon : null,
+                    $why_choose_icon_bg
+                );
+            }
 
             // Keep nextNodeId correct and update parent IDs
             $tree['_nextNodeId'] = $next_id;
@@ -841,26 +868,176 @@ class BDPG_Generator
         }
     }
 
-    public static function replace_home_cta_background(&$node, $imageUrl)
+    public static function replace_home_cta_background(&$node, $mediaUrl, $type = 'image')
     {
         if (isset($node['data']['properties']['meta']['friendlyName'])) {
             $friendlyName = $node['data']['properties']['meta']['friendlyName'];
             if ($friendlyName === 'Section 8: CTA' || $friendlyName === 'CTA Section') {
                 if (isset($node['data']['properties']['design']['background'])) {
-                    $node['data']['properties']['design']['background']['image'] = array(
-                        'breakpoint_base' => array(
-                            'url' => $imageUrl,
-                            'type' => 'image'
-                        )
-                    );
-                    $node['data']['properties']['design']['background']['type'] = 'image';
+                    $background =& $node['data']['properties']['design']['background'];
+                    if ($type === 'video') {
+                        $background['type'] = 'video';
+                        $background['video'] = array(
+                            'type' => 'video',
+                            'url'  => $mediaUrl,
+                            'mime' => self::guess_video_mime($mediaUrl)
+                        );
+                        $background['video_settings'] = array(
+                            'no_loop' => 0,
+                            'play_on_mobile' => 1
+                        );
+                        unset($background['image']);
+                    } else {
+                        $background['type'] = 'image';
+                        $background['image'] = array(
+                            'breakpoint_base' => array(
+                                'url' => $mediaUrl,
+                                'type' => 'image'
+                            )
+                        );
+                        unset($background['video']);
+                        unset($background['video_settings']);
+                    }
+                    unset($background);
                 }
             }
         }
 
         if (isset($node['children']) && is_array($node['children'])) {
             foreach ($node['children'] as $index => $child) {
-                self::replace_home_cta_background($node['children'][$index], $imageUrl);
+                self::replace_home_cta_background($node['children'][$index], $mediaUrl, $type);
+            }
+        }
+    }
+
+    /**
+     * Guess a video MIME type from a media URL's file extension, matching the
+     * `type` attribute Breakdance's background-video <source> tag expects.
+     */
+    private static function guess_video_mime($url)
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        $ext = strtolower(pathinfo((string) $path, PATHINFO_EXTENSION));
+        switch ($ext) {
+            case 'webm':
+                return 'video/webm';
+            case 'ogv':
+            case 'ogg':
+                return 'video/ogg';
+            case 'mov':
+                return 'video/quicktime';
+            case 'm4v':
+                return 'video/x-m4v';
+            default:
+                return 'video/mp4';
+        }
+    }
+
+    /**
+     * Replace the first section whose friendlyName matches $regex with a
+     * re-id'd clone of a shared section node (build-time single source of
+     * truth). Returns true if a section was replaced.
+     *
+     * @param array  $node     Tree node (by reference).
+     * @param string $regex    friendlyName matcher, e.g. '/why\s*choose/i'.
+     * @param array  $shared   Shared section node to inject.
+     * @param int    $next_id  Running unique-id counter (by reference).
+     */
+    public static function inject_shared_section(&$node, $regex, $shared, &$next_id)
+    {
+        if (!isset($node['children']) || !is_array($node['children'])) {
+            return false;
+        }
+        foreach ($node['children'] as $i => $child) {
+            $fn = isset($child['data']['properties']['meta']['friendlyName'])
+                ? $child['data']['properties']['meta']['friendlyName'] : '';
+            if ($fn !== '' && preg_match($regex, $fn)) {
+                $clone = $shared;
+                self::reassign_ids($clone, $next_id);
+                $node['children'][$i] = $clone;
+                return true;
+            }
+            if (self::inject_shared_section($node['children'][$i], $regex, $shared, $next_id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Recursively assign fresh unique ids to a node subtree so an injected
+     * shared section can't collide with existing node ids. _parentId values are
+     * fixed afterwards by update_parent_ids().
+     */
+    private static function reassign_ids(&$node, &$next_id)
+    {
+        $node['id'] = $next_id++;
+        if (isset($node['children']) && is_array($node['children'])) {
+            foreach ($node['children'] as $i => $child) {
+                self::reassign_ids($node['children'][$i], $next_id);
+            }
+        }
+    }
+
+    /**
+     * Replace the icon of every Icon element inside a "Why Choose" section
+     * (matched by friendly name, e.g. "Why Choose Section" / "Section 7: Why
+     * Choose Us"). Only the icon content is swapped; design/styling is kept.
+     *
+     * @param array $node    Tree node (by reference).
+     * @param array $icon    {slug, name, svgCode, iconSetSlug}.
+     * @param bool  $inside  Whether we're already inside a Why Choose section.
+     */
+    public static function replace_why_choose_icon(&$node, $icon, $bg = '', $inside = false)
+    {
+        if (isset($node['data']['properties']['meta']['friendlyName'])) {
+            if (preg_match('/why\s*choose/i', (string) $node['data']['properties']['meta']['friendlyName'])) {
+                $inside = true;
+            }
+        }
+
+        if (
+            $inside
+            && isset($node['data']['type'])
+            && $node['data']['type'] === 'EssentialElements\\Icon'
+        ) {
+            if (is_array($icon) && !empty($icon['svgCode']) && isset($node['data']['properties']['content']['content']['icon'])) {
+                $node['data']['properties']['content']['content']['icon'] = array(
+                    'slug' => isset($icon['slug']) ? $icon['slug'] : '',
+                    'name' => isset($icon['name']) ? $icon['name'] : (isset($icon['slug']) ? $icon['slug'] : ''),
+                    'svgCode' => $icon['svgCode'],
+                    'iconSetSlug' => isset($icon['iconSetSlug']) ? $icon['iconSetSlug'] : '',
+                );
+            }
+            if ($bg !== '') {
+                if (!isset($node['data']['properties']['design']['icon']) || !is_array($node['data']['properties']['design']['icon'])) {
+                    $node['data']['properties']['design']['icon'] = array();
+                }
+                $node['data']['properties']['design']['icon']['background'] = $bg;
+            }
+        }
+
+        if (isset($node['children']) && is_array($node['children'])) {
+            foreach ($node['children'] as $index => $child) {
+                self::replace_why_choose_icon($node['children'][$index], $icon, $bg, $inside);
+            }
+        }
+    }
+
+    /**
+     * Point every Breakdance Sitemap element at a specific nav-menu id.
+     */
+    public static function set_sitemap_menu(&$node, $menuId)
+    {
+        if (isset($node['data']['type']) && $node['data']['type'] === 'SitemapElements\\Sitemap') {
+            if (!isset($node['data']['properties']['content']['content']) || !is_array($node['data']['properties']['content']['content'])) {
+                $node['data']['properties']['content']['content'] = array();
+            }
+            $node['data']['properties']['content']['content']['menu'] = (string) $menuId;
+        }
+        if (isset($node['children']) && is_array($node['children'])) {
+            foreach ($node['children'] as $index => $child) {
+                self::set_sitemap_menu($node['children'][$index], $menuId);
             }
         }
     }

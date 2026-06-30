@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 function mdbb_generate_privacy_policy()
 {
-    $template = mdbb_load_template(plugin_dir_path(__FILE__) . 'templates/privacy-policy.json');
+    $template = mdbb_load_template(MDBB_PRIVACY_POLICY_TEMPLATE_PATH);
     if (is_wp_error($template)) {
         return 0;
     }
@@ -141,8 +141,9 @@ function mdbb_generate_service_areas()
     $processed_template = mdbb_recursive_replace($template, $replacements);
 
     $cta_bg_url = get_option('mdbb_home_cta_bg_url', '');
+    $cta_bg_type = get_option('mdbb_home_cta_bg_type', 'image');
     if ($cta_bg_url && isset($processed_template['root'])) {
-        BDPG_Generator::replace_home_cta_background($processed_template['root'], $cta_bg_url);
+        BDPG_Generator::replace_home_cta_background($processed_template['root'], $cta_bg_url, $cta_bg_type);
     }
 
     $btn_text = get_option('mdbb_button_text', 'Get A Free Estimate!');
@@ -193,14 +194,23 @@ function mdbb_generate_sitemap_page()
     $processed_template = mdbb_recursive_replace($template, $replacements);
 
     $cta_bg_url = get_option('mdbb_home_cta_bg_url', '');
+    $cta_bg_type = get_option('mdbb_home_cta_bg_type', 'image');
     if ($cta_bg_url && isset($processed_template['root'])) {
-        BDPG_Generator::replace_home_cta_background($processed_template['root'], $cta_bg_url);
+        BDPG_Generator::replace_home_cta_background($processed_template['root'], $cta_bg_url, $cta_bg_type);
     }
 
     $slug = 'sitemap';
     $btn_text = get_option('mdbb_button_text', 'Get A Free Estimate!');
     if (isset($processed_template['root'])) {
         BDPG_Generator::replace_button_text($processed_template['root'], $btn_text);
+    }
+
+    // Bind the Sitemap element to the plugin's own "Sitemap" nav menu instead
+    // of the id hard-coded in the template, so the page shows the single menu
+    // the plugin builds (and Update Sitemap edits) — not a stale/other menu.
+    $sitemap_menu = wp_get_nav_menu_object('Sitemap');
+    if ($sitemap_menu && isset($processed_template['root'])) {
+        BDPG_Generator::set_sitemap_menu($processed_template['root'], (string) $sitemap_menu->term_id);
     }
 
     mdbb_trash_existing_pages_by_slug($slug);
@@ -283,6 +293,198 @@ function mdbb_create_sitemap_menu()
             'menu-item-status' => 'publish'
         ));
     }
+}
+
+
+/**
+ * Parse the Custom Nav Dropdown structure (service title on its own line,
+ * supporting pages prefixed with ">>") into a list of services with children.
+ *
+ * @param string $text Raw textarea content.
+ * @return array List of ['title' => string, 'children' => string[]].
+ */
+function mdbb_parse_menu_structure($text)
+{
+    $lines = preg_split('/\r\n|\r|\n/', (string) $text);
+    $items = array();
+    $current = null;
+
+    foreach ($lines as $line) {
+        $t = trim($line);
+        if ($t === '') {
+            continue;
+        }
+        if (strpos($t, '>>') === 0) {
+            if ($current !== null) {
+                $child = trim(substr($t, 2));
+                if ($child !== '') {
+                    $current['children'][] = $child;
+                }
+            }
+        } else {
+            if ($current !== null) {
+                $items[] = $current;
+            }
+            $current = array('title' => $t, 'children' => array());
+        }
+    }
+    if ($current !== null) {
+        $items[] = $current;
+    }
+    return $items;
+}
+
+
+/**
+ * Build a map of normalized page title => relative permalink, mirroring the
+ * case-insensitive title matching used by the Custom Nav Dropdown JS.
+ *
+ * @return array
+ */
+function mdbb_build_page_url_map()
+{
+    $pages = get_posts(array(
+        'post_type' => 'page',
+        'post_status' => array('publish', 'pending', 'future', 'private', 'draft'),
+        'posts_per_page' => -1,
+    ));
+    $map = array();
+    foreach ((array) $pages as $p) {
+        $key = strtolower(trim(preg_replace('/\s+/', ' ', $p->post_title)));
+        if ($key !== '' && !isset($map[$key])) {
+            $map[$key] = wp_make_link_relative(get_permalink($p->ID));
+        }
+    }
+    return $map;
+}
+
+
+/**
+ * Resolve a page title to its relative URL using a prebuilt map; '#' if unknown.
+ */
+function mdbb_resolve_title_url($title, $url_map)
+{
+    $key = strtolower(trim(preg_replace('/\s+/', ' ', (string) $title)));
+    return isset($url_map[$key]) ? $url_map[$key] : '#';
+}
+
+
+/**
+ * Collect all descendant menu-item post IDs of a given parent item.
+ *
+ * @param array $menu_items Items from wp_get_nav_menu_items().
+ * @param int   $parent_id  Parent menu-item ID.
+ * @return int[]
+ */
+function mdbb_collect_menu_descendants($menu_items, $parent_id)
+{
+    $result = array();
+    $stack = array((int) $parent_id);
+    while (!empty($stack)) {
+        $pid = array_pop($stack);
+        foreach ($menu_items as $mi) {
+            if ((int) $mi->menu_item_parent === (int) $pid) {
+                $result[] = (int) $mi->ID;
+                $stack[] = (int) $mi->ID;
+            }
+        }
+    }
+    return $result;
+}
+
+
+/**
+ * Rebuild only the "Services" block of the "Sitemap" nav menu from the
+ * Custom Nav Dropdown structure. Top-level lines become children of the
+ * "Services" item; ">>"-prefixed lines become children of their service.
+ * Other top-level menu items (Home, About Us, ...) are left untouched.
+ *
+ * @param string $structure_text Raw textarea content.
+ * @return int|WP_Error Number of service/supporting items added, or WP_Error.
+ */
+function mdbb_update_sitemap_services_menu($structure_text)
+{
+    $items = mdbb_parse_menu_structure($structure_text);
+    if (empty($items)) {
+        return new WP_Error('mdbb_empty_structure', 'No menu structure provided.');
+    }
+
+    $menu_name = 'Sitemap';
+    $menu = wp_get_nav_menu_object($menu_name);
+    if (!$menu) {
+        $menu_id = wp_create_nav_menu($menu_name);
+        if (is_wp_error($menu_id)) {
+            return $menu_id;
+        }
+    } else {
+        $menu_id = (int) $menu->term_id;
+    }
+
+    $menu_items = wp_get_nav_menu_items($menu_id);
+    $menu_items = is_array($menu_items) ? $menu_items : array();
+
+    // Locate (or create) the top-level "Services" item.
+    $services_item_id = 0;
+    foreach ($menu_items as $mi) {
+        if ((int) $mi->menu_item_parent === 0 && strcasecmp($mi->title, 'Services') === 0) {
+            $services_item_id = (int) $mi->ID;
+            break;
+        }
+    }
+
+    $url_map = mdbb_build_page_url_map();
+    $services_page = get_page_by_path('services');
+    $services_url = $services_page ? wp_make_link_relative(get_permalink($services_page->ID)) : '#';
+
+    if ($services_item_id) {
+        // Remove existing descendants so the block is fully rebuilt.
+        $descendants = mdbb_collect_menu_descendants($menu_items, $services_item_id);
+        foreach ($descendants as $del_id) {
+            wp_delete_post($del_id, true);
+        }
+        wp_update_nav_menu_item($menu_id, $services_item_id, array(
+            'menu-item-title' => 'Services',
+            'menu-item-url' => $services_url,
+            'menu-item-status' => 'publish'
+        ));
+    } else {
+        $services_item_id = wp_update_nav_menu_item($menu_id, 0, array(
+            'menu-item-title' => 'Services',
+            'menu-item-url' => $services_url,
+            'menu-item-status' => 'publish'
+        ));
+        if (is_wp_error($services_item_id)) {
+            return $services_item_id;
+        }
+    }
+
+    $count = 0;
+    foreach ($items as $svc) {
+        $svc_item_id = wp_update_nav_menu_item($menu_id, 0, array(
+            'menu-item-title' => $svc['title'],
+            'menu-item-url' => mdbb_resolve_title_url($svc['title'], $url_map),
+            'menu-item-parent-id' => $services_item_id,
+            'menu-item-status' => 'publish'
+        ));
+        if (is_wp_error($svc_item_id)) {
+            continue;
+        }
+        $count++;
+
+        foreach ($svc['children'] as $child_title) {
+            $child_id = wp_update_nav_menu_item($menu_id, 0, array(
+                'menu-item-title' => $child_title,
+                'menu-item-url' => mdbb_resolve_title_url($child_title, $url_map),
+                'menu-item-parent-id' => $svc_item_id,
+                'menu-item-status' => 'publish'
+            ));
+            if (!is_wp_error($child_id)) {
+                $count++;
+            }
+        }
+    }
+
+    return $count;
 }
 
 

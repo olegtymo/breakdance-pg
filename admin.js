@@ -992,52 +992,355 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Media Uploader for Home CTA Background
-  var ctaBgBtn = document.getElementById('mdbb_home_cta_bg_select');
-  var ctaBgInput = document.getElementById('mdbb_home_cta_bg_url');
-  var ctaBgPreview = document.getElementById('mdbb_home_cta_bg_preview');
+  // Enable/disable the Custom Nav buttons based on the structure textarea,
+  // and wire the "Update Sitemap" button to rebuild the Sitemap menu.
+  var navStructureTextarea = document.getElementById('mdbb_services_supporting_menu_structure');
+  var generateNavBtn = document.getElementById('mdbb_generate_custom_nav_dropdown');
+  var updateSitemapBtn = document.getElementById('mdbb_update_sitemap_menu');
 
-  if (ctaBgBtn && ctaBgInput) {
-    var ctaBgFrame;
-    ctaBgBtn.addEventListener('click', function(e) {
-      e.preventDefault();
+  if (navStructureTextarea) {
+    var toggleNavButtons = function() {
+      var empty = !navStructureTextarea.value.trim();
+      if (generateNavBtn) { generateNavBtn.disabled = empty; }
+      if (updateSitemapBtn) { updateSitemapBtn.disabled = empty; }
+    };
+    navStructureTextarea.addEventListener('input', toggleNavButtons);
+    toggleNavButtons();
+  }
 
-      if (ctaBgFrame) {
-        ctaBgFrame.open();
+  if (updateSitemapBtn && navStructureTextarea) {
+    updateSitemapBtn.addEventListener('click', function() {
+      var statusSpan = document.getElementById('mdbb_update_sitemap_status');
+      var structureText = navStructureTextarea.value;
+
+      if (statusSpan) { statusSpan.style.display = 'inline'; }
+      if (!structureText.trim()) {
+        if (statusSpan) {
+          statusSpan.textContent = 'Please enter menu structure.';
+          statusSpan.style.color = 'red';
+        }
         return;
       }
 
-      ctaBgFrame = wp.media({
-        title: 'Select Background Image',
-        button: {
-          text: 'Use this image'
-        },
+      updateSitemapBtn.disabled = true;
+      if (statusSpan) {
+        statusSpan.textContent = 'Updating sitemap menu...';
+        statusSpan.style.color = '#666';
+      }
+
+      var formData = new FormData();
+      formData.append('action', 'mdbb_ajax_update_sitemap_menu');
+      formData.append('nonce', mdbb_ajax.nonce);
+      formData.append('structure', structureText);
+
+      fetch(mdbb_ajax.ajax_url, { method: 'POST', body: formData })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          updateSitemapBtn.disabled = false;
+          if (!statusSpan) { return; }
+          if (data && data.success) {
+            var count = (data.data && data.data.count) ? data.data.count : 0;
+            statusSpan.textContent = 'Sitemap menu updated (' + count + ' service items).';
+            statusSpan.style.color = 'green';
+            setTimeout(function() { statusSpan.style.display = 'none'; }, 4000);
+          } else {
+            statusSpan.textContent = (data && data.data) ? data.data : 'Update failed.';
+            statusSpan.style.color = 'red';
+          }
+        })
+        .catch(function(err) {
+          console.error('Update sitemap failed:', err);
+          updateSitemapBtn.disabled = false;
+          if (statusSpan) {
+            statusSpan.textContent = 'Request failed.';
+            statusSpan.style.color = 'red';
+          }
+        });
+    });
+  }
+
+  // Media Uploader for Home CTA Background (image or video)
+  var ctaBgBtn = document.getElementById('mdbb_home_cta_bg_select');
+  var ctaBgInput = document.getElementById('mdbb_home_cta_bg_url');
+  var ctaBgPreview = document.getElementById('mdbb_home_cta_bg_preview');
+  var ctaBgPreviewVideo = document.getElementById('mdbb_home_cta_bg_preview_video');
+
+  function ctaBgSelectedType() {
+    var checked = document.querySelector('input[name="mdbb_home_cta_bg_type"]:checked');
+    return checked && checked.value === 'video' ? 'video' : 'image';
+  }
+
+  function ctaBgRefreshPreview() {
+    var type = ctaBgSelectedType();
+    var url = ctaBgInput ? ctaBgInput.value.trim() : '';
+    if (ctaBgPreview) {
+      if (url && type === 'image') {
+        // Hide instead of showing a broken-image icon when the URL is not an
+        // image (e.g. a video URL left over after switching from Video).
+        ctaBgPreview.onerror = function() {
+          ctaBgPreview.style.display = 'none';
+          ctaBgPreview.removeAttribute('src');
+        };
+        ctaBgPreview.src = url;
+        ctaBgPreview.style.display = 'block';
+      } else {
+        ctaBgPreview.style.display = 'none';
+        ctaBgPreview.removeAttribute('src');
+      }
+    }
+    if (ctaBgPreviewVideo) {
+      if (url && type === 'video') {
+        ctaBgPreviewVideo.src = url;
+        ctaBgPreviewVideo.style.display = 'block';
+      } else {
+        ctaBgPreviewVideo.style.display = 'none';
+        ctaBgPreviewVideo.removeAttribute('src');
+      }
+    }
+  }
+
+  if (ctaBgBtn && ctaBgInput) {
+    ctaBgBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var type = ctaBgSelectedType();
+
+      // Build a fresh frame each time so the library filter matches the current type.
+      var ctaBgFrame = wp.media({
+        title: type === 'video' ? 'Select Background Video' : 'Select Background Image',
+        button: { text: type === 'video' ? 'Use this video' : 'Use this image' },
+        library: { type: type },
         multiple: false
       });
 
       ctaBgFrame.on('select', function() {
         var attachment = ctaBgFrame.state().get('selection').first().toJSON();
         ctaBgInput.value = attachment.url;
-        if (ctaBgPreview) {
-          ctaBgPreview.src = attachment.url;
-          ctaBgPreview.style.display = 'block';
-        }
+        ctaBgRefreshPreview();
       });
 
       ctaBgFrame.open();
     });
-    
-    // Allow manual input update to refresh preview
-    ctaBgInput.addEventListener('change', function() {
-        if (ctaBgPreview) {
-            if (this.value) {
-                ctaBgPreview.src = this.value;
-                ctaBgPreview.style.display = 'block';
-            } else {
-                ctaBgPreview.style.display = 'none';
-            }
-        }
+
+    // Manual URL edits refresh the preview.
+    ctaBgInput.addEventListener('change', ctaBgRefreshPreview);
+
+    // Switching image/video updates button label + preview.
+    var ctaBgTypeRadios = document.querySelectorAll('input[name="mdbb_home_cta_bg_type"]');
+    ctaBgTypeRadios.forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        ctaBgBtn.textContent = ctaBgSelectedType() === 'video' ? 'Select Video' : 'Select Image';
+        ctaBgRefreshPreview();
+      });
     });
+    ctaBgBtn.textContent = ctaBgSelectedType() === 'video' ? 'Select Video' : 'Select Image';
+  }
+
+  // ── Why Choose Icon Picker ──────────────────────────────────────────────
+  var iconResults = document.getElementById('mdbb_icon_results');
+  var iconSearchInput = document.getElementById('mdbb_icon_search');
+  var iconSearchBtn = document.getElementById('mdbb_icon_search_btn');
+  var iconSetFilter = document.getElementById('mdbb_icon_set_filter');
+  var iconLoadMore = document.getElementById('mdbb_icon_load_more');
+  var iconStatus = document.getElementById('mdbb_icon_status');
+  var iconSlugField = document.getElementById('mdbb_why_choose_icon_slug');
+  var iconSetField = document.getElementById('mdbb_why_choose_icon_set');
+  var iconCurrent = document.getElementById('mdbb_icon_current');
+  var iconCurrentPreview = document.getElementById('mdbb_icon_current_preview');
+  var iconCurrentName = document.getElementById('mdbb_icon_current_name');
+  var iconResetBtn = document.getElementById('mdbb_icon_reset');
+  var iconCustomField = document.getElementById('mdbb_why_choose_icon_custom');
+  var iconCustomTextarea = document.getElementById('mdbb_icon_custom_svg');
+  var iconCustomApply = document.getElementById('mdbb_icon_custom_apply');
+  var iconCustomFile = document.getElementById('mdbb_icon_custom_file');
+  var iconBgText = document.getElementById('mdbb_why_choose_icon_bg');
+  var iconBgPicker = document.getElementById('mdbb_why_choose_icon_bg_picker');
+  var iconBgVar = document.getElementById('mdbb_icon_bg_var');
+  var iconBgToggle = document.getElementById('mdbb_icon_bg_toggle');
+  var iconBgControls = document.getElementById('mdbb_icon_bg_controls');
+
+  if (iconResults && iconSlugField) {
+    var iconOffset = 0;
+    var iconLoading = false;
+
+    var setIconStatus = function(msg, color) {
+      if (!iconStatus) { return; }
+      if (!msg) { iconStatus.style.display = 'none'; return; }
+      iconStatus.style.display = 'block';
+      iconStatus.textContent = msg;
+      iconStatus.style.color = color || '#64748b';
+    };
+
+    var clearCustomSvg = function() {
+      if (iconCustomField) { iconCustomField.value = ''; }
+      if (iconCustomTextarea) { iconCustomTextarea.value = ''; }
+    };
+
+    var selectIcon = function(icon, btn) {
+      clearCustomSvg();
+      iconSlugField.value = icon.slug;
+      iconSetField.value = icon.iconSetSlug;
+      var cells = iconResults.querySelectorAll('.mdbb-icon-cell');
+      cells.forEach(function(c) { c.classList.remove('is-selected'); });
+      if (btn) { btn.classList.add('is-selected'); }
+      if (iconCurrent) { iconCurrent.style.display = ''; }
+      if (iconCurrentPreview) { iconCurrentPreview.innerHTML = icon.svgCode; }
+      if (iconCurrentName) { iconCurrentName.textContent = icon.name; }
+    };
+
+    var renderIcons = function(icons, append) {
+      if (!append) { iconResults.innerHTML = ''; }
+      icons.forEach(function(icon) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mdbb-icon-cell';
+        btn.title = icon.name + ' (' + icon.iconSetSlug + ')';
+        var sw = document.createElement('span');
+        sw.className = 'mdbb-icon-cell__svg';
+        sw.innerHTML = icon.svgCode;
+        btn.appendChild(sw);
+        if (iconSlugField.value === icon.slug && iconSetField.value === icon.iconSetSlug) {
+          btn.classList.add('is-selected');
+        }
+        btn.addEventListener('click', function() { selectIcon(icon, btn); });
+        iconResults.appendChild(btn);
+      });
+    };
+
+    var loadIcons = function(append) {
+      if (iconLoading) { return; }
+      iconLoading = true;
+      if (!append) { iconOffset = 0; }
+      setIconStatus('Loading icons…');
+      var fd = new FormData();
+      fd.append('action', 'mdbb_ajax_search_icons');
+      fd.append('nonce', mdbb_ajax.nonce);
+      fd.append('search', iconSearchInput ? iconSearchInput.value : '');
+      fd.append('set', iconSetFilter ? iconSetFilter.value : '');
+      fd.append('offset', iconOffset);
+      fetch(mdbb_ajax.ajax_url, { method: 'POST', body: fd })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          iconLoading = false;
+          if (!data.success) { setIconStatus((data && data.data) ? data.data : 'Failed to load icons.', 'red'); return; }
+          var icons = (data.data && data.data.icons) ? data.data.icons : [];
+          renderIcons(icons, append);
+          iconOffset += icons.length;
+          if (iconLoadMore) { iconLoadMore.style.display = (data.data && data.data.has_more) ? 'inline-block' : 'none'; }
+          if (!append && icons.length === 0) { setIconStatus('No icons found. Try another set or search term.', '#64748b'); }
+          else { setIconStatus(''); }
+        })
+        .catch(function() {
+          iconLoading = false;
+          setIconStatus('Request failed.', 'red');
+        });
+    };
+
+    if (iconSearchBtn) { iconSearchBtn.addEventListener('click', function() { loadIcons(false); }); }
+    if (iconSearchInput) {
+      iconSearchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); loadIcons(false); }
+      });
+    }
+    if (iconSetFilter) { iconSetFilter.addEventListener('change', function() { loadIcons(false); }); }
+    if (iconLoadMore) { iconLoadMore.addEventListener('click', function() { loadIcons(true); }); }
+
+    // Reset the selection back to the template's default icon.
+    if (iconResetBtn) {
+      iconResetBtn.addEventListener('click', function() {
+        iconSlugField.value = '';
+        iconSetField.value = '';
+        clearCustomSvg();
+        if (iconCurrent) { iconCurrent.style.display = 'none'; }
+        if (iconCurrentPreview) { iconCurrentPreview.innerHTML = ''; }
+        iconResults.querySelectorAll('.mdbb-icon-cell.is-selected').forEach(function(c) {
+          c.classList.remove('is-selected');
+        });
+      });
+    }
+
+    // Load an uploaded .svg file's text into the textarea.
+    if (iconCustomFile && iconCustomTextarea) {
+      iconCustomFile.addEventListener('change', function() {
+        var file = iconCustomFile.files && iconCustomFile.files[0];
+        if (!file) { return; }
+        var reader = new FileReader();
+        reader.onload = function(e) { iconCustomTextarea.value = e.target.result; };
+        reader.readAsText(file);
+      });
+    }
+
+    // Apply pasted/uploaded SVG as the selected icon.
+    if (iconCustomApply && iconCustomTextarea && iconCustomField) {
+      iconCustomApply.addEventListener('click', function() {
+        var svg = iconCustomTextarea.value.trim();
+        if (svg.toLowerCase().indexOf('<svg') === -1) {
+          setIconStatus('Please paste valid <svg> markup.', 'red');
+          return;
+        }
+        setIconStatus('');
+        // Custom and picked icons are mutually exclusive.
+        iconSlugField.value = '';
+        iconSetField.value = '';
+        iconCustomField.value = svg;
+        iconResults.querySelectorAll('.mdbb-icon-cell.is-selected').forEach(function(c) {
+          c.classList.remove('is-selected');
+        });
+        if (iconCurrent) { iconCurrent.style.display = ''; }
+        if (iconCurrentPreview) { iconCurrentPreview.innerHTML = svg; }
+        if (iconCurrentName) { iconCurrentName.textContent = 'Custom icon'; }
+      });
+    }
+
+    loadIcons(false);
+  }
+
+  // Why Choose icon background color: sync swatch <-> text, clear, live preview.
+  if (iconBgText) {
+    var iconCurrentPreviewEl = document.getElementById('mdbb_icon_current_preview');
+    var applyBgPreview = function() {
+      if (iconCurrentPreviewEl) {
+        iconCurrentPreviewEl.style.background = iconBgText.value.trim() || '';
+      }
+    };
+    if (iconBgPicker) {
+      iconBgPicker.addEventListener('input', function() {
+        iconBgText.value = iconBgPicker.value;
+        applyBgPreview();
+      });
+    }
+    iconBgText.addEventListener('input', function() {
+      if (iconBgPicker && /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.test(iconBgText.value.trim())) {
+        iconBgPicker.value = iconBgText.value.trim();
+      }
+      if (iconBgVar) { iconBgVar.value = ''; }
+      applyBgPreview();
+    });
+    // Pick a design-system variable -> fill the field with var(--name).
+    if (iconBgVar) {
+      iconBgVar.addEventListener('change', function() {
+        if (iconBgVar.value) {
+          iconBgText.value = 'var(' + iconBgVar.value + ')';
+          applyBgPreview();
+        }
+      });
+    }
+    // Optional toggle: unchecked = keep the template default (and resets choice).
+    if (iconBgToggle) {
+      iconBgToggle.addEventListener('change', function() {
+        if (iconBgToggle.checked) {
+          if (iconBgControls) { iconBgControls.style.display = ''; }
+          if (iconBgText.value.trim() === '' && iconBgPicker) {
+            iconBgText.value = iconBgPicker.value;
+          }
+        } else {
+          if (iconBgControls) { iconBgControls.style.display = 'none'; }
+          iconBgText.value = '';
+          if (iconBgVar) { iconBgVar.value = ''; }
+        }
+        applyBgPreview();
+      });
+    }
+    applyBgPreview();
   }
 
   refreshSelectAllState();

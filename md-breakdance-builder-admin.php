@@ -361,6 +361,51 @@ function mdbb_ajax_get_existing_pages() {
     wp_send_json_success(array('existing_pages' => $existing_pages));
 }
 
+add_action('wp_ajax_mdbb_ajax_update_sitemap_menu', 'mdbb_ajax_update_sitemap_menu');
+
+function mdbb_ajax_update_sitemap_menu() {
+    check_ajax_referer('mdbb_validate_nonce', 'nonce');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error('Unauthorized');
+    }
+
+    $structure = isset($_POST['structure']) ? sanitize_textarea_field(wp_unslash($_POST['structure'])) : '';
+    if (trim($structure) === '') {
+        wp_send_json_error('Please enter menu structure.');
+    }
+    if (!function_exists('mdbb_update_sitemap_services_menu')) {
+        wp_send_json_error('Sitemap updater unavailable.');
+    }
+
+    $result = mdbb_update_sitemap_services_menu($structure);
+    if (is_wp_error($result)) {
+        wp_send_json_error($result->get_error_message());
+    }
+    wp_send_json_success(array('count' => (int) $result));
+}
+
+add_action('wp_ajax_mdbb_ajax_search_icons', 'mdbb_ajax_search_icons');
+
+function mdbb_ajax_search_icons() {
+    check_ajax_referer('mdbb_validate_nonce', 'nonce');
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error('Unauthorized');
+    }
+    if (!function_exists('mdbb_search_icons')) {
+        wp_send_json_error('Icon library unavailable.');
+    }
+
+    $search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
+    $set = isset($_POST['set']) ? sanitize_text_field(wp_unslash($_POST['set'])) : '';
+    $offset = isset($_POST['offset']) ? (int) $_POST['offset'] : 0;
+
+    $data = mdbb_search_icons($search, $set, $offset, 60);
+    if (empty($data['available'])) {
+        wp_send_json_error('Breakdance icon library not found. Is Breakdance installed?');
+    }
+    wp_send_json_success($data);
+}
+
 function mdbb_admin_assets($hook)
 {
     if (strpos($hook, 'md-breakdance-builder') === false) {
@@ -422,6 +467,9 @@ function mdbb_render_admin_page()
             delete_option('mdbb_locations_raw');
             delete_option('mdbb_locations_url');
             delete_option('mdbb_home_cta_bg_url');
+            delete_option('mdbb_home_cta_bg_type');
+            delete_option('mdbb_why_choose_icon');
+            delete_option('mdbb_why_choose_icon_bg');
             delete_option('mdbb_service_pages');
             delete_option('mdbb_supporting_pages');
             delete_option('mdbb_privacy_email');
@@ -578,9 +626,7 @@ function mdbb_render_seo_tab()
     echo '</tbody></table>';
     
     echo '<p class="submit">';
-    submit_button('Save SEO Settings', 'primary', 'mdbb_save_seo', false);
-    echo ' '; 
-    submit_button('Add SEO info', 'secondary', 'mdbb_generate_seo_descriptions_manual', false);
+    submit_button('Add SEO info', 'primary', 'mdbb_generate_seo_descriptions_manual', false);
     echo '</p>';
     
     echo '</form>';
@@ -615,6 +661,32 @@ function mdbb_render_general_tab()
         $home_cta_bg_url = get_option('mdbb_home_cta_bg_url', '');
     }
 
+    $home_cta_bg_type = '';
+    if (isset($_POST['mdbb_home_cta_bg_type'])) {
+        $home_cta_bg_type = sanitize_key(wp_unslash($_POST['mdbb_home_cta_bg_type']));
+    } else {
+        $home_cta_bg_type = get_option('mdbb_home_cta_bg_type', 'image');
+    }
+    if (!in_array($home_cta_bg_type, array('image', 'video'), true)) {
+        $home_cta_bg_type = 'image';
+    }
+
+    // Global "Why Choose" icon (stored as JSON {slug,name,svgCode,iconSetSlug}).
+    $why_choose_icon = array();
+    $why_choose_icon_json = get_option('mdbb_why_choose_icon', '');
+    if ($why_choose_icon_json) {
+        $decoded_icon = json_decode($why_choose_icon_json, true);
+        if (is_array($decoded_icon)) {
+            $why_choose_icon = $decoded_icon;
+        }
+    }
+    $why_choose_icon_slug = isset($why_choose_icon['slug']) ? $why_choose_icon['slug'] : '';
+    $why_choose_icon_set = isset($why_choose_icon['iconSetSlug']) ? $why_choose_icon['iconSetSlug'] : '';
+    $why_choose_icon_svg = isset($why_choose_icon['svgCode']) ? $why_choose_icon['svgCode'] : '';
+    $why_choose_icon_name = isset($why_choose_icon['name']) ? $why_choose_icon['name'] : '';
+    $why_choose_icon_bg = get_option('mdbb_why_choose_icon_bg', '');
+    $why_choose_icon_bg_picker = preg_match('/^#([0-9a-f]{6}|[0-9a-f]{3})$/i', $why_choose_icon_bg) ? $why_choose_icon_bg : '#4f46e5';
+
     $privacy_email = get_option('mdbb_privacy_email', '');
     $privacy_address = get_option('mdbb_privacy_address', '');
     $stored_button_text = get_option('mdbb_button_text', '');
@@ -639,9 +711,8 @@ function mdbb_render_general_tab()
             echo '</p></div>';
         }
         if (!empty($result['warnings'])) {
-            echo '<div class="notice notice-warning"><p><strong>Warnings (pages generated anyway):</strong><br>';
-            echo nl2br(esc_html(implode("\n", $result['warnings'])));
-            echo '</p></div>';
+            echo '<div class="notice notice-warning"><p><strong>Warnings (pages generated anyway):</strong></p>';
+            echo '<p class="mdbb-prelines">' . esc_html(implode("\n", $result['warnings'])) . '</p></div>';
         }
         if (!empty($result['created'])) {
             echo '<div class="notice notice-success"><p>';
@@ -675,13 +746,94 @@ function mdbb_render_general_tab()
     echo '<td><input name="mdbb_phone" id="mdbb_phone" type="text" class="regular-text" pattern="\d{3}-\d{3}-\d{4}" placeholder="123-456-7890" value="' . esc_attr($stored_phone) . '" required></td></tr>';
     echo '<tr><th scope="row"><label for="mdbb_button_text">Button Text</label></th>';
     echo '<td><input name="mdbb_button_text" id="mdbb_button_text" type="text" class="regular-text" placeholder="Get A Free Estimate!" value="' . esc_attr($stored_button_text) . '" required><p class="description">This text will be used for all CTA buttons across all generated pages.</p></td></tr>';
-    echo '<tr><th scope="row"><label for="mdbb_home_cta_bg_url">Global CTA Background Image URL</label></th>';
+    echo '<tr><th scope="row"><label for="mdbb_home_cta_bg_url">Global CTA Background</label></th>';
     echo '<td>';
-    echo '<input name="mdbb_home_cta_bg_url" id="mdbb_home_cta_bg_url" type="text" class="regular-text" placeholder="https://example.com/image.jpg" value="' . esc_attr($home_cta_bg_url) . '">';
-    echo ' <button type="button" id="mdbb_home_cta_bg_select" class="button button-secondary">Select Image</button>';
-    echo '<br><br>';
-    echo '<img id="mdbb_home_cta_bg_preview" src="' . esc_attr($home_cta_bg_url) . '" style="max-width: 300px; height: auto; display: ' . ($home_cta_bg_url ? 'block' : 'none') . ';">';
+    echo '<div class="mdbb-radio-group" id="mdbb_home_cta_bg_type_toggle" role="radiogroup" aria-label="CTA background type">';
+    echo '<span class="mdbb-radio-button">';
+    echo '<input type="radio" class="mdbb-radio-button__input" name="mdbb_home_cta_bg_type" id="mdbb_cta_bg_type_image" value="image"' . checked($home_cta_bg_type, 'image', false) . '>';
+    echo '<label class="mdbb-radio-button__label" for="mdbb_cta_bg_type_image">Image</label>';
+    echo '</span>';
+    echo '<span class="mdbb-radio-button">';
+    echo '<input type="radio" class="mdbb-radio-button__input" name="mdbb_home_cta_bg_type" id="mdbb_cta_bg_type_video" value="video"' . checked($home_cta_bg_type, 'video', false) . '>';
+    echo '<label class="mdbb-radio-button__label" for="mdbb_cta_bg_type_video">Video</label>';
+    echo '</span>';
+    echo '</div>';
+    echo '<input name="mdbb_home_cta_bg_url" id="mdbb_home_cta_bg_url" type="text" class="regular-text" placeholder="https://example.com/background.jpg" value="' . esc_attr($home_cta_bg_url) . '">';
+    echo ' <button type="button" id="mdbb_home_cta_bg_select" class="button button-secondary">Select Media</button>';
+    echo '<p class="description" id="mdbb_home_cta_bg_hint">Choose whether the CTA background is an image or a video, then pick the media or paste a URL.</p>';
+    echo '<img id="mdbb_home_cta_bg_preview" class="mdbb-media-preview" src="' . esc_attr($home_cta_bg_url) . '" style="display: ' . ($home_cta_bg_url && $home_cta_bg_type !== 'video' ? 'block' : 'none') . ';">';
+    echo '<video id="mdbb_home_cta_bg_preview_video" class="mdbb-media-preview" src="' . esc_attr($home_cta_bg_url) . '" muted loop playsinline style="display: ' . ($home_cta_bg_url && $home_cta_bg_type === 'video' ? 'block' : 'none') . ';"></video>';
     echo '</td></tr>';
+
+    // Global "Why Choose" item icon picker (applies to Home, Service, Supporting).
+    echo '<tr><th scope="row"><label>Why Choose Icon</label></th>';
+    echo '<td>';
+    echo '<input type="hidden" name="mdbb_why_choose_icon_slug" id="mdbb_why_choose_icon_slug" value="' . esc_attr($why_choose_icon_slug) . '">';
+    echo '<input type="hidden" name="mdbb_why_choose_icon_set" id="mdbb_why_choose_icon_set" value="' . esc_attr($why_choose_icon_set) . '">';
+    echo '<div id="mdbb_icon_current" class="mdbb-icon-current"' . ($why_choose_icon_slug ? '' : ' style="display:none;"') . '>';
+    echo '<span class="mdbb-icon-current__label">Selected:</span> ';
+    echo '<span id="mdbb_icon_current_preview" class="mdbb-icon-current__preview">' . ($why_choose_icon_svg ? $why_choose_icon_svg : '') . '</span> ';
+    echo '<span id="mdbb_icon_current_name" class="mdbb-icon-current__name">' . esc_html($why_choose_icon_name) . '</span>';
+    echo '<button type="button" id="mdbb_icon_reset" class="button-link mdbb-icon-reset" title="Reset to the template default icon">Reset to default</button>';
+    echo '</div>';
+
+    $bg_selected_var = (preg_match('/^var\(\s*(--[a-z0-9_-]+)\s*\)$/i', $why_choose_icon_bg, $bgm)) ? $bgm[1] : '';
+    $bg_active = ($why_choose_icon_bg !== '');
+    echo '<div class="mdbb-icon-bg-row mdbb-stack mdbb-stack--sm">';
+    echo '<label class="mdbb-checkline"><input type="checkbox" id="mdbb_icon_bg_toggle"' . checked($bg_active, true, false) . '> Set a custom icon background color</label>';
+    echo '<div class="mdbb-row mdbb-icon-bg-controls" id="mdbb_icon_bg_controls"' . ($bg_active ? '' : ' style="display:none;"') . '>';
+    echo '<input type="color" id="mdbb_why_choose_icon_bg_picker" class="mdbb-color-swatch" value="' . esc_attr($why_choose_icon_bg_picker) . '">';
+    echo '<input type="text" name="mdbb_why_choose_icon_bg" id="mdbb_why_choose_icon_bg" class="mdbb-color-text" value="' . esc_attr($why_choose_icon_bg) . '" placeholder="#4f46e5 / var(--…)">';
+    if (function_exists('mdbb_get_color_variables')) {
+        $color_vars = mdbb_get_color_variables();
+        if (!empty($color_vars)) {
+            echo '<select id="mdbb_icon_bg_var" class="mdbb-color-var" aria-label="Use a design-system color variable">';
+            echo '<option value="">Use a variable…</option>';
+            foreach ($color_vars as $var_name) {
+                echo '<option value="' . esc_attr($var_name) . '"' . selected($bg_selected_var, $var_name, false) . '>' . esc_html($var_name) . '</option>';
+            }
+            echo '</select>';
+        }
+    }
+    echo '</div>';
+    echo '<p class="description">Leave unchecked to keep the icon background defined in the template.</p>';
+    echo '</div>';
+
+    echo '<div class="mdbb-icon-controls">';
+    $icon_filter_default = $why_choose_icon_set !== '' ? $why_choose_icon_set : 'IcoMoon Free';
+    echo '<select id="mdbb_icon_set_filter" class="mdbb-icon-set-filter">';
+    echo '<option value=""' . selected($icon_filter_default, '', false) . '>All icon sets</option>';
+    if (function_exists('mdbb_icon_sets')) {
+        foreach (mdbb_icon_sets() as $set_name) {
+            echo '<option value="' . esc_attr($set_name) . '"' . selected($icon_filter_default, $set_name, false) . '>' . esc_html($set_name) . '</option>';
+        }
+    }
+    echo '</select> ';
+    echo '<input type="text" id="mdbb_icon_search" class="regular-text" placeholder="Search icons (e.g. check, phone, star)...">';
+    echo ' <button type="button" id="mdbb_icon_search_btn" class="button button-secondary">Search</button>';
+    echo '</div>';
+    echo '<div id="mdbb_icon_results" class="mdbb-icon-grid"></div>';
+    echo '<div id="mdbb_icon_status" class="description" style="display:none;"></div>';
+    echo '<button type="button" id="mdbb_icon_load_more" class="button button-secondary" style="display:none; margin-top:10px;">Load more</button>';
+
+    // Custom SVG (paste markup or upload an .svg file) — like Breakdance's custom icons.
+    $is_custom_icon = ($why_choose_icon_set === 'Custom');
+    echo '<input type="hidden" name="mdbb_why_choose_icon_custom" id="mdbb_why_choose_icon_custom" value="' . esc_attr($is_custom_icon ? $why_choose_icon_svg : '') . '">';
+    echo '<details class="mdbb-icon-custom"' . ($is_custom_icon ? ' open' : '') . '>';
+    echo '<summary>Add your own SVG</summary>';
+    echo '<div class="mdbb-stack mdbb-stack--sm">';
+    echo '<textarea id="mdbb_icon_custom_svg" class="large-text" rows="4" placeholder="Paste &lt;svg&gt; … &lt;/svg&gt; markup">' . ($is_custom_icon ? esc_textarea($why_choose_icon_svg) : '') . '</textarea>';
+    echo '<div class="mdbb-row">';
+    echo '<input type="file" id="mdbb_icon_custom_file" accept=".svg,image/svg+xml">';
+    echo '<button type="button" id="mdbb_icon_custom_apply" class="button button-secondary">Use this SVG</button>';
+    echo '</div>';
+    echo '<p class="description">Only safe SVG is kept — scripts, event handlers and external references are stripped on save.</p>';
+    echo '</div>';
+    echo '</details>';
+
+    echo '<p class="description">Pick one icon used for every Why Choose item on Home, Service and Supporting pages. Leave empty (or click "Reset to default") to keep each template\'s built-in icon.</p>';
+    echo '</td></tr>';
+
     echo '</tbody></table>';
 
     // Collapsible Locations and Privacy Settings (Task 6)
@@ -721,9 +873,10 @@ function mdbb_render_general_tab()
     echo '<textarea id="mdbb_header_grid_json_val" style="display:none;">' . esc_textarea($pre_rendered_grid_json) . '</textarea>';
     echo '<textarea id="mdbb_header_services_json_val" style="display:none;">' . esc_textarea($pre_rendered_services_json) . '</textarea>';
 
-    echo '<button type="button" id="mdbb_copy_header_grid_json" class="button button-secondary"' . $grid_disabled . '>Copy Header Grid JSON</button> <span id="mdbb_copy_status" style="margin-left: 10px; display: none;"></span>';
-    echo '<br><br>';
-    echo '<button type="button" id="mdbb_copy_header_services_json" class="button button-secondary"' . $services_disabled . '>Copy Header Services</button> <span id="mdbb_copy_services_status" style="margin-left: 10px; display: none;"></span>';
+    echo '<div class="mdbb-stack">';
+    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_grid_json" class="button button-secondary"' . $grid_disabled . '>Copy Header Grid JSON</button><span id="mdbb_copy_status" class="mdbb-status" style="display: none;"></span></div>';
+    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_services_json" class="button button-secondary"' . $services_disabled . '>Copy Header Services</button><span id="mdbb_copy_services_status" class="mdbb-status" style="display: none;"></span></div>';
+    echo '</div>';
     
     // Add Custom Nav Dropdown Generator
     $template_path = plugin_dir_path(__FILE__) . 'templates/header-services-supporting.json';
@@ -732,11 +885,20 @@ function mdbb_render_general_tab()
         $custom_nav_base_json = file_get_contents($template_path);
     }
     echo '<textarea id="mdbb_custom_nav_base_json" style="display:none;">' . esc_textarea($custom_nav_base_json) . '</textarea>';
-    echo '<hr style="margin: 20px 0; border: 0; border-top: 1px solid #cbd5e1;">';
-    echo '<h4 style="margin-top: 0; margin-bottom: 10px; color: #334155;">Custom Nav Dropdown Generator</h4>';
-    echo '<p style="font-size: 13px; color: #475569; margin-bottom: 10px;">Format: Service Title on one line, followed by its Supporting Pages prefixed with <code>&gt;&gt; </code>.</p>';
-    echo '<textarea id="mdbb_services_supporting_menu_structure" rows="6" class="large-text" placeholder="EV Chargers&#10;>> Dedicated Circuit Installation for EV Chargers&#10;>> Level 2 EV Charger Installation&#10;Panel Troubleshooting&#10;>> Electrical Panel Upgrade Services"></textarea><br><br>';
-    echo '<button type="button" id="mdbb_generate_custom_nav_dropdown" class="button button-primary">Generate & Copy JSON</button> <span id="mdbb_custom_nav_status" style="margin-left: 10px; display: none;"></span>';
+    echo '<div class="mdbb-divider"></div>';
+    echo '<h4 class="mdbb-subhead">Custom Nav Dropdown Generator</h4>';
+    echo '<p class="description">Format: Service Title on one line, followed by its Supporting Pages prefixed with <code>&gt;&gt; </code>.</p>';
+    echo '<div class="mdbb-stack">';
+    echo '<textarea id="mdbb_services_supporting_menu_structure" rows="6" class="large-text" placeholder="EV Chargers&#10;>> Dedicated Circuit Installation for EV Chargers&#10;>> Level 2 EV Charger Installation&#10;Panel Troubleshooting&#10;>> Electrical Panel Upgrade Services"></textarea>';
+    echo '<div class="mdbb-row">';
+    echo '<button type="button" id="mdbb_generate_custom_nav_dropdown" class="button button-primary" disabled>Generate & Copy JSON</button>';
+    echo '<button type="button" id="mdbb_update_sitemap_menu" class="button button-secondary" disabled>Update Sitemap</button>';
+    echo '</div>';
+    echo '<div class="mdbb-row">';
+    echo '<span id="mdbb_custom_nav_status" class="mdbb-status" style="display: none;"></span>';
+    echo '<span id="mdbb_update_sitemap_status" class="mdbb-status" style="display: none;"></span>';
+    echo '</div>';
+    echo '</div>';
     
     echo '</td></tr>';
     echo '<tr><th scope="row"><label for="mdbb_locations_url">Iframe URL</label></th>';
@@ -769,11 +931,11 @@ function mdbb_render_general_tab()
     echo '<td>';
     echo '<input type="hidden" name="mdbb_md_selection_mode" id="mdbb_md_selection_mode" value="all">';
     echo '<p><label><input type="checkbox" id="mdbb_select_all_pages" checked> Select all</label></p>';
-    echo '<fieldset style="border:1px solid #dcdcde;padding:10px;max-width:700px;">';
+    echo '<fieldset class="mdbb-fieldset">';
     echo '<legend><strong>Choose pages to generate</strong></legend>';
     echo '<p><label><input type="checkbox" class="mdbb-page-target" name="mdbb_generate_targets[]" value="markdown" checked> Pages (from markdown files / textarea)</label></p>';
-    echo '<div id="mdbb_md_pages_list" style="margin-left:20px;"></div>';
-    echo '<hr style="margin:8px 0;border-color:#dcdcde;">';
+    echo '<div id="mdbb_md_pages_list" class="mdbb-indent"></div>';
+    echo '<div class="mdbb-divider mdbb-divider--tight"></div>';
     echo '<p><label><input type="checkbox" class="mdbb-page-target" name="mdbb_generate_targets[]" value="privacy-policy" checked> Privacy Policy</label></p>';
     echo '<p><label><input type="checkbox" class="mdbb-page-target" name="mdbb_generate_targets[]" value="mobile-terms" checked> Mobile Terms of Service</label></p>';
     echo '<p><label><input type="checkbox" class="mdbb-page-target" name="mdbb_generate_targets[]" value="service-areas" checked> Service Areas</label></p>';
@@ -790,86 +952,84 @@ function mdbb_render_general_tab()
 
     $services = mdbb_get_service_pages();
     
-    echo '<h2>Service pages</h2>';
-    if (is_array($services) && !empty($services)) {
-        echo '<h3>Service page names</h3>';
-        echo '<ul class="mdbb-plain-list">';
-        foreach ($services as $slug => $info) {
-            if (!is_array($info)) {
-                continue;
-            }
-            $name = '';
-            if (!empty($info['page_name'])) {
-                $name = $info['page_name'];
-            } elseif (!empty($info['primary_keyword'])) {
-                $name = $info['primary_keyword'];
-            } else {
-                $name = trim($slug, '/');
-            }
-            echo '<li>' . esc_html($name) . '</li>';
-        }
-        echo '</ul>';
-
-        echo '<h3>Service page URLs</h3>';
-        echo '<ul class="mdbb-plain-list">';
-        foreach ($services as $slug => $info) {
-            if (!is_array($info)) {
-                continue;
-            }
-            $path = '';
-            if (!empty($info['url'])) {
-                $path = $info['url'];
-            } else {
-                $path = $slug;
-            }
-            $path = '/' . trim($path, '/');
-            echo '<li>' . esc_html($path) . '</li>';
-        }
-        echo '</ul>';
-    } else {
-        echo '<p>No service pages registered yet.</p>';
-    }
-
     $supporting = mdbb_get_supporting_pages();
-    echo '<h2>Supporting pages</h2>';
-    if (is_array($supporting) && !empty($supporting)) {
-        echo '<h3>Supporting page names</h3>';
-        echo '<ul class="mdbb-plain-list">';
-        foreach ($supporting as $slug => $info) {
-            if (!is_array($info)) {
-                continue;
-            }
-            $name = '';
-            if (!empty($info['page_name'])) {
-                $name = $info['page_name'];
-            } elseif (!empty($info['primary_keyword'])) {
-                $name = $info['primary_keyword'];
-            } else {
-                $name = trim($slug, '/');
-            }
-            echo '<li>' . esc_html($name) . '</li>';
-        }
-        echo '</ul>';
+    echo '<h2>Generated pages</h2>';
+    mdbb_render_pages_overview_table($services, $supporting);
+}
 
-        echo '<h3>Supporting page URLs</h3>';
-        echo '<ul class="mdbb-plain-list">';
-        foreach ($supporting as $slug => $info) {
-            if (!is_array($info)) {
-                continue;
-            }
-            $path = '';
-            if (!empty($info['url'])) {
-                $path = $info['url'];
-            } else {
-                $path = $slug;
-            }
-            $path = '/' . trim($path, '/');
-            echo '<li>' . esc_html($path) . '</li>';
-        }
-        echo '</ul>';
-    } else {
-        echo '<p>No supporting pages registered yet.</p>';
+/**
+ * Normalize a registered-pages map (slug => info) into a flat list of
+ * ['name' => ..., 'url' => ...] rows.
+ */
+function mdbb_normalize_pages_list($pages)
+{
+    $rows = array();
+    if (!is_array($pages)) {
+        return $rows;
     }
+    foreach ($pages as $slug => $info) {
+        if (!is_array($info)) {
+            continue;
+        }
+        if (!empty($info['page_name'])) {
+            $name = $info['page_name'];
+        } elseif (!empty($info['primary_keyword'])) {
+            $name = $info['primary_keyword'];
+        } else {
+            $name = trim($slug, '/');
+        }
+        $path = !empty($info['url']) ? $info['url'] : $slug;
+        $rows[] = array('name' => $name, 'url' => '/' . trim($path, '/'));
+    }
+    return $rows;
+}
+
+/**
+ * Render Service and Supporting pages side by side, but column-major so each
+ * column is its own vertical block — that lets the user select/copy a single
+ * column's values (a normal <table> would select whole rows).
+ */
+function mdbb_render_pages_overview_table($services, $supporting)
+{
+    $svc = mdbb_normalize_pages_list($services);
+    $sup = mdbb_normalize_pages_list($supporting);
+
+    if (empty($svc) && empty($sup)) {
+        echo '<p>No service or supporting pages registered yet.</p>';
+        return;
+    }
+
+    $count = max(count($svc), count($sup));
+
+    // Each column: header, whether it starts the Supporting group, whether its
+    // values are URLs, and the values padded to $count for aligned rows.
+    $columns = array(
+        array('head' => 'Service page name', 'group' => false, 'url' => false, 'source' => $svc, 'key' => 'name'),
+        array('head' => 'Service page URL', 'group' => false, 'url' => true, 'source' => $svc, 'key' => 'url'),
+        array('head' => 'Supporting page name', 'group' => true, 'url' => false, 'source' => $sup, 'key' => 'name'),
+        array('head' => 'Supporting page URL', 'group' => false, 'url' => true, 'source' => $sup, 'key' => 'url'),
+    );
+
+    echo '<div class="mdbb-cols">';
+    foreach ($columns as $col) {
+        $class = 'mdbb-col' . ($col['group'] ? ' mdbb-col--group-start' : '');
+        echo '<div class="' . $class . '">';
+        echo '<div class="mdbb-col__head">' . esc_html($col['head']) . '</div>';
+        for ($i = 0; $i < $count; $i++) {
+            $value = isset($col['source'][$i]) ? $col['source'][$i][$col['key']] : '';
+            echo '<div class="mdbb-col__cell">';
+            if ($value === '') {
+                echo '&nbsp;';
+            } elseif ($col['url']) {
+                echo '<code>' . esc_html($value) . '</code>';
+            } else {
+                echo esc_html($value);
+            }
+            echo '</div>';
+        }
+        echo '</div>';
+    }
+    echo '</div>';
 }
 
 function mdbb_render_logs_page()
@@ -1143,6 +1303,9 @@ function mdbb_render_info_page()
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_locations_raw</td><td style="padding: 12px;">Text</td><td style="padding: 12px;">Original text feed of service areas listed one per line.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_locations_url</td><td style="padding: 12px;">String (URL)</td><td style="padding: 12px;">Link directing the user to a Google Maps location.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_home_cta_bg_url</td><td style="padding: 12px;">String (URL)</td><td style="padding: 12px;">Media attachment URL for the global CTA background.</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_home_cta_bg_type</td><td style="padding: 12px;">String</td><td style="padding: 12px;">Whether the global CTA background is an "image" or a "video".</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_why_choose_icon</td><td style="padding: 12px;">JSON</td><td style="padding: 12px;">Global Why Choose item icon {slug, name, svgCode, iconSetSlug}; empty keeps the template default.</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_why_choose_icon_bg</td><td style="padding: 12px;">String (CSS color)</td><td style="padding: 12px;">Global Why Choose icon background color; empty keeps the template default.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_privacy_email</td><td style="padding: 12px;">String (Email)</td><td style="padding: 12px;">The support email address written to dynamic Legal Pages.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_privacy_address</td><td style="padding: 12px;">String</td><td style="padding: 12px;">The physical address written to dynamic Legal Pages.</td></tr>';
     echo '      </tbody>';

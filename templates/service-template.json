@@ -1649,9 +1649,6 @@
                                             "container": {
                                                 "padding": null,
                                                 "borders": null
-                                            },
-                                            "background": {
-                                                "color": "var(--hcl-brand-9)"
                                             }
                                         },
                                         "settings": {

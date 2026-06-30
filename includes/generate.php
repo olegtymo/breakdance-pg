@@ -46,6 +46,40 @@ function mdbb_handle_generate_pages()
 
     update_option('mdbb_button_text', $button_text);
 
+    // Persist the global "Why Choose" icon before generation so apply_content
+    // can inject it. Priority: (1) a custom SVG pasted/uploaded by the user
+    // (sanitized server-side), else (2) a picked icon resolved from Breakdance's
+    // CSV (we never trust a posted SVG for picked icons), else (3) keep default.
+    $wc_icon_custom = isset($_POST['mdbb_why_choose_icon_custom']) ? wp_unslash($_POST['mdbb_why_choose_icon_custom']) : '';
+    $wc_icon_custom = function_exists('mdbb_sanitize_svg') ? mdbb_sanitize_svg($wc_icon_custom) : '';
+    $wc_icon_slug = isset($_POST['mdbb_why_choose_icon_slug']) ? sanitize_text_field(wp_unslash($_POST['mdbb_why_choose_icon_slug'])) : '';
+    $wc_icon_set = isset($_POST['mdbb_why_choose_icon_set']) ? sanitize_text_field(wp_unslash($_POST['mdbb_why_choose_icon_set'])) : '';
+
+    if ($wc_icon_custom !== '') {
+        update_option('mdbb_why_choose_icon', wp_json_encode(array(
+            'slug' => 'custom',
+            'name' => 'Custom icon',
+            'svgCode' => $wc_icon_custom,
+            'iconSetSlug' => 'Custom',
+        )));
+    } elseif ($wc_icon_slug === '' || $wc_icon_slug === 'custom') {
+        delete_option('mdbb_why_choose_icon');
+    } elseif (function_exists('mdbb_find_icon')) {
+        $wc_icon = mdbb_find_icon($wc_icon_slug, $wc_icon_set);
+        if (is_array($wc_icon) && !empty($wc_icon['svgCode'])) {
+            update_option('mdbb_why_choose_icon', wp_json_encode($wc_icon));
+        }
+    }
+
+    // Global "Why Choose" icon background color (empty = keep template default).
+    $wc_icon_bg = isset($_POST['mdbb_why_choose_icon_bg']) ? wp_unslash($_POST['mdbb_why_choose_icon_bg']) : '';
+    $wc_icon_bg = function_exists('mdbb_sanitize_css_color') ? mdbb_sanitize_css_color($wc_icon_bg) : '';
+    if ($wc_icon_bg === '') {
+        delete_option('mdbb_why_choose_icon_bg');
+    } else {
+        update_option('mdbb_why_choose_icon_bg', $wc_icon_bg);
+    }
+
     if (!$generate_markdown_pages && !$generate_home && !$generate_about_us && !$generate_privacy_policy && !$generate_mobile_terms && !$generate_service_areas && !$generate_sitemap) {
         return array('errors' => array('No pages selected for generation.'), 'warnings' => array(), 'created' => array());
     }
@@ -354,6 +388,10 @@ function mdbb_handle_generate_pages()
         $locationsRaw = isset($_POST['mdbb_locations']) ? sanitize_textarea_field(wp_unslash($_POST['mdbb_locations'])) : '';
         $locationsURL = isset($_POST['mdbb_locations_url']) ? esc_url_raw(wp_unslash($_POST['mdbb_locations_url'])) : '';
         $homeCtaBgUrl = isset($_POST['mdbb_home_cta_bg_url']) ? esc_url_raw(wp_unslash($_POST['mdbb_home_cta_bg_url'])) : '';
+        $homeCtaBgType = isset($_POST['mdbb_home_cta_bg_type']) ? sanitize_key(wp_unslash($_POST['mdbb_home_cta_bg_type'])) : 'image';
+        if (!in_array($homeCtaBgType, array('image', 'video'), true)) {
+            $homeCtaBgType = 'image';
+        }
         $locGroups = mdbb_prepare_locations_groups($locationsRaw);
 
         $breakdance = BDPG_Generator::apply_content(
@@ -365,7 +403,8 @@ function mdbb_handle_generate_pages()
                 'locations_group2' => isset($locGroups['group2']) ? $locGroups['group2'] : '',
                 'main_group' => isset($locGroups['main_group']) ? $locGroups['main_group'] : '',
                 'locations_url' => $locationsURL,
-                'home_cta_bg_url' => $homeCtaBgUrl
+                'home_cta_bg_url' => $homeCtaBgUrl,
+                'home_cta_bg_type' => $homeCtaBgType
             )
         );
 
@@ -412,6 +451,11 @@ function mdbb_handle_generate_pages()
     update_option('mdbb_locations_raw', isset($_POST['mdbb_locations']) ? sanitize_textarea_field(wp_unslash($_POST['mdbb_locations'])) : '');
     update_option('mdbb_locations_url', isset($_POST['mdbb_locations_url']) ? esc_url_raw(wp_unslash($_POST['mdbb_locations_url'])) : '');
     update_option('mdbb_home_cta_bg_url', isset($_POST['mdbb_home_cta_bg_url']) ? esc_url_raw(wp_unslash($_POST['mdbb_home_cta_bg_url'])) : '');
+    $cta_bg_type_to_save = isset($_POST['mdbb_home_cta_bg_type']) ? sanitize_key(wp_unslash($_POST['mdbb_home_cta_bg_type'])) : 'image';
+    if (!in_array($cta_bg_type_to_save, array('image', 'video'), true)) {
+        $cta_bg_type_to_save = 'image';
+    }
+    update_option('mdbb_home_cta_bg_type', $cta_bg_type_to_save);
 
     // Save button text
     $button_text_val = isset($_POST['mdbb_button_text']) ? sanitize_text_field(wp_unslash($_POST['mdbb_button_text'])) : '';
