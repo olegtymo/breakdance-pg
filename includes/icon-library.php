@@ -137,8 +137,11 @@ function mdbb_search_icons($search = '', $set = '', $offset = 0, $limit = 60)
  *
  * The icon is injected into generated pages and shown publicly, so this strips
  * anything scriptable: it allows only a whitelist of drawing elements and
- * attributes (no <script>, <foreignObject>, <use>/xlink, event handlers, or
- * inline styles). Returns '' if the input isn't a usable <svg>.
+ * attributes (no <script>, <foreignObject>, <use>, event handlers, or
+ * inline styles). Embedded raster art is allowed via <image> but only when its
+ * href is a base64 raster data: URI (png/jpeg/gif/webp) or an https URL.
+ * Returns '' when the input isn't a usable <svg> or has no drawable content
+ * left after sanitizing (so callers can warn instead of saving a blank icon).
  *
  * @param string $svg Raw SVG markup.
  * @return string Sanitized SVG, or '' when invalid.
@@ -176,6 +179,13 @@ function mdbb_sanitize_svg($svg)
         'line' => array_merge($common, array('x1' => true, 'y1' => true, 'x2' => true, 'y2' => true)),
         'polyline' => array_merge($common, array('points' => true)),
         'polygon' => array_merge($common, array('points' => true)),
+        // Embedded raster art (e.g. a PNG exported "as SVG"). The href is
+        // additionally restricted to safe raster data: / https values below.
+        'image' => array_merge($common, array(
+            'href' => true, 'xlink:href' => true,
+            'x' => true, 'y' => true, 'width' => true, 'height' => true,
+            'preserveaspectratio' => true,
+        )),
         'title' => array(),
         'desc' => array(),
         'defs' => array(),
@@ -185,8 +195,39 @@ function mdbb_sanitize_svg($svg)
         'clippath' => array('id' => true, 'clippathunits' => true),
     );
 
-    $clean = wp_kses($svg, $allowed);
-    return (stripos($clean, '<svg') !== false && stripos($clean, '</svg>') !== false) ? trim($clean) : '';
+    // Allow the "data" protocol so <image> raster URIs survive wp_kses; the href
+    // value itself is validated (raster-only) right after.
+    $protocols = array_merge(function_exists('wp_allowed_protocols') ? wp_allowed_protocols() : array(), array('data'));
+    $clean = wp_kses($svg, $allowed, $protocols);
+
+    // Defense in depth: keep only <image> tags whose href is a base64 raster
+    // data: URI or an https URL; drop everything else (e.g. data:image/svg+xml,
+    // data:text/html, javascript:), which wp_kses' protocol list alone allows.
+    $clean = preg_replace_callback('/<image\b[^>]*>/i', function ($m) {
+        if (preg_match('/(?:xlink:href|href)\s*=\s*(["\'])(.*?)\1/is', $m[0], $h)) {
+            $url = trim($h[2]);
+            if (preg_match('#^data:image/(?:png|jpe?g|gif|webp);base64,#i', $url)
+                || preg_match('#^https://#i', $url)) {
+                return $m[0];
+            }
+        }
+        return '';
+    }, $clean);
+
+    if (stripos($clean, '<svg') === false || stripos($clean, '</svg>') === false) {
+        return '';
+    }
+
+    // Reject SVGs that have no drawable content once sanitized — e.g. everything
+    // was stripped (an unsupported <use>/<symbol>/<image>), or the only shapes
+    // are trapped inside <defs> (which never renders). Otherwise we'd silently
+    // save a blank icon. Probe a copy with <defs> removed.
+    $probe = preg_replace('/<defs\b.*?<\/defs>/is', '', $clean);
+    if (!preg_match('/<(?:path|circle|rect|ellipse|line|polyline|polygon|image)\b/i', (string) $probe)) {
+        return '';
+    }
+
+    return trim($clean);
 }
 
 
@@ -229,6 +270,108 @@ function mdbb_get_color_variables()
     $list = array_keys($vars);
     sort($list);
     return $list;
+}
+
+
+/**
+ * Resolve the design-system color variables to concrete hex values so the admin
+ * UI can preview the color of a chosen variable in a native color picker.
+ *
+ * Breakdance writes the palette to uploads/breakdance/css/global-settings.css;
+ * its first :root{} block defines every token as a concrete value (e.g.
+ * --hcl-brand-9:#003663), sometimes via one level of var() indirection
+ * (--bde-headings-color:var(--grey-900)). We parse that block, follow var()
+ * references, and normalize each to #rrggbb.
+ *
+ * @return array<string,string> Map of variable name => '#rrggbb' (e.g.
+ *                              ['--hcl-brand-9' => '#003663']). Empty if the
+ *                              CSS file is missing/unreadable.
+ */
+function mdbb_get_color_variable_values()
+{
+    if (!function_exists('wp_upload_dir')) {
+        return array();
+    }
+    $uploads = wp_upload_dir();
+    if (empty($uploads['basedir'])) {
+        return array();
+    }
+    $css_file = rtrim($uploads['basedir'], '/\\') . '/breakdance/css/global-settings.css';
+    if (!is_readable($css_file)) {
+        return array();
+    }
+    $css = file_get_contents($css_file);
+    if ($css === false || $css === '') {
+        return array();
+    }
+
+    // First :root{...} block = Breakdance's default/light palette. Custom
+    // properties don't nest braces, so the first } closes the block.
+    if (!preg_match('/:root\s*\{(.*?)\}/is', $css, $m)) {
+        return array();
+    }
+    $block = $m[1];
+
+    // Collect only properties whose value is a color or a var() reference
+    // (skips fonts, sizes, and data: URLs, whose ';' would break naive parsing).
+    $raw = array();
+    if (preg_match_all('/(--[a-z0-9_-]+)\s*:\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\)|var\(\s*--[a-z0-9_-]+\s*\))/i', $block, $mm, PREG_SET_ORDER)) {
+        foreach ($mm as $pair) {
+            $raw[strtolower($pair[1])] = trim($pair[2]);
+        }
+    }
+    if (empty($raw)) {
+        return array();
+    }
+
+    $out = array();
+    foreach ($raw as $name => $value) {
+        $hex = mdbb_resolve_css_color_value($value, $raw, 0);
+        if ($hex !== '') {
+            $out[$name] = $hex;
+        }
+    }
+    return $out;
+}
+
+
+/**
+ * Reduce a CSS color value (hex, rgb()/rgba(), or var(--token)) to #rrggbb,
+ * following var() references through the supplied name => value map.
+ *
+ * @param string               $value Raw value.
+ * @param array<string,string> $map   Variable name => raw value (for var()).
+ * @param int                  $depth Recursion guard.
+ * @return string '#rrggbb' or '' when it can't be resolved to a solid color.
+ */
+function mdbb_resolve_css_color_value($value, $map, $depth)
+{
+    $value = trim((string) $value);
+    if ($value === '' || $depth > 10) {
+        return '';
+    }
+    if (preg_match('/^var\(\s*(--[a-z0-9_-]+)\s*\)$/i', $value, $m)) {
+        $ref = strtolower($m[1]);
+        return isset($map[$ref]) ? mdbb_resolve_css_color_value($map[$ref], $map, $depth + 1) : '';
+    }
+    if (preg_match('/^#([0-9a-f]{3,8})$/i', $value, $m)) {
+        $h = strtolower($m[1]);
+        $len = strlen($h);
+        if ($len === 3 || $len === 4) { // #rgb / #rgba -> expand, drop any alpha
+            return '#' . $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+        }
+        if ($len === 6) {
+            return '#' . $h;
+        }
+        if ($len === 8) { // #rrggbbaa -> drop alpha
+            return '#' . substr($h, 0, 6);
+        }
+        return '';
+    }
+    if (preg_match('/^rgba?\(\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})/i', $value, $m)) {
+        return sprintf('#%02x%02x%02x', min(255, (int) $m[1]), min(255, (int) $m[2]), min(255, (int) $m[3]));
+    }
+    return '';
 }
 
 
@@ -301,4 +444,102 @@ function mdbb_find_icon($slug, $set = '')
     fclose($fh);
 
     return $found;
+}
+
+
+/**
+ * Extract the default "Why Choose" item icon defined in the shared section
+ * template (templates/sections/why-choose.json). This is the icon that is
+ * generated when the user has not picked a custom one, so the admin UI can
+ * preview what will be produced by default.
+ *
+ * @return array|null {slug, name, svgCode, iconSetSlug, background, color, radius}
+ *                    or null when unavailable.
+ */
+function mdbb_get_default_why_choose_icon()
+{
+    if (!function_exists('mdbb_load_section_template')) {
+        return null;
+    }
+    $section = mdbb_load_section_template('why-choose');
+    if (!is_array($section)) {
+        return null;
+    }
+    $node = mdbb_find_first_icon_in_node($section);
+    if (!is_array($node)) {
+        return null;
+    }
+
+    $props = isset($node['data']['properties']) && is_array($node['data']['properties'])
+        ? $node['data']['properties'] : array();
+    $content = (isset($props['content']['content']['icon']) && is_array($props['content']['content']['icon']))
+        ? $props['content']['content']['icon'] : array();
+    $design = (isset($props['design']['icon']) && is_array($props['design']['icon']))
+        ? $props['design']['icon'] : array();
+
+    // A "round" corners setting maps to a full-circle radius for the preview.
+    $radius = '';
+    if (isset($design['corners']) && $design['corners'] === 'round') {
+        $radius = '50%';
+    } elseif (isset($design['radius']) && $design['radius'] !== null && $design['radius'] !== '') {
+        $radius = (string) $design['radius'];
+    }
+
+    return array(
+        'slug'        => isset($content['slug']) ? $content['slug'] : '',
+        'name'        => isset($content['name']) ? $content['name'] : '',
+        'svgCode'     => isset($content['svgCode']) ? $content['svgCode'] : '',
+        'iconSetSlug' => isset($content['iconSetSlug']) ? $content['iconSetSlug'] : '',
+        'background'  => isset($design['background']) ? (string) $design['background'] : '',
+        'color'       => isset($design['color']) ? (string) $design['color'] : '',
+        'radius'      => $radius,
+    );
+}
+
+
+/**
+ * Append a concrete fallback colour to a bare CSS var() reference so it renders
+ * outside Breakdance (e.g. in wp-admin, where the palette variables don't exist).
+ * Non-var values and var()s that already carry a fallback are returned unchanged.
+ *
+ * @param string $value    A CSS color/value (possibly `var(--x)`).
+ * @param string $fallback Fallback colour to inject, e.g. '#ffffff'.
+ * @return string
+ */
+function mdbb_css_var_fallback($value, $fallback)
+{
+    $value = (string) $value;
+    if ($value !== '' && stripos($value, 'var(') === 0 && strpos($value, ',') === false) {
+        return preg_replace('/\)\s*$/', ', ' . $fallback . ')', $value);
+    }
+    return $value;
+}
+
+
+/**
+ * Recursively locate the first EssentialElements\Icon node in a Breakdance tree
+ * and return the whole node (so callers can read both its content and design).
+ *
+ * @param array $node A Breakdance node ({id, data, children}).
+ * @return array|null The Icon node, or null when none is found.
+ */
+function mdbb_find_first_icon_in_node($node)
+{
+    if (!is_array($node)) {
+        return null;
+    }
+    if (isset($node['data']['type']) && $node['data']['type'] === 'EssentialElements\\Icon'
+        && isset($node['data']['properties']['content']['content']['icon'])
+        && is_array($node['data']['properties']['content']['content']['icon'])) {
+        return $node;
+    }
+    if (isset($node['children']) && is_array($node['children'])) {
+        foreach ($node['children'] as $child) {
+            $found = mdbb_find_first_icon_in_node($child);
+            if ($found !== null) {
+                return $found;
+            }
+        }
+    }
+    return null;
 }

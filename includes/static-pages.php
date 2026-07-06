@@ -298,7 +298,7 @@ function mdbb_create_sitemap_menu()
 
 /**
  * Parse the Custom Nav Dropdown structure (service title on its own line,
- * supporting pages prefixed with ">>") into a list of services with children.
+ * supporting pages prefixed with ">") into a list of services with children.
  *
  * @param string $text Raw textarea content.
  * @return array List of ['title' => string, 'children' => string[]].
@@ -314,9 +314,10 @@ function mdbb_parse_menu_structure($text)
         if ($t === '') {
             continue;
         }
-        if (strpos($t, '>>') === 0) {
+        if ($t[0] === '>') {
             if ($current !== null) {
-                $child = trim(substr($t, 2));
+                // Strip the leading ">" prefix (tolerate a legacy ">>").
+                $child = trim(ltrim($t, '>'));
                 if ($child !== '') {
                     $current['children'][] = $child;
                 }
@@ -360,12 +361,19 @@ function mdbb_build_page_url_map()
 
 
 /**
- * Resolve a page title to its relative URL using a prebuilt map; '#' if unknown.
+ * Resolve a page title to its relative URL. Priority: matched page (url_map) →
+ * manually-entered URL (from the modal) → '#'. Mirrors the JS logic.
  */
-function mdbb_resolve_title_url($title, $url_map)
+function mdbb_resolve_title_url($title, $url_map, $manual_map = array())
 {
     $key = strtolower(trim(preg_replace('/\s+/', ' ', (string) $title)));
-    return isset($url_map[$key]) ? $url_map[$key] : '#';
+    if (isset($url_map[$key])) {
+        return $url_map[$key];
+    }
+    if (is_array($manual_map) && isset($manual_map[$key])) {
+        return $manual_map[$key];
+    }
+    return '#';
 }
 
 
@@ -396,17 +404,29 @@ function mdbb_collect_menu_descendants($menu_items, $parent_id)
 /**
  * Rebuild only the "Services" block of the "Sitemap" nav menu from the
  * Custom Nav Dropdown structure. Top-level lines become children of the
- * "Services" item; ">>"-prefixed lines become children of their service.
+ * "Services" item; ">"-prefixed lines become children of their service.
  * Other top-level menu items (Home, About Us, ...) are left untouched.
  *
  * @param string $structure_text Raw textarea content.
  * @return int|WP_Error Number of service/supporting items added, or WP_Error.
  */
-function mdbb_update_sitemap_services_menu($structure_text)
+function mdbb_update_sitemap_services_menu($structure_text, $manual_urls = array())
 {
     $items = mdbb_parse_menu_structure($structure_text);
     if (empty($items)) {
         return new WP_Error('mdbb_empty_structure', 'No menu structure provided.');
+    }
+
+    // Normalize manual URLs (from the unmatched-pages modal) by title, so they
+    // can override the '#' fallback for pages that weren't found automatically.
+    $manual_map = array();
+    if (is_array($manual_urls)) {
+        foreach ($manual_urls as $title => $url) {
+            $key = strtolower(trim(preg_replace('/\s+/', ' ', (string) $title)));
+            if ($key !== '' && trim((string) $url) !== '') {
+                $manual_map[$key] = trim((string) $url);
+            }
+        }
     }
 
     $menu_name = 'Sitemap';
@@ -462,7 +482,7 @@ function mdbb_update_sitemap_services_menu($structure_text)
     foreach ($items as $svc) {
         $svc_item_id = wp_update_nav_menu_item($menu_id, 0, array(
             'menu-item-title' => $svc['title'],
-            'menu-item-url' => mdbb_resolve_title_url($svc['title'], $url_map),
+            'menu-item-url' => mdbb_resolve_title_url($svc['title'], $url_map, $manual_map),
             'menu-item-parent-id' => $services_item_id,
             'menu-item-status' => 'publish'
         ));
@@ -474,7 +494,7 @@ function mdbb_update_sitemap_services_menu($structure_text)
         foreach ($svc['children'] as $child_title) {
             $child_id = wp_update_nav_menu_item($menu_id, 0, array(
                 'menu-item-title' => $child_title,
-                'menu-item-url' => mdbb_resolve_title_url($child_title, $url_map),
+                'menu-item-url' => mdbb_resolve_title_url($child_title, $url_map, $manual_map),
                 'menu-item-parent-id' => $svc_item_id,
                 'menu-item-status' => 'publish'
             ));

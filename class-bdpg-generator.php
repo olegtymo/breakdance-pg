@@ -458,11 +458,13 @@ class BDPG_Generator
             $why_choose_icon = $why_choose_icon_json ? json_decode($why_choose_icon_json, true) : null;
             $has_wc_icon = is_array($why_choose_icon) && !empty($why_choose_icon['svgCode']);
             $why_choose_icon_bg = (string) get_option('mdbb_why_choose_icon_bg', '');
-            if ($has_wc_icon || $why_choose_icon_bg !== '') {
+            $why_choose_icon_color = (string) get_option('mdbb_why_choose_icon_color', '');
+            if ($has_wc_icon || $why_choose_icon_bg !== '' || $why_choose_icon_color !== '') {
                 self::replace_why_choose_icon(
                     $tree['root'],
                     $has_wc_icon ? $why_choose_icon : null,
-                    $why_choose_icon_bg
+                    $why_choose_icon_bg,
+                    $why_choose_icon_color
                 );
             }
 
@@ -890,10 +892,19 @@ class BDPG_Generator
                     } else {
                         $background['type'] = 'image';
                         $background['image'] = array(
-                            'breakpoint_base' => array(
-                                'url' => $mediaUrl,
-                                'type' => 'image'
-                            )
+                            'breakpoint_base' => self::build_bd_image_object($mediaUrl)
+                        );
+                        // Default background-image display settings for every CTA
+                        // section: cover / no-repeat / centered, fixed (parallax)
+                        // except on Tablet Portrait (≤1023px) where it scrolls.
+                        $background['image_settings'] = array(
+                            'size'       => array('breakpoint_base' => 'cover'),
+                            'repeat'     => array('breakpoint_base' => 'no-repeat'),
+                            'position'   => array('breakpoint_base' => 'center center'),
+                            'attachment' => array(
+                                'breakpoint_base'            => 'fixed',
+                                'breakpoint_tablet_portrait' => 'scroll',
+                            ),
                         );
                         unset($background['video']);
                         unset($background['video_settings']);
@@ -908,6 +919,66 @@ class BDPG_Generator
                 self::replace_home_cta_background($node['children'][$index], $mediaUrl, $type);
             }
         }
+    }
+
+    /**
+     * Build the full Breakdance background-image value object for a media URL.
+     *
+     * Breakdance's editor only recognises an image when the object carries the
+     * attachment id, mime, size map and srcset (a bare {url, type} shows as the
+     * default empty background). We resolve the WP attachment from the URL and
+     * reconstruct that shape; if WP media APIs are unavailable (e.g. CLI tests)
+     * or the URL isn't in the media library, we fall back to a minimal object.
+     *
+     * @param string $mediaUrl Media library URL.
+     * @return array Breakdance image object (the value of image.breakpoint_base).
+     */
+    private static function build_bd_image_object($mediaUrl)
+    {
+        $minimal = array('url' => $mediaUrl, 'type' => 'image');
+
+        if (!function_exists('attachment_url_to_postid')) {
+            return $minimal;
+        }
+        $id = attachment_url_to_postid($mediaUrl);
+        if (!$id) {
+            return $minimal;
+        }
+
+        $full = function_exists('wp_get_attachment_image_src') ? wp_get_attachment_image_src($id, 'full') : false;
+        $file = function_exists('get_attached_file') ? get_attached_file($id) : '';
+        $alt = function_exists('get_post_meta') ? (string) get_post_meta($id, '_wp_attachment_image_alt', true) : '';
+        $mime = function_exists('get_post_mime_type') ? (string) get_post_mime_type($id) : 'image/jpeg';
+        $srcset = function_exists('wp_get_attachment_image_srcset') ? (string) wp_get_attachment_image_srcset($id, 'full') : '';
+
+        $sizes = array();
+        $size_names = array('thumbnail', 'medium', 'large', 'medium_large', '1536x1536', '2048x2048', 'full');
+        foreach ($size_names as $sn) {
+            $src = function_exists('wp_get_attachment_image_src') ? wp_get_attachment_image_src($id, $sn) : false;
+            if (is_array($src) && !empty($src[0])) {
+                $sizes[$sn] = array(
+                    'height' => (int) $src[2],
+                    'width' => (int) $src[1],
+                    'url' => $src[0],
+                    'orientation' => ((int) $src[1] >= (int) $src[2]) ? 'landscape' : 'portrait',
+                );
+            }
+        }
+
+        return array(
+            'id' => (int) $id,
+            'filename' => $file ? basename($file) : basename((string) parse_url($mediaUrl, PHP_URL_PATH)),
+            'url' => (is_array($full) && !empty($full[0])) ? $full[0] : $mediaUrl,
+            'alt' => $alt,
+            'caption' => '',
+            'mime' => $mime !== '' ? $mime : 'image/jpeg',
+            'type' => 'image',
+            'sizes' => $sizes,
+            'attributes' => array(
+                'srcset' => $srcset,
+                'sizes' => '',
+            ),
+        );
     }
 
     /**
@@ -988,7 +1059,7 @@ class BDPG_Generator
      * @param array $icon    {slug, name, svgCode, iconSetSlug}.
      * @param bool  $inside  Whether we're already inside a Why Choose section.
      */
-    public static function replace_why_choose_icon(&$node, $icon, $bg = '', $inside = false)
+    public static function replace_why_choose_icon(&$node, $icon, $bg = '', $color = '', $inside = false)
     {
         if (isset($node['data']['properties']['meta']['friendlyName'])) {
             if (preg_match('/why\s*choose/i', (string) $node['data']['properties']['meta']['friendlyName'])) {
@@ -1009,17 +1080,22 @@ class BDPG_Generator
                     'iconSetSlug' => isset($icon['iconSetSlug']) ? $icon['iconSetSlug'] : '',
                 );
             }
-            if ($bg !== '') {
+            if ($bg !== '' || $color !== '') {
                 if (!isset($node['data']['properties']['design']['icon']) || !is_array($node['data']['properties']['design']['icon'])) {
                     $node['data']['properties']['design']['icon'] = array();
                 }
-                $node['data']['properties']['design']['icon']['background'] = $bg;
+                if ($bg !== '') {
+                    $node['data']['properties']['design']['icon']['background'] = $bg;
+                }
+                if ($color !== '') {
+                    $node['data']['properties']['design']['icon']['color'] = $color;
+                }
             }
         }
 
         if (isset($node['children']) && is_array($node['children'])) {
             foreach ($node['children'] as $index => $child) {
-                self::replace_why_choose_icon($node['children'][$index], $icon, $bg, $inside);
+                self::replace_why_choose_icon($node['children'][$index], $icon, $bg, $color, $inside);
             }
         }
     }

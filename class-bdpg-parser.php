@@ -304,7 +304,7 @@ class BDPG_Parser
         $cta_body = trim((string)$get_val(array('CTABody', 'cta_body')));
 
         $faq_heading = trim((string)$get_val(array('FAQHeading', 'faq_heading')));
-        $faq_body = trim((string)$get_val(array('FAQBody', 'faq_body')));
+        $faq_body = trim((string)$get_val(array('FAQs Reviewed By:', 'FAQBody', 'faq_body')));
         $faq_title = trim((string)$get_val(array('FAQTitle', 'faq_title')));
         if (empty($faq_title)) {
             $faq_title = $faq_heading;

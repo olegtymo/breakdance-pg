@@ -703,7 +703,10 @@ function mdbb_parse_markdown($content, $filename = '')
     if (stripos($pageType, 'about us') !== false || stripos($pageType, 'about-us') !== false) {
         return mdbb_parse_about_markdown($text, $pageType, $pageName, $primaryKeyword, $titleTag, $metaDescription, $h1);
     }
-    if (stripos($pageType, 'home') !== false) {
+    // Home page: match either the "**Type | Name**" marker (Home / Home Page /
+    // Homepage) or the filename convention "..._ Homepage.md". The filename is the
+    // most reliable signal since the marker wording varies by client.
+    if (stripos($pageType, 'home') !== false || stripos($filename, 'homepage') !== false) {
         return mdbb_parse_home_markdown($text, $pageType, $pageName, $primaryKeyword, $titleTag, $metaDescription, $h1);
     }
 

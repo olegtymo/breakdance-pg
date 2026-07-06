@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
     files.forEach(function(file, index) {
       var name = file.name.toLowerCase();
       var classification = 'service';
-      if (name.indexOf('home') !== -1) {
+      if (name.indexOf('homepage') !== -1) {
         foundHome = true;
         classification = 'home';
       } else if (name.indexOf('about') !== -1) {
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
         reader.onload = function(e) {
           var text = e.target.result || '';
           if (name.endsWith('.md')) {
-            if (text.match(/\*\*Home Page\*\*/i) || text.match(/page_type:\s*home/i)) {
+            if (text.match(/\*\*\s*homepage/i) || text.match(/page_type:\s*homepage/i)) {
               foundHome = true;
               window.uploadedFilesClassifications[index] = 'home';
             } else if (text.match(/\*\*About Us\*\*/i) || text.match(/page_type:\s*about/i)) {
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           } else {
             var lowerText = text.toLowerCase();
-            if (lowerText.indexOf('home') !== -1) {
+            if (lowerText.indexOf('homepage') !== -1) {
               foundHome = true;
               window.uploadedFilesClassifications[index] = 'home';
             } else if (lowerText.indexOf('about') !== -1) {
@@ -258,11 +258,131 @@ document.addEventListener('DOMContentLoaded', function () {
     };
   }
 
+  // Find the sortable row the pointer is currently above (the one whose vertical
+  // midpoint is just below the cursor) so we know where to insert the dragged row.
+  function mdbbGetDragAfterElement(container, y) {
+    var rows = Array.prototype.slice.call(
+      container.querySelectorAll('.mdbb-sortable-row:not(.mdbb-dragging)')
+    );
+    var closest = { offset: Number.NEGATIVE_INFINITY, element: null };
+    rows.forEach(function (child) {
+      var box = child.getBoundingClientRect();
+      var offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) {
+        closest = { offset: offset, element: child };
+      }
+    });
+    return closest.element;
+  }
+
+  // Rewrite the visible "1.", "2." order numbers on the sortable rows to match
+  // their current DOM order.
+  function mdbbRenumber(container) {
+    var rows = container.querySelectorAll('.mdbb-sortable-row');
+    Array.prototype.forEach.call(rows, function (row, i) {
+      var num = row.querySelector('.mdbb-order-num');
+      if (num) {
+        num.textContent = (i + 1) + '.';
+      }
+    });
+  }
+
+  // Enable drag-and-drop reordering of the .mdbb-sortable-row children of a
+  // container. Because form controls serialize in DOM order and the server honors
+  // the submitted order of mdbb_generate_md_files[] (custom selection mode), simply
+  // moving the row nodes here is enough to change the generated page order.
+  // onReorder (optional) is called after every move so callers can renumber.
+  function mdbbMakeSortable(container, onReorder) {
+    var dragEl = null;
+
+    container.addEventListener('dragstart', function (e) {
+      var row = e.target.closest ? e.target.closest('.mdbb-sortable-row') : null;
+      if (!row || !container.contains(row)) {
+        return;
+      }
+      dragEl = row;
+      row.classList.add('mdbb-dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', ''); } catch (err) {}
+      }
+    });
+
+    container.addEventListener('dragend', function () {
+      if (dragEl) {
+        dragEl.classList.remove('mdbb-dragging');
+        dragEl = null;
+      }
+      if (typeof onReorder === 'function') {
+        onReorder();
+      }
+    });
+
+    container.addEventListener('dragover', function (e) {
+      if (!dragEl) {
+        return;
+      }
+      e.preventDefault();
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'move';
+      }
+      var after = mdbbGetDragAfterElement(container, e.clientY);
+      if (after == null) {
+        container.appendChild(dragEl);
+      } else if (after !== dragEl) {
+        container.insertBefore(dragEl, after);
+      }
+      if (typeof onReorder === 'function') {
+        onReorder();
+      }
+    });
+
+    container.addEventListener('drop', function (e) {
+      if (dragEl) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  var MDBB_ORDER_KEY = 'mdbb_md_file_order';
+
+  // Read the saved service-page filename order: localStorage first (written at
+  // submit, authoritative for this browser), then the server-persisted value.
+  function mdbbReadSavedServiceOrder() {
+    try {
+      var raw = window.localStorage ? localStorage.getItem(MDBB_ORDER_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) { return parsed; }
+      }
+    } catch (e) {}
+    return (window.mdbb_ajax && Array.isArray(mdbb_ajax.md_file_order)) ? mdbb_ajax.md_file_order : [];
+  }
+
+  // Capture the current on-screen order of uploaded service files (by filename)
+  // into localStorage so it survives the post-generation reload + re-selection.
+  function mdbbSaveServiceOrder() {
+    if (!mdPagesList || !mdFilesInput || !mdFilesInput.files) { return; }
+    var container = mdPagesList.querySelector('.mdbb-cat-items[data-cat="service"]');
+    if (!container) { return; }
+    var names = [];
+    var rows = container.querySelectorAll('.mdbb-sortable-row');
+    Array.prototype.forEach.call(rows, function (row) {
+      var cb = row.querySelector('input.mdbb-md-file');
+      if (!cb) { return; }
+      var f = mdFilesInput.files[parseInt(cb.value, 10)];
+      if (f && f.name) { names.push(f.name); }
+    });
+    if (names.length) {
+      try { localStorage.setItem(MDBB_ORDER_KEY, JSON.stringify(names)); } catch (e) {}
+    }
+  }
+
   function renderServicePagesList() {
     if (!mdPagesList) {
       return;
     }
-    
+
     var files = (mdFilesInput && mdFilesInput.files) ? Array.prototype.slice.call(mdFilesInput.files) : [];
     
     var tsvText = tsvTextarea ? tsvTextarea.value : '';
@@ -338,6 +458,21 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
+    // Restore the service page order saved on the last generation, so re-selecting
+    // the same files reproduces the drag-and-drop order instead of the browser's
+    // alphabetical order. Files not in the saved list keep their current order.
+    // localStorage (written at submit) is authoritative for the same browser; the
+    // server-persisted value is a fallback for fresh loads / other browsers.
+    var savedOrder = mdbbReadSavedServiceOrder();
+    if (savedOrder.length) {
+      var orderRank = function(item) {
+        if (item.type !== 'file') { return Number.MAX_SAFE_INTEGER; }
+        var i = savedOrder.indexOf(item.label);
+        return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+      };
+      categoryItems.service.sort(function(a, b) { return orderRank(a) - orderRank(b); });
+    }
+
     mdPagesList.innerHTML = '';
 
     // Calculate total pages across all categories
@@ -368,9 +503,17 @@ document.addEventListener('DOMContentLoaded', function () {
       var items = categoryItems[cat.key];
       var count = items.length;
 
+      // Service pages are drag-sortable; the order set here is submitted and used
+      // as the page generation order (first = oldest, so first appears first).
+      var sortable = (cat.key === 'service');
+
       var catHeading = document.createElement('p');
       catHeading.style.margin = '12px 0 6px';
-      catHeading.innerHTML = '<strong>' + cat.title + ' (' + count + ')</strong>';
+      var headingText = '<strong>' + cat.title + ' (' + count + ')</strong>';
+      if (sortable && count > 1) {
+        headingText += ' <span class="mdbb-sort-hint">— drag to reorder</span>';
+      }
+      catHeading.innerHTML = headingText;
       mdPagesList.appendChild(catHeading);
 
       if (count === 0) {
@@ -382,9 +525,28 @@ document.addEventListener('DOMContentLoaded', function () {
         emptyMsg.style.fontStyle = 'italic';
         mdPagesList.appendChild(emptyMsg);
       } else {
+        var itemsContainer = document.createElement('div');
+        itemsContainer.className = 'mdbb-cat-items';
+        itemsContainer.setAttribute('data-cat', cat.key);
+        mdPagesList.appendChild(itemsContainer);
+
         items.forEach(function(item) {
           var row = document.createElement('p');
           row.style.margin = '4px 0 4px 12px';
+          // Only uploaded .md files carry an order the server can honor.
+          var rowSortable = sortable && item.type === 'file';
+          if (rowSortable) {
+            row.className = 'mdbb-sortable-row';
+            row.setAttribute('draggable', 'true');
+            var orderNum = document.createElement('span');
+            orderNum.className = 'mdbb-order-num';
+            row.appendChild(orderNum);
+            var handle = document.createElement('span');
+            handle.className = 'mdbb-drag-handle';
+            handle.textContent = '⠿';
+            handle.setAttribute('aria-hidden', 'true');
+            row.appendChild(handle);
+          }
           var label = document.createElement('label');
           var checkbox = document.createElement('input');
           checkbox.type = 'checkbox';
@@ -396,8 +558,15 @@ document.addEventListener('DOMContentLoaded', function () {
           label.appendChild(checkbox);
           label.appendChild(document.createTextNode(' ' + item.label));
           row.appendChild(label);
-          mdPagesList.appendChild(row);
+          itemsContainer.appendChild(row);
         });
+
+        if (sortable) {
+          mdbbMakeSortable(itemsContainer, function () {
+            mdbbRenumber(itemsContainer);
+          });
+          mdbbRenumber(itemsContainer);
+        }
       }
     });
 
@@ -406,9 +575,24 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   if (mdFilesInput) {
+    var mdFilesClearBtn = document.getElementById('mdbb_md_files_clear');
+    var toggleMdFilesClear = function() {
+      if (mdFilesClearBtn) {
+        mdFilesClearBtn.style.display = (mdFilesInput.files && mdFilesInput.files.length > 0) ? 'inline-block' : 'none';
+      }
+    };
     mdFilesInput.addEventListener('change', function() {
+      toggleMdFilesClear();
       scanUploadedFiles(renderServicePagesList);
     });
+    if (mdFilesClearBtn) {
+      mdFilesClearBtn.addEventListener('click', function() {
+        mdFilesInput.value = '';
+        toggleMdFilesClear();
+        scanUploadedFiles(renderServicePagesList);
+      });
+    }
+    toggleMdFilesClear();
   }
 
   if (tsvTextarea) {
@@ -707,6 +891,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var pendingCustomNavTemplate = null;
   var pendingCodeBlockTemplate = null;
   var pendingStatusSpan = null;
+  // Callback the unmatched-URL modal runs on confirm/decline, and a shared
+  // resolver both the "Generate & Copy JSON" and "Update Sitemap" buttons use so
+  // manually-entered URLs apply to BOTH actions.
+  var pendingAction = null;
+  var mdbbResolveUnmatched = null;
 
   if (generateCustomNavBtn && unmatchedModal && unmatchedList && unmatchedConfirmBtn && unmatchedDeclineBtn) {
     
@@ -843,13 +1032,95 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
 
+    // Shared: fetch latest pages, parse structure into items, find unmatched
+    // titles, then run action(items, manualUrls) — directly if nothing is
+    // unmatched, otherwise after the manual-URL modal is confirmed/declined.
+    function resolveUnmatchedThen(structureText, statusSpan, action) {
+      if (statusSpan) {
+        statusSpan.style.display = 'inline';
+        statusSpan.textContent = 'Fetching latest pages...';
+        statusSpan.style.color = '#666';
+      }
+
+      var formData = new FormData();
+      formData.append('action', 'mdbb_ajax_get_existing_pages');
+      formData.append('nonce', mdbb_ajax.nonce);
+
+      fetch(mdbb_ajax.ajax_url, { method: 'POST', body: formData })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.success && data.data && data.data.existing_pages) {
+          mdbb_ajax.existing_pages = data.data.existing_pages;
+        }
+
+        var items = [];
+        var currentService = null;
+        structureText.split('\n').forEach(function(line) {
+          var t = line.trim();
+          if (!t) return;
+          if (t.charAt(0) === '>') {
+            // Strip the leading ">" prefix (tolerate a legacy ">>").
+            if (currentService) { currentService.supportingPages.push(t.replace(/^>+/, '').trim()); }
+          } else {
+            currentService = { serviceTitle: t, supportingPages: [] };
+            items.push(currentService);
+          }
+        });
+
+        var unmatchedPages = [];
+        items.forEach(function(item) {
+          if (!findPageUrl(item.serviceTitle)) { unmatchedPages.push(item.serviceTitle); }
+          item.supportingPages.forEach(function(sp) {
+            if (!findPageUrl(sp)) { unmatchedPages.push(sp); }
+          });
+        });
+
+        if (unmatchedPages.length === 0) {
+          action(items, null);
+          return;
+        }
+
+        var uniqueUnmatched = [];
+        unmatchedPages.forEach(function(page) {
+          if (uniqueUnmatched.indexOf(page) === -1) { uniqueUnmatched.push(page); }
+        });
+
+        unmatchedList.innerHTML = '';
+        uniqueUnmatched.forEach(function(page) {
+          var row = document.createElement('div');
+          row.className = 'mdbb-unmatched-row';
+          var titleSpan = document.createElement('span');
+          titleSpan.className = 'mdbb-unmatched-title';
+          titleSpan.textContent = page;
+          var urlInput = document.createElement('input');
+          urlInput.type = 'text';
+          urlInput.className = 'mdbb-unmatched-input';
+          urlInput.placeholder = 'Enter URL or #';
+          urlInput.setAttribute('data-page', page);
+          row.appendChild(titleSpan);
+          row.appendChild(urlInput);
+          unmatchedList.appendChild(row);
+        });
+
+        pendingAction = function(manualUrls) { action(items, manualUrls); };
+        unmatchedModal.style.display = 'flex';
+      })
+      .catch(function(err) {
+        console.error('Error fetching page list:', err);
+        if (statusSpan) {
+          statusSpan.textContent = 'Failed to fetch page list.';
+          statusSpan.style.color = 'red';
+        }
+      });
+    }
+    mdbbResolveUnmatched = resolveUnmatchedThen;
+
     generateCustomNavBtn.addEventListener('click', function() {
       var statusSpan = document.getElementById('mdbb_custom_nav_status');
       var structureText = document.getElementById('mdbb_services_supporting_menu_structure').value;
       var baseJsonStr = document.getElementById('mdbb_custom_nav_base_json').value;
-      
+
       statusSpan.style.display = 'inline';
-      
       if (!structureText.trim()) {
         statusSpan.textContent = 'Please enter menu structure.';
         statusSpan.style.color = 'red';
@@ -874,104 +1145,19 @@ document.addEventListener('DOMContentLoaded', function () {
       var singleTextLinkTemplate = JSON.parse(JSON.stringify(baseJson.element.children[1]));
       var codeBlockTemplate = JSON.parse(JSON.stringify(baseJson.element.children[2]));
 
-      statusSpan.textContent = 'Fetching latest pages...';
-      statusSpan.style.color = '#666';
-
-      var formData = new FormData();
-      formData.append('action', 'mdbb_ajax_get_existing_pages');
-      formData.append('nonce', mdbb_ajax.nonce);
-
-      fetch(mdbb_ajax.ajax_url, {
-        method: 'POST',
-        body: formData
-      })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data.success && data.data && data.data.existing_pages) {
-          mdbb_ajax.existing_pages = data.data.existing_pages;
-        }
-
-        var lines = structureText.split('\n');
-        var items = [];
-        var currentService = null;
-
-        lines.forEach(function(line) {
-          var t = line.trim();
-          if (!t) return;
-          if (t.startsWith('>>')) {
-            if (currentService) {
-              currentService.supportingPages.push(t.substring(2).trim());
-            }
-          } else {
-            currentService = { serviceTitle: t, supportingPages: [] };
-            items.push(currentService);
-          }
-        });
-
-        var unmatchedPages = [];
-        items.forEach(function(item) {
-          if (!findPageUrl(item.serviceTitle)) {
-            unmatchedPages.push(item.serviceTitle);
-          }
-          item.supportingPages.forEach(function(sp) {
-            if (!findPageUrl(sp)) {
-              unmatchedPages.push(sp);
-            }
-          });
-        });
-
-        // Populate pending state
+      resolveUnmatchedThen(structureText, statusSpan, function(items, manualUrls) {
         pendingItems = items;
         pendingBaseJson = baseJson;
         pendingSingleTextLinkTemplate = singleTextLinkTemplate;
         pendingCustomNavTemplate = customNavTemplate;
         pendingCodeBlockTemplate = codeBlockTemplate;
         pendingStatusSpan = statusSpan;
-
-        if (unmatchedPages.length === 0) {
-          // Fast path - no unmatched pages
-          generateAndCopyJson(null);
-        } else {
-          // Remove duplicates for display
-          var uniqueUnmatched = [];
-          unmatchedPages.forEach(function(page) {
-            if (uniqueUnmatched.indexOf(page) === -1) {
-              uniqueUnmatched.push(page);
-            }
-          });
-
-          // Show modal and populate list
-          unmatchedList.innerHTML = '';
-          uniqueUnmatched.forEach(function(page) {
-            var row = document.createElement('div');
-            row.className = 'mdbb-unmatched-row';
-            
-            var titleSpan = document.createElement('span');
-            titleSpan.className = 'mdbb-unmatched-title';
-            titleSpan.textContent = page;
-            
-            var urlInput = document.createElement('input');
-            urlInput.type = 'text';
-            urlInput.className = 'mdbb-unmatched-input';
-            urlInput.placeholder = 'Enter URL or #';
-            urlInput.setAttribute('data-page', page);
-            
-            row.appendChild(titleSpan);
-            row.appendChild(urlInput);
-            unmatchedList.appendChild(row);
-          });
-
-          unmatchedModal.style.display = 'flex';
-        }
-      })
-      .catch(function(err) {
-        console.error('Error fetching page list:', err);
-        statusSpan.textContent = 'Failed to fetch page list.';
-        statusSpan.style.color = 'red';
+        generateAndCopyJson(manualUrls);
       });
     });
 
-    // Modal action handlers
+    // Modal action handlers -> dispatch to whichever action is pending
+    // (Generate & Copy JSON, or Update Sitemap).
     unmatchedConfirmBtn.addEventListener('click', function() {
       var manualUrls = {};
       var inputs = unmatchedList.querySelectorAll('.mdbb-unmatched-input');
@@ -983,12 +1169,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
       unmatchedModal.style.display = 'none';
-      generateAndCopyJson(manualUrls);
+      var act = pendingAction || function(u) { generateAndCopyJson(u); };
+      pendingAction = null;
+      act(manualUrls);
     });
 
     unmatchedDeclineBtn.addEventListener('click', function() {
       unmatchedModal.style.display = 'none';
-      generateAndCopyJson(null);
+      var act = pendingAction || function(u) { generateAndCopyJson(u); };
+      pendingAction = null;
+      act(null);
     });
   }
 
@@ -1009,21 +1199,10 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   if (updateSitemapBtn && navStructureTextarea) {
-    updateSitemapBtn.addEventListener('click', function() {
-      var statusSpan = document.getElementById('mdbb_update_sitemap_status');
-      var structureText = navStructureTextarea.value;
-
-      if (statusSpan) { statusSpan.style.display = 'inline'; }
-      if (!structureText.trim()) {
-        if (statusSpan) {
-          statusSpan.textContent = 'Please enter menu structure.';
-          statusSpan.style.color = 'red';
-        }
-        return;
-      }
-
+    var sendSitemapUpdate = function(structureText, manualUrls, statusSpan) {
       updateSitemapBtn.disabled = true;
       if (statusSpan) {
+        statusSpan.style.display = 'inline';
         statusSpan.textContent = 'Updating sitemap menu...';
         statusSpan.style.color = '#666';
       }
@@ -1032,6 +1211,7 @@ document.addEventListener('DOMContentLoaded', function () {
       formData.append('action', 'mdbb_ajax_update_sitemap_menu');
       formData.append('nonce', mdbb_ajax.nonce);
       formData.append('structure', structureText);
+      formData.append('manual_urls', JSON.stringify(manualUrls || {}));
 
       fetch(mdbb_ajax.ajax_url, { method: 'POST', body: formData })
         .then(function(res) { return res.json(); })
@@ -1056,6 +1236,30 @@ document.addEventListener('DOMContentLoaded', function () {
             statusSpan.style.color = 'red';
           }
         });
+    };
+
+    updateSitemapBtn.addEventListener('click', function() {
+      var statusSpan = document.getElementById('mdbb_update_sitemap_status');
+      var structureText = navStructureTextarea.value;
+
+      if (statusSpan) { statusSpan.style.display = 'inline'; }
+      if (!structureText.trim()) {
+        if (statusSpan) {
+          statusSpan.textContent = 'Please enter menu structure.';
+          statusSpan.style.color = 'red';
+        }
+        return;
+      }
+
+      // Reuse the same unmatched-URL modal so manually-entered URLs apply here
+      // too (previously they only affected "Generate & Copy JSON").
+      if (mdbbResolveUnmatched) {
+        mdbbResolveUnmatched(structureText, statusSpan, function(items, manualUrls) {
+          sendSitemapUpdate(structureText, manualUrls, statusSpan);
+        });
+      } else {
+        sendSitemapUpdate(structureText, null, statusSpan);
+      }
     });
   }
 
@@ -1133,6 +1337,9 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
     ctaBgBtn.textContent = ctaBgSelectedType() === 'video' ? 'Select Video' : 'Select Image';
+    // Sync the preview to the current field value on load (e.g. after generating
+    // pages the saved background reloads) so it isn't left blank.
+    ctaBgRefreshPreview();
   }
 
   // ── Why Choose Icon Picker ──────────────────────────────────────────────
@@ -1147,6 +1354,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var iconCurrent = document.getElementById('mdbb_icon_current');
   var iconCurrentPreview = document.getElementById('mdbb_icon_current_preview');
   var iconCurrentName = document.getElementById('mdbb_icon_current_name');
+  var iconCurrentLabel = document.getElementById('mdbb_icon_current_label');
   var iconResetBtn = document.getElementById('mdbb_icon_reset');
   var iconCustomField = document.getElementById('mdbb_why_choose_icon_custom');
   var iconCustomTextarea = document.getElementById('mdbb_icon_custom_svg');
@@ -1157,6 +1365,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var iconBgVar = document.getElementById('mdbb_icon_bg_var');
   var iconBgToggle = document.getElementById('mdbb_icon_bg_toggle');
   var iconBgControls = document.getElementById('mdbb_icon_bg_controls');
+  var iconColorText = document.getElementById('mdbb_why_choose_icon_color');
+  var iconColorPicker = document.getElementById('mdbb_why_choose_icon_color_picker');
+  var iconColorVar = document.getElementById('mdbb_icon_color_var');
+  var iconColorToggle = document.getElementById('mdbb_icon_color_toggle');
+  var iconColorControls = document.getElementById('mdbb_icon_color_controls');
 
   if (iconResults && iconSlugField) {
     var iconOffset = 0;
@@ -1185,6 +1398,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (iconCurrent) { iconCurrent.style.display = ''; }
       if (iconCurrentPreview) { iconCurrentPreview.innerHTML = icon.svgCode; }
       if (iconCurrentName) { iconCurrentName.textContent = icon.name; }
+      if (iconCurrentLabel) { iconCurrentLabel.textContent = 'Selected:'; }
+      if (iconResetBtn) { iconResetBtn.style.display = ''; }
     };
 
     var renderIcons = function(icons, append) {
@@ -1244,14 +1459,20 @@ document.addEventListener('DOMContentLoaded', function () {
     if (iconSetFilter) { iconSetFilter.addEventListener('change', function() { loadIcons(false); }); }
     if (iconLoadMore) { iconLoadMore.addEventListener('click', function() { loadIcons(true); }); }
 
-    // Reset the selection back to the template's default icon.
+    // Reset the selection back to the template's default icon. Instead of hiding
+    // the preview, restore the template default so the user still sees what will
+    // be generated.
     if (iconResetBtn) {
       iconResetBtn.addEventListener('click', function() {
         iconSlugField.value = '';
         iconSetField.value = '';
         clearCustomSvg();
-        if (iconCurrent) { iconCurrent.style.display = 'none'; }
-        if (iconCurrentPreview) { iconCurrentPreview.innerHTML = ''; }
+        var defSvg = iconCurrent ? (iconCurrent.getAttribute('data-default-svg') || '') : '';
+        var defName = iconCurrent ? (iconCurrent.getAttribute('data-default-name') || '') : '';
+        if (iconCurrentPreview) { iconCurrentPreview.innerHTML = defSvg; }
+        if (iconCurrentName) { iconCurrentName.textContent = defName; }
+        if (iconCurrentLabel) { iconCurrentLabel.textContent = 'Template default:'; }
+        iconResetBtn.style.display = 'none';
         iconResults.querySelectorAll('.mdbb-icon-cell.is-selected').forEach(function(c) {
           c.classList.remove('is-selected');
         });
@@ -1288,18 +1509,41 @@ document.addEventListener('DOMContentLoaded', function () {
         if (iconCurrent) { iconCurrent.style.display = ''; }
         if (iconCurrentPreview) { iconCurrentPreview.innerHTML = svg; }
         if (iconCurrentName) { iconCurrentName.textContent = 'Custom icon'; }
+        if (iconCurrentLabel) { iconCurrentLabel.textContent = 'Selected:'; }
+        if (iconResetBtn) { iconResetBtn.style.display = ''; }
       });
     }
 
     loadIcons(false);
   }
 
+  // Resolve a value that may be a design-system variable (var(--token) or a bare
+  // --token) to a concrete #rrggbb using the map localized from PHP. Returns a
+  // hex the native color picker can display, or '' when it can't be resolved
+  // (unknown variable, or a non-hex value like a plain color name).
+  var mdbbResolveVarColor = function(val) {
+    if (!val) { return ''; }
+    val = ('' + val).trim();
+    var map = (window.mdbb_ajax && mdbb_ajax.color_vars) || {};
+    var m = /^var\(\s*(--[a-z0-9_-]+)\s*\)$/i.exec(val) || /^(--[a-z0-9_-]+)$/i.exec(val);
+    if (m) { return map[m[1].toLowerCase()] || ''; }
+    return /^#([0-9a-f]{6})$/i.test(val) ? val.toLowerCase() : '';
+  };
+
   // Why Choose icon background color: sync swatch <-> text, clear, live preview.
   if (iconBgText) {
     var iconCurrentPreviewEl = document.getElementById('mdbb_icon_current_preview');
     var applyBgPreview = function() {
       if (iconCurrentPreviewEl) {
-        iconCurrentPreviewEl.style.background = iconBgText.value.trim() || '';
+        // Fall back to the template's default background (with concrete fallback)
+        // when no custom background color is set, so the preview always shows it.
+        var val = iconBgText.value.trim();
+        if (!val && iconCurrent) { val = iconCurrent.getAttribute('data-default-bg') || ''; }
+        // Resolve variables so both the preview and the color picker show the
+        // real color; fall back to the raw value for plain colors.
+        var resolved = mdbbResolveVarColor(val);
+        iconCurrentPreviewEl.style.background = resolved || val;
+        if (iconBgPicker && /^#([0-9a-f]{6})$/i.test(resolved)) { iconBgPicker.value = resolved; }
       }
     };
     if (iconBgPicker) {
@@ -1315,13 +1559,14 @@ document.addEventListener('DOMContentLoaded', function () {
       if (iconBgVar) { iconBgVar.value = ''; }
       applyBgPreview();
     });
-    // Pick a design-system variable -> fill the field with var(--name).
+    // Type any variable -> fill the field (full var(...) or a bare --token).
     if (iconBgVar) {
-      iconBgVar.addEventListener('change', function() {
-        if (iconBgVar.value) {
-          iconBgText.value = 'var(' + iconBgVar.value + ')';
-          applyBgPreview();
-        }
+      iconBgVar.addEventListener('input', function() {
+        var v = iconBgVar.value.trim();
+        if (v === '') { return; }
+        if (/^--[a-z0-9_-]+$/i.test(v)) { v = 'var(' + v + ')'; }
+        iconBgText.value = v;
+        applyBgPreview();
       });
     }
     // Optional toggle: unchecked = keep the template default (and resets choice).
@@ -1343,6 +1588,63 @@ document.addEventListener('DOMContentLoaded', function () {
     applyBgPreview();
   }
 
+  // Why Choose icon (glyph) color: sync swatch <-> text, variable, optional toggle.
+  if (iconColorText) {
+    var iconPreviewSvgEl = document.getElementById('mdbb_icon_current_preview');
+    var applyColorPreview = function() {
+      if (iconPreviewSvgEl) {
+        // Set the container colour (svg fill is currentColor) so it applies to the
+        // default icon, any picked icon, and survives icon swaps. Fall back to the
+        // template's default glyph colour when no custom colour is set.
+        var val = iconColorText.value.trim();
+        if (!val && iconCurrent) { val = iconCurrent.getAttribute('data-default-color') || ''; }
+        // Resolve variables so the preview and the color picker show the real
+        // color; fall back to the raw value for plain colors.
+        var resolved = mdbbResolveVarColor(val);
+        iconPreviewSvgEl.style.color = resolved || val;
+        if (iconColorPicker && /^#([0-9a-f]{6})$/i.test(resolved)) { iconColorPicker.value = resolved; }
+      }
+    };
+    if (iconColorPicker) {
+      iconColorPicker.addEventListener('input', function() {
+        iconColorText.value = iconColorPicker.value;
+        applyColorPreview();
+      });
+    }
+    iconColorText.addEventListener('input', function() {
+      if (iconColorPicker && /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.test(iconColorText.value.trim())) {
+        iconColorPicker.value = iconColorText.value.trim();
+      }
+      if (iconColorVar) { iconColorVar.value = ''; }
+      applyColorPreview();
+    });
+    if (iconColorVar) {
+      iconColorVar.addEventListener('input', function() {
+        var v = iconColorVar.value.trim();
+        if (v === '') { return; }
+        if (/^--[a-z0-9_-]+$/i.test(v)) { v = 'var(' + v + ')'; }
+        iconColorText.value = v;
+        applyColorPreview();
+      });
+    }
+    if (iconColorToggle) {
+      iconColorToggle.addEventListener('change', function() {
+        if (iconColorToggle.checked) {
+          if (iconColorControls) { iconColorControls.style.display = ''; }
+          if (iconColorText.value.trim() === '' && iconColorPicker) {
+            iconColorText.value = iconColorPicker.value;
+          }
+        } else {
+          if (iconColorControls) { iconColorControls.style.display = 'none'; }
+          iconColorText.value = '';
+          if (iconColorVar) { iconColorVar.value = ''; }
+        }
+        applyColorPreview();
+      });
+    }
+    applyColorPreview();
+  }
+
   refreshSelectAllState();
   toggleMarkdownFileState();
 
@@ -1352,6 +1654,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var form = document.getElementById('mdbb-generator-form');
   if (form) {
     form.addEventListener('submit', function (e) {
+      // Remember the current service-page order before the page reloads.
+      mdbbSaveServiceOrder();
+
       var phoneInput = document.getElementById('mdbb_phone');
       var buttonTextInput = document.getElementById('mdbb_button_text');
       var isValid = true;

@@ -35,6 +35,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/icon-library.php';
 require_once plugin_dir_path(__FILE__) . 'includes/markdown-parsers.php';
 require_once plugin_dir_path(__FILE__) . 'includes/autolink.php';
 require_once plugin_dir_path(__FILE__) . 'includes/page-registry.php';
+require_once plugin_dir_path(__FILE__) . 'includes/happyfiles.php';
 require_once plugin_dir_path(__FILE__) . 'includes/logging.php';
 require_once plugin_dir_path(__FILE__) . 'includes/static-pages.php';
 require_once plugin_dir_path(__FILE__) . 'includes/generate.php';

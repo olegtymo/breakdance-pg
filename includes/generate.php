@@ -50,10 +50,16 @@ function mdbb_handle_generate_pages()
     // can inject it. Priority: (1) a custom SVG pasted/uploaded by the user
     // (sanitized server-side), else (2) a picked icon resolved from Breakdance's
     // CSV (we never trust a posted SVG for picked icons), else (3) keep default.
-    $wc_icon_custom = isset($_POST['mdbb_why_choose_icon_custom']) ? wp_unslash($_POST['mdbb_why_choose_icon_custom']) : '';
-    $wc_icon_custom = function_exists('mdbb_sanitize_svg') ? mdbb_sanitize_svg($wc_icon_custom) : '';
+    $wc_icon_custom_raw = isset($_POST['mdbb_why_choose_icon_custom']) ? trim((string) wp_unslash($_POST['mdbb_why_choose_icon_custom'])) : '';
+    $wc_icon_custom = ($wc_icon_custom_raw !== '' && function_exists('mdbb_sanitize_svg')) ? mdbb_sanitize_svg($wc_icon_custom_raw) : '';
     $wc_icon_slug = isset($_POST['mdbb_why_choose_icon_slug']) ? sanitize_text_field(wp_unslash($_POST['mdbb_why_choose_icon_slug'])) : '';
     $wc_icon_set = isset($_POST['mdbb_why_choose_icon_set']) ? sanitize_text_field(wp_unslash($_POST['mdbb_why_choose_icon_set'])) : '';
+
+    // Surface (don't swallow) a custom SVG that sanitized to nothing usable, so
+    // the user isn't left with a silently blank icon.
+    if ($wc_icon_custom_raw !== '' && $wc_icon_custom === '') {
+        $warnings[] = 'The custom Why Choose icon was ignored: no supported drawable content remained after sanitizing. Use a vector SVG (path/circle/rect/…) or a PNG/JPEG embedded via <image> with a base64 data: URI. The previously saved icon (if any) was kept.';
+    }
 
     if ($wc_icon_custom !== '') {
         update_option('mdbb_why_choose_icon', wp_json_encode(array(
@@ -62,6 +68,9 @@ function mdbb_handle_generate_pages()
             'svgCode' => $wc_icon_custom,
             'iconSetSlug' => 'Custom',
         )));
+    } elseif ($wc_icon_custom_raw !== '') {
+        // A custom icon was attempted but was invalid (warned above). Leave any
+        // previously-saved icon untouched instead of deleting it.
     } elseif ($wc_icon_slug === '' || $wc_icon_slug === 'custom') {
         delete_option('mdbb_why_choose_icon');
     } elseif (function_exists('mdbb_find_icon')) {
@@ -78,6 +87,15 @@ function mdbb_handle_generate_pages()
         delete_option('mdbb_why_choose_icon_bg');
     } else {
         update_option('mdbb_why_choose_icon_bg', $wc_icon_bg);
+    }
+
+    // Global "Why Choose" icon (glyph) color (empty = keep template default).
+    $wc_icon_color = isset($_POST['mdbb_why_choose_icon_color']) ? wp_unslash($_POST['mdbb_why_choose_icon_color']) : '';
+    $wc_icon_color = function_exists('mdbb_sanitize_css_color') ? mdbb_sanitize_css_color($wc_icon_color) : '';
+    if ($wc_icon_color === '') {
+        delete_option('mdbb_why_choose_icon_color');
+    } else {
+        update_option('mdbb_why_choose_icon_color', $wc_icon_color);
     }
 
     if (!$generate_markdown_pages && !$generate_home && !$generate_about_us && !$generate_privacy_policy && !$generate_mobile_terms && !$generate_service_areas && !$generate_sitemap) {
@@ -111,6 +129,17 @@ function mdbb_handle_generate_pages()
                 }
             }
             $files = $selected_files;
+        }
+        // Persist the submitted file order (drag-and-drop order in custom mode) so
+        // the UI can restore it after generation when the same files are re-selected.
+        if (!empty($files)) {
+            $md_file_order = array();
+            foreach ($files as $ordered_file) {
+                if (isset($ordered_file['name']) && $ordered_file['name'] !== '') {
+                    $md_file_order[] = $ordered_file['name'];
+                }
+            }
+            update_option('mdbb_md_file_order', $md_file_order);
         }
         if (empty($files) && empty($service_pages_tsv) && empty($home_page_tsv) && empty($about_page_tsv) && empty($supporting_pages_tsv)) {
             $errors[] = 'No files or page data provided.';
@@ -273,6 +302,18 @@ function mdbb_handle_generate_pages()
     $base_local_timestamp = current_time('timestamp', 0);
     $base_gmt_timestamp = current_time('timestamp', 1);
 
+    // Count service-type pages (everything that isn't Home/About) so we can date
+    // them oldest-first: the first uploaded file gets the oldest post_date and the
+    // last gets the newest. Sites list services oldest-first, so uploading files
+    // top-to-bottom now yields the intended top-to-bottom order.
+    $total_service_pages = 0;
+    foreach ($parsed_entries as $entry) {
+        $entryType = isset($entry['parsed']['meta']['page_type']) ? $entry['parsed']['meta']['page_type'] : '';
+        if (stripos($entryType, 'home') === false && stripos($entryType, 'about') === false) {
+            $total_service_pages++;
+        }
+    }
+
     foreach ($parsed_entries as $idx => $entry) {
         $parsed = $entry['parsed'];
         
@@ -308,10 +349,20 @@ function mdbb_handle_generate_pages()
 
         $is_service_page = (stripos($pageType, 'home') === false && stripos($pageType, 'about') === false);
         if ($is_service_page) {
-            $local_time = $base_local_timestamp - ($service_counter * 60);
-            $gmt_time = $base_gmt_timestamp - ($service_counter * 60);
+            // Oldest-first: first uploaded service page is dated furthest in the past,
+            // the last uploaded is dated closest to now.
+            $offset = ($total_service_pages - 1 - $service_counter) * 60;
+            if ($offset < 0) {
+                $offset = 0;
+            }
+            $local_time = $base_local_timestamp - $offset;
+            $gmt_time = $base_gmt_timestamp - $offset;
             $post_args['post_date'] = date('Y-m-d H:i:s', $local_time);
             $post_args['post_date_gmt'] = date('Y-m-d H:i:s', $gmt_time);
+            // menu_order is the canonical WordPress ordering field: it makes the
+            // user-defined order stick in the WP Pages list, nav menus and
+            // Breakdance (post_date only orders date-sorted views).
+            $post_args['menu_order'] = $service_counter + 1;
             $service_counter++;
         }
 
@@ -332,6 +383,18 @@ function mdbb_handle_generate_pages()
         } else {
             mdbb_register_service_page($post_id, $parsed['meta']);
         }
+
+        // File Service/Supporting pages into HappyFiles folders (created on demand).
+        // Safe no-op when HappyFiles Pro / the Pages post type isn't enabled.
+        if (function_exists('mdbb_happyfiles_assign_page')) {
+            $hf_type = isset($parsed['meta']['page_type']) ? $parsed['meta']['page_type'] : '';
+            if (stripos($hf_type, 'supporting') !== false) {
+                mdbb_happyfiles_assign_page($post_id, 'Supporting Pages');
+            } elseif (stripos($hf_type, 'service') !== false) {
+                mdbb_happyfiles_assign_page($post_id, 'Services');
+            }
+        }
+
         $created[] = $post_id;
     }
 
@@ -356,10 +419,8 @@ function mdbb_handle_generate_pages()
              if (isset($parsed['content']['Services']) && is_array($parsed['content']['Services'])) {
                  $parsed['content']['Services'] = mdbb_enrich_services_v2_with_links($parsed['content']['Services']);
              }
-             // Task: Capture primary_keyword for SEO Settings [Services] default from parsed data
-             if (isset($parsed['meta']['primary_keyword']) && !empty($parsed['meta']['primary_keyword'])) {
-                 update_option('mdbb_seo_services', $parsed['meta']['primary_keyword']);
-             }
+             // Note: the SEO Settings [Services] field is intentionally left empty
+             // by default and is not auto-populated from the home page keyword.
              if (isset($parsed['content']['ctaTitle'])) {
                  update_option('mdbb_home_cta_title', $parsed['content']['ctaTitle']);
              }
