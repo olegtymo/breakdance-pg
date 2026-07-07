@@ -47,37 +47,50 @@ function mdbb_handle_generate_pages()
     update_option('mdbb_button_text', $button_text);
 
     // Persist the global "Why Choose" icon before generation so apply_content
-    // can inject it. Priority: (1) a custom SVG pasted/uploaded by the user
-    // (sanitized server-side), else (2) a picked icon resolved from Breakdance's
-    // CSV (we never trust a posted SVG for picked icons), else (3) keep default.
+    // can inject it. The admin UI's source switcher (Default / From set / Custom)
+    // posts mdbb_why_choose_icon_source; that active tab is the single source of
+    // truth for what we save. Custom SVGs are sanitized server-side; picked icons
+    // are resolved from Breakdance's CSV (we never trust a posted SVG for those).
+    $wc_icon_source = isset($_POST['mdbb_why_choose_icon_source']) ? sanitize_key(wp_unslash($_POST['mdbb_why_choose_icon_source'])) : '';
     $wc_icon_custom_raw = isset($_POST['mdbb_why_choose_icon_custom']) ? trim((string) wp_unslash($_POST['mdbb_why_choose_icon_custom'])) : '';
     $wc_icon_custom = ($wc_icon_custom_raw !== '' && function_exists('mdbb_sanitize_svg')) ? mdbb_sanitize_svg($wc_icon_custom_raw) : '';
     $wc_icon_slug = isset($_POST['mdbb_why_choose_icon_slug']) ? sanitize_text_field(wp_unslash($_POST['mdbb_why_choose_icon_slug'])) : '';
     $wc_icon_set = isset($_POST['mdbb_why_choose_icon_set']) ? sanitize_text_field(wp_unslash($_POST['mdbb_why_choose_icon_set'])) : '';
 
-    // Surface (don't swallow) a custom SVG that sanitized to nothing usable, so
-    // the user isn't left with a silently blank icon.
-    if ($wc_icon_custom_raw !== '' && $wc_icon_custom === '') {
-        $warnings[] = 'The custom Why Choose icon was ignored: no supported drawable content remained after sanitizing. Use a vector SVG (path/circle/rect/…) or a PNG/JPEG embedded via <image> with a base64 data: URI. The previously saved icon (if any) was kept.';
+    // Back-compat: an older form without the source field falls back to inferring it.
+    if ($wc_icon_source !== 'default' && $wc_icon_source !== 'set' && $wc_icon_source !== 'custom') {
+        $wc_icon_source = ($wc_icon_custom_raw !== '') ? 'custom' : (($wc_icon_slug !== '' && $wc_icon_slug !== 'custom') ? 'set' : 'default');
     }
 
-    if ($wc_icon_custom !== '') {
-        update_option('mdbb_why_choose_icon', wp_json_encode(array(
-            'slug' => 'custom',
-            'name' => 'Custom icon',
-            'svgCode' => $wc_icon_custom,
-            'iconSetSlug' => 'Custom',
-        )));
-    } elseif ($wc_icon_custom_raw !== '') {
-        // A custom icon was attempted but was invalid (warned above). Leave any
-        // previously-saved icon untouched instead of deleting it.
-    } elseif ($wc_icon_slug === '' || $wc_icon_slug === 'custom') {
-        delete_option('mdbb_why_choose_icon');
-    } elseif (function_exists('mdbb_find_icon')) {
-        $wc_icon = mdbb_find_icon($wc_icon_slug, $wc_icon_set);
-        if (is_array($wc_icon) && !empty($wc_icon['svgCode'])) {
-            update_option('mdbb_why_choose_icon', wp_json_encode($wc_icon));
+    if ($wc_icon_source === 'custom') {
+        if ($wc_icon_custom !== '') {
+            update_option('mdbb_why_choose_icon', wp_json_encode(array(
+                'slug' => 'custom',
+                'name' => 'Custom icon',
+                'svgCode' => $wc_icon_custom,
+                'iconSetSlug' => 'Custom',
+            )));
+        } elseif ($wc_icon_custom_raw !== '') {
+            // Custom SVG provided but sanitized to nothing usable: warn and keep
+            // any previously-saved icon instead of silently blanking it.
+            $warnings[] = 'The custom Why Choose icon was ignored: no supported drawable content remained after sanitizing. Use a vector SVG (path/circle/rect/…) or a PNG/JPEG embedded via <image> with a base64 data: URI. The previously saved icon (if any) was kept.';
+        } else {
+            // Custom tab active but nothing entered — fall back to the default.
+            delete_option('mdbb_why_choose_icon');
         }
+    } elseif ($wc_icon_source === 'set') {
+        if ($wc_icon_slug !== '' && $wc_icon_slug !== 'custom' && function_exists('mdbb_find_icon')) {
+            $wc_icon = mdbb_find_icon($wc_icon_slug, $wc_icon_set);
+            if (is_array($wc_icon) && !empty($wc_icon['svgCode'])) {
+                update_option('mdbb_why_choose_icon', wp_json_encode($wc_icon));
+            }
+        } else {
+            // Set tab active but no valid icon picked — keep the template default.
+            delete_option('mdbb_why_choose_icon');
+        }
+    } else {
+        // Default source: use each template's built-in icon.
+        delete_option('mdbb_why_choose_icon');
     }
 
     // Global "Why Choose" icon background color (empty = keep template default).
@@ -465,7 +478,11 @@ function mdbb_handle_generate_pages()
                 'main_group' => isset($locGroups['main_group']) ? $locGroups['main_group'] : '',
                 'locations_url' => $locationsURL,
                 'home_cta_bg_url' => $homeCtaBgUrl,
-                'home_cta_bg_type' => $homeCtaBgType
+                'home_cta_bg_type' => $homeCtaBgType,
+                // Reliable page type (from meta) so apply_content can keep the
+                // Why Choose CTA button on home only. content['page_type'] isn't
+                // set on the uploaded-.md path, so pass it explicitly.
+                'page_type' => isset($parsed['meta']['page_type']) ? $parsed['meta']['page_type'] : ''
             )
         );
 

@@ -426,17 +426,20 @@ function mdbb_admin_assets($hook)
     if (strpos($hook, 'md-breakdance-builder') === false) {
         return;
     }
+    // Version by file mtime so browsers always fetch the latest CSS/JS after edits.
+    $css_path = plugin_dir_path(__FILE__) . 'admin.css';
+    $js_path = plugin_dir_path(__FILE__) . 'admin.js';
     wp_enqueue_style(
         'mdbb-admin-css',
         plugin_dir_url(__FILE__) . 'admin.css',
         array(),
-        '1.0.0'
+        file_exists($css_path) ? filemtime($css_path) : '1.0.0'
     );
     wp_enqueue_script(
         'mdbb-admin',
         plugin_dir_url(__FILE__) . 'admin.js',
         array('jquery'),
-        '1.0.0',
+        file_exists($js_path) ? filemtime($js_path) : '1.0.0',
         true
     );
     wp_enqueue_media();
@@ -829,11 +832,9 @@ function mdbb_render_general_tab()
     echo '</div>'; // Global CTA Background field
 
     // Global "Why Choose" item icon picker (applies to Home, Service, Supporting).
-    // Presented as an accordion, collapsed by default.
+    // Reorganised as a segmented source switcher (Default / From set / Custom)
+    // with a shared, collapsible "Icon styles" section below it.
     echo '<div class="mdbb-field mdbb-field--full"><label>Why Choose Icon</label>';
-    echo '<details class="mdbb-accordion">';
-    echo '<summary class="mdbb-accordion__summary">Configure icon (background, color, icon set)</summary>';
-    echo '<div class="mdbb-accordion__body">';
     echo '<input type="hidden" name="mdbb_why_choose_icon_slug" id="mdbb_why_choose_icon_slug" value="' . esc_attr($why_choose_icon_slug) . '">';
     echo '<input type="hidden" name="mdbb_why_choose_icon_set" id="mdbb_why_choose_icon_set" value="' . esc_attr($why_choose_icon_set) . '">';
 
@@ -845,21 +846,21 @@ function mdbb_render_general_tab()
     $default_icon_bg = (is_array($default_icon) && isset($default_icon['background'])) ? $default_icon['background'] : '';
     // Breakdance palette variables aren't defined in wp-admin, so append a concrete
     // fallback colour to keep the template's default background visible in the preview.
-    // On the live site the Breakdance palette variable resolves to black, so use
-    // black as the wp-admin fallback to match the generated icon background.
     $default_icon_bg_css = mdbb_css_var_fallback($default_icon_bg, '#000000');
-
     $default_icon_color = (is_array($default_icon) && isset($default_icon['color'])) ? $default_icon['color'] : '';
-    // Same reasoning for the glyph colour (var(--hcl-brand-1) etc.): give it a
-    // concrete white fallback so the preview matches the generated icon.
     $default_icon_color_css = mdbb_css_var_fallback($default_icon_color, '#ffffff');
 
-    // A selection exists when a stock icon (slug) or a custom SVG (set === 'Custom') is stored.
-    $has_icon_selection = ($why_choose_icon_slug !== '' || $why_choose_icon_set === 'Custom');
+    // Active source tab: a pasted custom SVG, a picked stock icon, or the template
+    // default. This single value is the source of truth used when generating.
+    $is_custom_icon = ($why_choose_icon_set === 'Custom');
+    $has_icon_selection = ($why_choose_icon_slug !== '' || $is_custom_icon);
+    $icon_source = $is_custom_icon ? 'custom' : ($why_choose_icon_slug !== '' ? 'set' : 'default');
+    echo '<input type="hidden" name="mdbb_why_choose_icon_source" id="mdbb_why_choose_icon_source" value="' . esc_attr($icon_source) . '">';
+    echo '<input type="hidden" name="mdbb_why_choose_icon_custom" id="mdbb_why_choose_icon_custom" value="' . esc_attr($is_custom_icon ? $why_choose_icon_svg : '') . '">';
+
+    // Effective-icon preview (glyph + shared background/glyph colour).
     $preview_svg = $has_icon_selection ? $why_choose_icon_svg : $default_icon_svg;
     $preview_name = $has_icon_selection ? $why_choose_icon_name : $default_icon_name;
-    // Background and glyph colour are independent of which glyph is used: generation
-    // keeps the template values unless the user overrides them, so always preview them.
     $preview_bg = ($why_choose_icon_bg !== '') ? $why_choose_icon_bg : $default_icon_bg_css;
     $preview_color = ($why_choose_icon_color !== '') ? $why_choose_icon_color : $default_icon_color_css;
     $preview_style_parts = array();
@@ -871,43 +872,24 @@ function mdbb_render_general_tab()
     echo '<span id="mdbb_icon_current_label" class="mdbb-icon-current__label">' . ($has_icon_selection ? 'Selected:' : 'Template default:') . '</span> ';
     echo '<span id="mdbb_icon_current_preview" class="mdbb-icon-current__preview"' . $preview_style . '>' . $preview_svg . '</span> ';
     echo '<span id="mdbb_icon_current_name" class="mdbb-icon-current__name">' . esc_html($preview_name) . '</span>';
-    echo '<button type="button" id="mdbb_icon_reset" class="button-link mdbb-icon-reset" title="Reset to the template default icon"' . ($has_icon_selection ? '' : ' style="display:none;"') . '>Reset to default</button>';
     echo '</div>';
 
-    $bg_selected_var = (preg_match('/^var\(\s*(--[a-z0-9_-]+)\s*\)$/i', $why_choose_icon_bg, $bgm)) ? $bgm[1] : '';
-    $bg_active = ($why_choose_icon_bg !== '');
-    echo '<div class="mdbb-icon-bg-row mdbb-stack mdbb-stack--sm">';
-    echo '<label class="mdbb-checkline"><input type="checkbox" id="mdbb_icon_bg_toggle"' . checked($bg_active, true, false) . '> Set a custom icon background color</label>';
-    echo '<div class="mdbb-row mdbb-icon-bg-controls" id="mdbb_icon_bg_controls"' . ($bg_active ? '' : ' style="display:none;"') . '>';
-    echo '<input type="color" id="mdbb_why_choose_icon_bg_picker" class="mdbb-color-swatch" value="' . esc_attr($why_choose_icon_bg_picker) . '">';
-    echo '<input type="text" name="mdbb_why_choose_icon_bg" id="mdbb_why_choose_icon_bg" class="mdbb-color-text" value="' . esc_attr($why_choose_icon_bg) . '" placeholder="#4f46e5 / var(--…)">';
-    echo '<input type="text" id="mdbb_icon_bg_var" class="mdbb-color-var" list="mdbb_color_vars_list" placeholder="Variable, e.g. var(--hcl-brand-5)" aria-label="Use a design-system color variable">';
-    echo '</div>';
-    echo '<p class="description">Leave unchecked to keep the icon background defined in the template.</p>';
-    echo '</div>';
-
-    // Shared suggestions for the variable inputs (any value can still be typed).
-    $color_vars = function_exists('mdbb_get_color_variables') ? mdbb_get_color_variables() : array();
-    if (!empty($color_vars)) {
-        echo '<datalist id="mdbb_color_vars_list">';
-        foreach ($color_vars as $var_name) {
-            echo '<option value="var(' . esc_attr($var_name) . ')">';
-        }
-        echo '</datalist>';
+    // ── Source switcher (segmented tabs) ──────────────────────────────────────
+    echo '<div class="mdbb-segmented" role="tablist" aria-label="Why Choose icon source">';
+    $icon_sources = array('default' => 'Default', 'set' => 'From set', 'custom' => 'Custom');
+    foreach ($icon_sources as $src_val => $src_label) {
+        $active = ($icon_source === $src_val);
+        echo '<button type="button" class="mdbb-segmented__btn' . ($active ? ' is-active' : '') . '" data-icon-source="' . esc_attr($src_val) . '" aria-pressed="' . ($active ? 'true' : 'false') . '">' . esc_html($src_label) . '</button>';
     }
-
-    $color_selected_var = (preg_match('/^var\(\s*(--[a-z0-9_-]+)\s*\)$/i', $why_choose_icon_color, $clm)) ? $clm[1] : '';
-    $color_active = ($why_choose_icon_color !== '');
-    echo '<div class="mdbb-icon-color-row mdbb-stack mdbb-stack--sm">';
-    echo '<label class="mdbb-checkline"><input type="checkbox" id="mdbb_icon_color_toggle"' . checked($color_active, true, false) . '> Set a custom icon color</label>';
-    echo '<div class="mdbb-row mdbb-icon-color-controls" id="mdbb_icon_color_controls"' . ($color_active ? '' : ' style="display:none;"') . '>';
-    echo '<input type="color" id="mdbb_why_choose_icon_color_picker" class="mdbb-color-swatch" value="' . esc_attr($why_choose_icon_color_picker) . '">';
-    echo '<input type="text" name="mdbb_why_choose_icon_color" id="mdbb_why_choose_icon_color" class="mdbb-color-text" value="' . esc_attr($why_choose_icon_color) . '" placeholder="#ffffff / var(--…)">';
-    echo '<input type="text" id="mdbb_icon_color_var" class="mdbb-color-var" list="mdbb_color_vars_list" placeholder="Variable, e.g. var(--hcl-brand-5)" aria-label="Use a design-system color variable">';
-    echo '</div>';
-    echo '<p class="description">Leave unchecked to keep the icon color defined in the template.</p>';
     echo '</div>';
 
+    // Panel: Default (no controls — uses each template's built-in icon).
+    echo '<div class="mdbb-icon-panel" data-icon-panel="default"' . ($icon_source === 'default' ? '' : ' style="display:none;"') . '>';
+    echo '<p class="description">Uses each template\'s built-in Why Choose icon. Nothing to configure here &mdash; switch to &ldquo;From set&rdquo; or &ldquo;Custom&rdquo; to override it.</p>';
+    echo '</div>';
+
+    // Panel: From set (Breakdance icon-library search).
+    echo '<div class="mdbb-icon-panel" data-icon-panel="set"' . ($icon_source === 'set' ? '' : ' style="display:none;"') . '>';
     echo '<div class="mdbb-icon-controls">';
     $icon_filter_default = $why_choose_icon_set !== '' ? $why_choose_icon_set : '';
     echo '<select id="mdbb_icon_set_filter" class="mdbb-icon-set-filter">';
@@ -924,25 +906,63 @@ function mdbb_render_general_tab()
     echo '<div id="mdbb_icon_results" class="mdbb-icon-grid"></div>';
     echo '<div id="mdbb_icon_status" class="description" style="display:none;"></div>';
     echo '<button type="button" id="mdbb_icon_load_more" class="button button-secondary" style="display:none; margin-top:10px;">Load more</button>';
+    echo '</div>';
 
-    // Custom SVG (paste markup or upload an .svg file) — like Breakdance's custom icons.
-    $is_custom_icon = ($why_choose_icon_set === 'Custom');
-    echo '<input type="hidden" name="mdbb_why_choose_icon_custom" id="mdbb_why_choose_icon_custom" value="' . esc_attr($is_custom_icon ? $why_choose_icon_svg : '') . '">';
-    echo '<details class="mdbb-icon-custom"' . ($is_custom_icon ? ' open' : '') . '>';
-    echo '<summary>Add your own SVG</summary>';
+    // Panel: Custom SVG (paste markup or upload an .svg file).
+    echo '<div class="mdbb-icon-panel" data-icon-panel="custom"' . ($icon_source === 'custom' ? '' : ' style="display:none;"') . '>';
     echo '<div class="mdbb-stack mdbb-stack--sm">';
     echo '<textarea id="mdbb_icon_custom_svg" class="large-text" rows="4" placeholder="Paste &lt;svg&gt; … &lt;/svg&gt; markup">' . ($is_custom_icon ? esc_textarea($why_choose_icon_svg) : '') . '</textarea>';
     echo '<div class="mdbb-row">';
     echo '<input type="file" id="mdbb_icon_custom_file" accept=".svg,image/svg+xml">';
     echo '<button type="button" id="mdbb_icon_custom_apply" class="button button-secondary">Use this SVG</button>';
     echo '</div>';
-    echo '<p class="description">Only safe SVG is kept — scripts, event handlers and external references are stripped on save.</p>';
+    echo '<p class="description">Raster art embedded via &lt;image&gt; is allowed; scripts, event handlers and external references are stripped on save.</p>';
     echo '</div>';
-    echo '</details>';
+    echo '</div>';
 
-    echo '<p class="description">Pick one icon used for every Why Choose item on Home, Service and Supporting pages. Leave empty (or click "Reset to default") to keep each template\'s built-in icon.</p>';
+    // ── Shared icon styles (background & glyph colour), collapsed by default ───
+    // Variable suggestions for the colour inputs (any value can still be typed).
+    $color_vars = function_exists('mdbb_get_color_variables') ? mdbb_get_color_variables() : array();
+    if (!empty($color_vars)) {
+        echo '<datalist id="mdbb_color_vars_list">';
+        foreach ($color_vars as $var_name) {
+            echo '<option value="var(' . esc_attr($var_name) . ')">';
+        }
+        echo '</datalist>';
+    }
+
+    $bg_active = ($why_choose_icon_bg !== '');
+    $color_active = ($why_choose_icon_color !== '');
+    // Open the styles section automatically when a custom colour is already set.
+    $styles_open = ($bg_active || $color_active) ? ' open' : '';
+    echo '<details class="mdbb-accordion mdbb-icon-styles"' . $styles_open . '>';
+    echo '<summary class="mdbb-accordion__summary">Icon styles (background &amp; color)</summary>';
+    echo '<div class="mdbb-accordion__body">';
+
+    echo '<div class="mdbb-icon-bg-row mdbb-stack mdbb-stack--sm">';
+    echo '<label class="mdbb-checkline"><input type="checkbox" id="mdbb_icon_bg_toggle"' . checked($bg_active, true, false) . '> Set a custom icon background color</label>';
+    echo '<div class="mdbb-row mdbb-icon-bg-controls" id="mdbb_icon_bg_controls"' . ($bg_active ? '' : ' style="display:none;"') . '>';
+    echo '<input type="color" id="mdbb_why_choose_icon_bg_picker" class="mdbb-color-swatch" value="' . esc_attr($why_choose_icon_bg_picker) . '">';
+    echo '<input type="text" name="mdbb_why_choose_icon_bg" id="mdbb_why_choose_icon_bg" class="mdbb-color-text" value="' . esc_attr($why_choose_icon_bg) . '" placeholder="#4f46e5 / var(--…)">';
+    echo '<input type="text" id="mdbb_icon_bg_var" class="mdbb-color-var" list="mdbb_color_vars_list" placeholder="Variable, e.g. var(--hcl-brand-5)" aria-label="Use a design-system color variable">';
+    echo '</div>';
+    echo '<p class="description">Leave unchecked to keep the icon background defined in the template.</p>';
+    echo '</div>';
+
+    echo '<div class="mdbb-icon-color-row mdbb-stack mdbb-stack--sm">';
+    echo '<label class="mdbb-checkline"><input type="checkbox" id="mdbb_icon_color_toggle"' . checked($color_active, true, false) . '> Set a custom icon color</label>';
+    echo '<div class="mdbb-row mdbb-icon-color-controls" id="mdbb_icon_color_controls"' . ($color_active ? '' : ' style="display:none;"') . '>';
+    echo '<input type="color" id="mdbb_why_choose_icon_color_picker" class="mdbb-color-swatch" value="' . esc_attr($why_choose_icon_color_picker) . '">';
+    echo '<input type="text" name="mdbb_why_choose_icon_color" id="mdbb_why_choose_icon_color" class="mdbb-color-text" value="' . esc_attr($why_choose_icon_color) . '" placeholder="#ffffff / var(--…)">';
+    echo '<input type="text" id="mdbb_icon_color_var" class="mdbb-color-var" list="mdbb_color_vars_list" placeholder="Variable, e.g. var(--hcl-brand-5)" aria-label="Use a design-system color variable">';
+    echo '</div>';
+    echo '<p class="description">Leave unchecked to keep the icon color defined in the template.</p>';
+    echo '</div>';
+
     echo '</div>'; // .mdbb-accordion__body
     echo '</details>';
+
+    echo '<p class="description">Pick one icon used for every Why Choose item on Home, Service and Supporting pages.</p>';
     echo '</div>'; // Why Choose Icon field
     echo '</div>'; // .mdbb-grid
     echo '</div>'; // Section 2
@@ -975,7 +995,7 @@ function mdbb_render_general_tab()
     echo '<textarea id="mdbb_header_services_json_val" style="display:none;">' . esc_textarea($pre_rendered_services_json) . '</textarea>';
 
     echo '<div class="mdbb-stack actions">';
-    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_grid_json" class="button button-secondary"' . $grid_disabled . '>Copy Header Grid JSON</button><span id="mdbb_copy_status" class="mdbb-status" style="display: none;"></span></div>';
+    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_grid_json" class="button button-secondary"' . $grid_disabled . '>Copy Service Areas</button><span id="mdbb_copy_status" class="mdbb-status" style="display: none;"></span></div>';
     echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_services_json" class="button button-secondary"' . $services_disabled . '>Copy Header Services</button><span id="mdbb_copy_services_status" class="mdbb-status" style="display: none;"></span></div>';
     echo '</div>';
     

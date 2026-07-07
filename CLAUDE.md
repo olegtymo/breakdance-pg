@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Breakdance PG** (`Plugin Name: Breakdance PG`, currently v7.4.0) is a WordPress admin plugin that batch-generates [Breakdance](https://breakdance.com/) page-builder pages for local-service business sites (HVAC, roofing, etc.). It ingests page content as Markdown / TSV / XLSX, injects it into pre-built Breakdance JSON templates, and writes the result to WordPress posts as `_breakdance_data` post meta.
+**Breakdance PG** (`Plugin Name: Breakdance PG`, currently v7.4.0) is a WordPress admin plugin that batch-generates [Breakdance](https://breakdance.com/) page-builder pages for local-service business sites (HVAC, roofing, etc.). It ingests page content as Markdown / TSV / XLSX, injects it into pre-built Breakdance JSON templates, and writes the result to WordPress posts as `_breakdance_data` post meta.  
 
 It runs **inside WordPress** (Admin → Settings → Breakdance PG). There is no build step, package manager, or framework — it is plain PHP + vanilla JS/CSS loaded directly by WordPress.
-
+ 
 ## Pipeline (the big picture)
 
 ```

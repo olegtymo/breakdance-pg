@@ -421,6 +421,42 @@
                 }
             ],
             "_parentId": 130
+        },
+        {
+            "id": 661,
+            "data": {
+                "type": "EssentialElements\\Button",
+                "properties": {
+                    "content": {
+                        "content": {
+                            "text": "ButtonText",
+                            "link": {
+                                "type": "url",
+                                "url": "/contact-us/"
+                            }
+                        }
+                    },
+                    "design": {
+                        "button": {
+                            "style": "primary"
+                        },
+                        "spacing": {
+                            "margin_top": {
+                                "breakpoint_base": {
+                                    "number": "var(--hsp-xl)",
+                                    "unit": "custom",
+                                    "style": "var(--hsp-xl)"
+                                }
+                            }
+                        }
+                    },
+                    "meta": {
+                        "friendlyName": "Why Choose Button"
+                    }
+                }
+            },
+            "children": [],
+            "_parentId": 130
         }
     ],
     "_parentId": 1

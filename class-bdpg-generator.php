@@ -70,6 +70,19 @@ class BDPG_Generator
             $shared_why_choose = mdbb_load_section_template('why-choose');
             if (is_array($shared_why_choose) && isset($shared_why_choose['data'])) {
                 self::inject_shared_section($tree['root'], '/why\s*choose/i', $shared_why_choose, $next_id);
+                // The Why Choose CTA button is home-only. The shared section is the
+                // single source of truth and carries the button (marked with the
+                // friendlyName "Why Choose Button"); strip it on every other page type.
+                // Prefer the explicit page type from $extra (reliable across the
+                // uploaded-.md and TSV paths); fall back to content['page_type'].
+                if (isset($extra['page_type']) && $extra['page_type'] !== '') {
+                    $page_type = (string) $extra['page_type'];
+                } else {
+                    $page_type = isset($content['page_type']) ? (string) $content['page_type'] : '';
+                }
+                if (stripos($page_type, 'home') === false) {
+                    self::remove_nodes_by_friendly_name($tree['root'], '/why\s*choose\s*button/i');
+                }
             }
         }
 
@@ -1033,6 +1046,33 @@ class BDPG_Generator
             }
         }
         return false;
+    }
+
+    /**
+     * Remove every node whose meta.friendlyName matches $regex (and its whole
+     * subtree) from the tree. Used to make the shared Why Choose CTA button
+     * home-only: the shared section always carries it, and this strips it on
+     * non-home page types. _parentId values are fixed later by update_parent_ids().
+     *
+     * @param array  $node  Tree node (by reference).
+     * @param string $regex friendlyName pattern to remove.
+     */
+    public static function remove_nodes_by_friendly_name(&$node, $regex)
+    {
+        if (!isset($node['children']) || !is_array($node['children'])) {
+            return;
+        }
+        $kept = array();
+        foreach ($node['children'] as $child) {
+            $fn = isset($child['data']['properties']['meta']['friendlyName'])
+                ? $child['data']['properties']['meta']['friendlyName'] : '';
+            if ($fn !== '' && preg_match($regex, $fn)) {
+                continue; // drop this node and its subtree
+            }
+            self::remove_nodes_by_friendly_name($child, $regex);
+            $kept[] = $child;
+        }
+        $node['children'] = array_values($kept);
     }
 
     /**

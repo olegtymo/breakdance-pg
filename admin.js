@@ -1375,6 +1375,16 @@ document.addEventListener('DOMContentLoaded', function () {
     var iconOffset = 0;
     var iconLoading = false;
 
+    // Source switcher (Default / From set / Custom) state.
+    var iconSourceField = document.getElementById('mdbb_why_choose_icon_source');
+    var iconSourceTabs = document.querySelectorAll('[data-icon-source]');
+    var iconPanels = document.querySelectorAll('[data-icon-panel]');
+    var setIconsLoaded = false;
+    // Remember the last picked stock icon so flipping back to the Set tab restores
+    // its preview; seed it from the server-rendered preview when Set is active.
+    var lastSetSvg = (iconSourceField && iconSourceField.value === 'set' && iconCurrentPreview) ? iconCurrentPreview.innerHTML : '';
+    var lastSetName = (iconSourceField && iconSourceField.value === 'set' && iconCurrentName) ? iconCurrentName.textContent : '';
+
     var setIconStatus = function(msg, color) {
       if (!iconStatus) { return; }
       if (!msg) { iconStatus.style.display = 'none'; return; }
@@ -1389,9 +1399,11 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     var selectIcon = function(icon, btn) {
-      clearCustomSvg();
       iconSlugField.value = icon.slug;
       iconSetField.value = icon.iconSetSlug;
+      lastSetSvg = icon.svgCode;
+      lastSetName = icon.name;
+      if (iconSourceField) { iconSourceField.value = 'set'; }
       var cells = iconResults.querySelectorAll('.mdbb-icon-cell');
       cells.forEach(function(c) { c.classList.remove('is-selected'); });
       if (btn) { btn.classList.add('is-selected'); }
@@ -1399,7 +1411,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (iconCurrentPreview) { iconCurrentPreview.innerHTML = icon.svgCode; }
       if (iconCurrentName) { iconCurrentName.textContent = icon.name; }
       if (iconCurrentLabel) { iconCurrentLabel.textContent = 'Selected:'; }
-      if (iconResetBtn) { iconResetBtn.style.display = ''; }
     };
 
     var renderIcons = function(icons, append) {
@@ -1459,26 +1470,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (iconSetFilter) { iconSetFilter.addEventListener('change', function() { loadIcons(false); }); }
     if (iconLoadMore) { iconLoadMore.addEventListener('click', function() { loadIcons(true); }); }
 
-    // Reset the selection back to the template's default icon. Instead of hiding
-    // the preview, restore the template default so the user still sees what will
-    // be generated.
-    if (iconResetBtn) {
-      iconResetBtn.addEventListener('click', function() {
-        iconSlugField.value = '';
-        iconSetField.value = '';
-        clearCustomSvg();
-        var defSvg = iconCurrent ? (iconCurrent.getAttribute('data-default-svg') || '') : '';
-        var defName = iconCurrent ? (iconCurrent.getAttribute('data-default-name') || '') : '';
-        if (iconCurrentPreview) { iconCurrentPreview.innerHTML = defSvg; }
-        if (iconCurrentName) { iconCurrentName.textContent = defName; }
-        if (iconCurrentLabel) { iconCurrentLabel.textContent = 'Template default:'; }
-        iconResetBtn.style.display = 'none';
-        iconResults.querySelectorAll('.mdbb-icon-cell.is-selected').forEach(function(c) {
-          c.classList.remove('is-selected');
-        });
-      });
-    }
-
     // Load an uploaded .svg file's text into the textarea.
     if (iconCustomFile && iconCustomTextarea) {
       iconCustomFile.addEventListener('change', function() {
@@ -1499,22 +1490,51 @@ document.addEventListener('DOMContentLoaded', function () {
           return;
         }
         setIconStatus('');
-        // Custom and picked icons are mutually exclusive.
-        iconSlugField.value = '';
-        iconSetField.value = '';
         iconCustomField.value = svg;
-        iconResults.querySelectorAll('.mdbb-icon-cell.is-selected').forEach(function(c) {
-          c.classList.remove('is-selected');
-        });
+        if (iconSourceField) { iconSourceField.value = 'custom'; }
         if (iconCurrent) { iconCurrent.style.display = ''; }
         if (iconCurrentPreview) { iconCurrentPreview.innerHTML = svg; }
         if (iconCurrentName) { iconCurrentName.textContent = 'Custom icon'; }
         if (iconCurrentLabel) { iconCurrentLabel.textContent = 'Selected:'; }
-        if (iconResetBtn) { iconResetBtn.style.display = ''; }
       });
     }
 
-    loadIcons(false);
+    // ── Source tabs: reveal only the active source's panel, record the choice,
+    // and refresh the preview to that source's current selection. ─────────────
+    var updateIconPreviewForSource = function(source) {
+      if (!iconCurrent) { return; }
+      var defSvg = iconCurrent.getAttribute('data-default-svg') || '';
+      var defName = iconCurrent.getAttribute('data-default-name') || '';
+      var svg = defSvg, name = defName, label = 'Template default:';
+      if (source === 'set' && iconSlugField.value && lastSetSvg) {
+        svg = lastSetSvg; name = lastSetName; label = 'Selected:';
+      } else if (source === 'custom' && iconCustomField && iconCustomField.value) {
+        svg = iconCustomField.value; name = 'Custom icon'; label = 'Selected:';
+      }
+      if (iconCurrentPreview) { iconCurrentPreview.innerHTML = svg; }
+      if (iconCurrentName) { iconCurrentName.textContent = name; }
+      if (iconCurrentLabel) { iconCurrentLabel.textContent = label; }
+    };
+    var setIconSource = function(source) {
+      if (iconSourceField) { iconSourceField.value = source; }
+      iconSourceTabs.forEach(function(b) {
+        var active = b.getAttribute('data-icon-source') === source;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      iconPanels.forEach(function(p) {
+        p.style.display = (p.getAttribute('data-icon-panel') === source) ? '' : 'none';
+      });
+      if (source === 'set' && !setIconsLoaded) { setIconsLoaded = true; loadIcons(false); }
+      updateIconPreviewForSource(source);
+    };
+    iconSourceTabs.forEach(function(b) {
+      b.addEventListener('click', function() { setIconSource(b.getAttribute('data-icon-source')); });
+    });
+
+    // Load the icon grid immediately only if the Set tab is the initial one
+    // (otherwise it loads lazily the first time the user opens that tab).
+    if (iconSourceField && iconSourceField.value === 'set') { setIconsLoaded = true; loadIcons(false); }
   }
 
   // Resolve a value that may be a design-system variable (var(--token) or a bare

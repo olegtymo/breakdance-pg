@@ -668,6 +668,51 @@
   color: #334155;
   text-transform: capitalize;
 }
+
+/* Segmented source switcher (Default / From set / Custom) for the Why Choose
+   icon: only the active source's panel is shown. */
+#bdpg-wrap .mdbb-segmented {
+  display: inline-flex;
+  gap: var(--mdbb-space-3xs);
+  padding: var(--mdbb-space-3xs);
+  margin-bottom: var(--mdbb-space-md);
+  background: var(--mdbb-brand-soft);
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+}
+#bdpg-wrap .mdbb-segmented__btn {
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mdbb-text-body);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 7px 16px;
+  border-radius: 7px;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+#bdpg-wrap .mdbb-segmented__btn:hover {
+  color: var(--mdbb-brand-strong);
+}
+#bdpg-wrap .mdbb-segmented__btn.is-active {
+  background: #ffffff;
+  color: var(--mdbb-brand-strong);
+  border-color: #c7d2fe;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.15);
+}
+#bdpg-wrap .mdbb-segmented__btn:focus-visible {
+  outline: 2px solid var(--mdbb-brand);
+  outline-offset: 1px;
+}
+#bdpg-wrap .mdbb-icon-panel {
+  margin-bottom: var(--mdbb-space-lg);
+}
+#bdpg-wrap .mdbb-icon-styles {
+  margin-top: var(--mdbb-space-3xs);
+}
+
 /* Collapsible accordion (collapsed by default) — used for Why Choose Icon and
    the advanced "paste as text" inputs. */
 #bdpg-wrap .mdbb-accordion {
