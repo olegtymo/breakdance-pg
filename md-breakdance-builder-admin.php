@@ -399,6 +399,25 @@ function mdbb_ajax_update_sitemap_menu() {
     wp_send_json_success(array('count' => (int) $result));
 }
 
+// Autosave the Custom Nav Dropdown Generator structure so it survives reloads.
+add_action('wp_ajax_mdbb_ajax_save_nav_structure', 'mdbb_ajax_save_nav_structure');
+
+function mdbb_ajax_save_nav_structure() {
+    check_ajax_referer('mdbb_validate_nonce', 'nonce');
+
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error('Unauthorized');
+    }
+
+    $structure = isset($_POST['structure']) ? sanitize_textarea_field(wp_unslash($_POST['structure'])) : '';
+    if ($structure === '') {
+        delete_option('mdbb_nav_dropdown_structure');
+    } else {
+        update_option('mdbb_nav_dropdown_structure', $structure);
+    }
+    wp_send_json_success();
+}
+
 add_action('wp_ajax_mdbb_ajax_search_icons', 'mdbb_ajax_search_icons');
 
 function mdbb_ajax_search_icons() {
@@ -498,6 +517,7 @@ function mdbb_render_admin_page()
             delete_option('mdbb_why_choose_icon');
             delete_option('mdbb_why_choose_icon_bg');
             delete_option('mdbb_why_choose_icon_color');
+            delete_option('mdbb_nav_dropdown_structure');
             delete_option('mdbb_service_pages');
             delete_option('mdbb_supporting_pages');
             delete_option('mdbb_privacy_email');
@@ -923,6 +943,18 @@ function mdbb_render_general_tab()
     // ── Shared icon styles (background & glyph colour), collapsed by default ───
     // Variable suggestions for the colour inputs (any value can still be typed).
     $color_vars = function_exists('mdbb_get_color_variables') ? mdbb_get_color_variables() : array();
+    // Offer every design-system variable that resolves to an actual color in
+    // Breakdance's palette CSS (not just the ones referenced by the page
+    // templates). This also drops dangling references to deleted palette
+    // entries. If the palette CSS can't be read, fall back to the
+    // template-scraped list.
+    if (function_exists('mdbb_get_color_variable_values')) {
+        $resolved_var_values = mdbb_get_color_variable_values();
+        if (!empty($resolved_var_values)) {
+            $color_vars = array_keys($resolved_var_values);
+            sort($color_vars);
+        }
+    }
     if (!empty($color_vars)) {
         echo '<datalist id="mdbb_color_vars_list">';
         foreach ($color_vars as $var_name) {
@@ -943,8 +975,11 @@ function mdbb_render_general_tab()
     echo '<label class="mdbb-checkline"><input type="checkbox" id="mdbb_icon_bg_toggle"' . checked($bg_active, true, false) . '> Set a custom icon background color</label>';
     echo '<div class="mdbb-row mdbb-icon-bg-controls" id="mdbb_icon_bg_controls"' . ($bg_active ? '' : ' style="display:none;"') . '>';
     echo '<input type="color" id="mdbb_why_choose_icon_bg_picker" class="mdbb-color-swatch" value="' . esc_attr($why_choose_icon_bg_picker) . '">';
-    echo '<input type="text" name="mdbb_why_choose_icon_bg" id="mdbb_why_choose_icon_bg" class="mdbb-color-text" value="' . esc_attr($why_choose_icon_bg) . '" placeholder="#4f46e5 / var(--…)">';
-    echo '<input type="text" id="mdbb_icon_bg_var" class="mdbb-color-var" list="mdbb_color_vars_list" placeholder="Variable, e.g. var(--hcl-brand-5)" aria-label="Use a design-system color variable">';
+    // The submitted value lives in a hidden field; it's driven by the color
+    // picker (custom color) or the variable dropdown (design-system color).
+    echo '<input type="hidden" name="mdbb_why_choose_icon_bg" id="mdbb_why_choose_icon_bg" value="' . esc_attr($why_choose_icon_bg) . '">';
+    $bg_var_prefill = (strpos($why_choose_icon_bg, 'var(') === 0) ? $why_choose_icon_bg : '';
+    echo '<input type="text" id="mdbb_icon_bg_var" class="mdbb-color-var" list="mdbb_color_vars_list" autocomplete="off" spellcheck="false" value="' . esc_attr($bg_var_prefill) . '" placeholder="Choose variable" aria-label="Use a design-system color variable">';
     echo '</div>';
     echo '<p class="description">Leave unchecked to keep the icon background defined in the template.</p>';
     echo '</div>';
@@ -953,8 +988,9 @@ function mdbb_render_general_tab()
     echo '<label class="mdbb-checkline"><input type="checkbox" id="mdbb_icon_color_toggle"' . checked($color_active, true, false) . '> Set a custom icon color</label>';
     echo '<div class="mdbb-row mdbb-icon-color-controls" id="mdbb_icon_color_controls"' . ($color_active ? '' : ' style="display:none;"') . '>';
     echo '<input type="color" id="mdbb_why_choose_icon_color_picker" class="mdbb-color-swatch" value="' . esc_attr($why_choose_icon_color_picker) . '">';
-    echo '<input type="text" name="mdbb_why_choose_icon_color" id="mdbb_why_choose_icon_color" class="mdbb-color-text" value="' . esc_attr($why_choose_icon_color) . '" placeholder="#ffffff / var(--…)">';
-    echo '<input type="text" id="mdbb_icon_color_var" class="mdbb-color-var" list="mdbb_color_vars_list" placeholder="Variable, e.g. var(--hcl-brand-5)" aria-label="Use a design-system color variable">';
+    echo '<input type="hidden" name="mdbb_why_choose_icon_color" id="mdbb_why_choose_icon_color" value="' . esc_attr($why_choose_icon_color) . '">';
+    $color_var_prefill = (strpos($why_choose_icon_color, 'var(') === 0) ? $why_choose_icon_color : '';
+    echo '<input type="text" id="mdbb_icon_color_var" class="mdbb-color-var" list="mdbb_color_vars_list" autocomplete="off" spellcheck="false" value="' . esc_attr($color_var_prefill) . '" placeholder="Choose variable" aria-label="Use a design-system color variable">';
     echo '</div>';
     echo '<p class="description">Leave unchecked to keep the icon color defined in the template.</p>';
     echo '</div>';
@@ -981,6 +1017,19 @@ function mdbb_render_general_tab()
     $grid_disabled = empty($locations_raw) ? ' disabled' : '';
     $services_list = mdbb_get_service_pages();
     $services_disabled = empty($services_list) ? ' disabled' : '';
+
+    // Stage-2 tools (header dropdown JSON, Service Areas, sitemap) only make
+    // sense once pages exist: before generation there is no sitemap structure
+    // and no service page URLs to match. Keep them in a locked, non-expandable
+    // accordion until then (unlocks automatically on the post-generate reload).
+    $nav_tools_locked = empty($services_list);
+    echo '<details class="mdbb-accordion mdbb-nav-tools' . ($nav_tools_locked ? ' is-locked' : '') . '" id="mdbb_nav_tools">';
+    if ($nav_tools_locked) {
+        echo '<summary class="mdbb-accordion__summary">Navigation &amp; Sitemap tools <span class="mdbb-nav-tools__hint">— available after you generate pages (the sitemap and service page URLs don\'t exist yet)</span></summary>';
+    } else {
+        echo '<summary class="mdbb-accordion__summary">Navigation &amp; Sitemap tools (header dropdown, Service Areas, sitemap)</summary>';
+    }
+    echo '<div class="mdbb-accordion__body">';
 
     $pre_rendered_grid_json = '';
     if (empty($grid_disabled)) {
@@ -1010,7 +1059,10 @@ function mdbb_render_general_tab()
     echo '<h4 class="mdbb-subhead">Custom Nav Dropdown Generator</h4>';
     echo '<p class="description">Format: Service Title on one line, followed by its Supporting Pages prefixed with <code>&gt; </code>.</p>';
     echo '<div class="mdbb-stack">';
-    echo '<textarea id="mdbb_services_supporting_menu_structure" rows="6" class="large-text" placeholder="EV Chargers&#10;> Dedicated Circuit Installation for EV Chargers&#10;> Level 2 EV Charger Installation&#10;Panel Troubleshooting&#10;> Electrical Panel Upgrade Services"></textarea>';
+    // Pre-fill from the saved option so the structure survives page reloads
+    // (autosaved via AJAX as the user types).
+    $nav_structure_saved = get_option('mdbb_nav_dropdown_structure', '');
+    echo '<textarea id="mdbb_services_supporting_menu_structure" rows="6" class="large-text" placeholder="EV Chargers&#10;> Dedicated Circuit Installation for EV Chargers&#10;> Level 2 EV Charger Installation&#10;Panel Troubleshooting&#10;> Electrical Panel Upgrade Services">' . esc_textarea($nav_structure_saved) . '</textarea>';
     echo '<div class="mdbb-row">';
     echo '<button type="button" id="mdbb_generate_custom_nav_dropdown" class="button button-primary" disabled>Generate & Copy JSON</button>';
     echo '<button type="button" id="mdbb_update_sitemap_menu" class="button button-secondary" disabled>Update Sitemap</button>';
@@ -1020,7 +1072,9 @@ function mdbb_render_general_tab()
     echo '<span id="mdbb_update_sitemap_status" class="mdbb-status" style="display: none;"></span>';
     echo '</div>';
     echo '</div>';
-    
+
+    echo '</div>'; // .mdbb-accordion__body
+    echo '</details>'; // #mdbb_nav_tools
     echo '</div>'; // Actions field
     echo '</div>'; // .mdbb-grid
     echo '</div>'; // Section 3
@@ -1257,13 +1311,12 @@ function mdbb_render_info_page()
     echo '  <button class="button mdbb-info-tab-btn active" data-tab="schemas" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: #e2e8f0; color: #1e293b; transition: all 0.2s;">Empty JSON Schemas</button>';
     echo '  <button class="button mdbb-info-tab-btn" data-tab="tsv-columns" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">Expected TSV Columns</button>';
     echo '  <button class="button mdbb-info-tab-btn" data-tab="database" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">Database Reference</button>';
-    echo '  <button class="button mdbb-info-tab-btn" data-tab="technical" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">Technical Guidelines</button>';
     echo '</div>';
 
     // ── TAB: Empty JSON Schemas ──────────────────────────────────────────
     echo '<div id="mdbb-info-tab-content-schemas" class="mdbb-info-tab-content">';
     echo '  <div class="mdbb-card" style="margin-bottom: 30px; background: #f8fafc; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);">';
-    echo '    <h3 style="margin-top: 0; color: #0f172a; font-size: 1.25rem;">JSON Bleuprints by Page Type</h3>';
+    echo '    <h3 style="margin-top: 0; color: #0f172a; font-size: 1.25rem;">JSON Blueprints by Page Type</h3>';
     echo '    <p style="color: #475569; margin-bottom: 20px;">Use the switcher below to view and copy empty schemas. You can use these layouts to format your TSV or JSON log files for page generation.</p>';
     
     // Subtabs for page types
@@ -1450,6 +1503,16 @@ function mdbb_render_info_page()
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_why_choose_icon_color</td><td style="padding: 12px;">String (CSS color)</td><td style="padding: 12px;">Global Why Choose icon (glyph) color; empty keeps the template default.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_privacy_email</td><td style="padding: 12px;">String (Email)</td><td style="padding: 12px;">The support email address written to dynamic Legal Pages.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_privacy_address</td><td style="padding: 12px;">String</td><td style="padding: 12px;">The physical address written to dynamic Legal Pages.</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_home_cta_title</td><td style="padding: 12px;">String</td><td style="padding: 12px;">CTA heading captured from the parsed Home page; reused on static pages (Privacy, Terms, etc.).</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_home_cta_text</td><td style="padding: 12px;">String</td><td style="padding: 12px;">CTA body text captured from the parsed Home page; reused on static pages.</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_nav_dropdown_structure</td><td style="padding: 12px;">Text</td><td style="padding: 12px;">Autosaved Custom Nav Dropdown Generator structure (survives page reloads).</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_md_file_order</td><td style="padding: 12px;">Array</td><td style="padding: 12px;">Saved drag-and-drop order of uploaded service page files (drives post dates / site order).</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_upload_type</td><td style="padding: 12px;">String</td><td style="padding: 12px;">Input type used by the last generation run (file upload vs. textarea).</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_seo_company_name</td><td style="padding: 12px;">String</td><td style="padding: 12px;">SEO Settings: [Company Name] placeholder value.</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_seo_services</td><td style="padding: 12px;">String</td><td style="padding: 12px;">SEO Settings: [Services] placeholder (the company\'s line of business).</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_seo_city_state</td><td style="padding: 12px;">String</td><td style="padding: 12px;">SEO Settings: [City, State] placeholder value.</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_seo_cta</td><td style="padding: 12px;">String</td><td style="padding: 12px;">SEO Settings: [CTA] placeholder (call-to-action label).</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_seo_list_services</td><td style="padding: 12px;">Text</td><td style="padding: 12px;">SEO Settings: [List of a Few Services] placeholder value.</td></tr>';
     echo '      </tbody>';
     echo '    </table>';
     echo '  </div>';
@@ -1473,19 +1536,6 @@ function mdbb_render_info_page()
     echo '    </table>';
     echo '  </div>';
     
-    echo '</div>';
-
-    // ── TAB: Technical Guidelines ──────────────────────────────────────────
-    echo '<div id="mdbb-info-tab-content-technical" class="mdbb-info-tab-content" style="display: none;">';
-    echo '  <div class="mdbb-card" style="margin-bottom: 30px; background: #ffffff; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">';
-    echo '    <h3 style="margin-top: 0; color: #0f172a; font-size: 1.25rem;">Core Technical Rules</h3>';
-    echo '    <ul style="color: #475569; padding-left: 20px; line-height: 1.8;">';
-    echo '      <li><strong>Odd Grid Alignment:</strong> If the number of elements in <code>WhyChooseItems</code> or <code>BenefitItems</code> is an odd number, the system automatically appends a grid CSS rule to the very last cloned element to make it stretch full width: <code>grid-column-start: 1; grid-column-end: -1;</code>.</li>';
-    echo '      <li><strong>Case-Insensitive Interlinking:</strong> When generating Service Pages, any mentions of service titles inside other paragraphs are parsed case-insensitively and converted into active hyperlink elements pointing to the respective URL slug.</li>';
-    echo '      <li><strong>Neumorphic CSS:</strong> The admin stylesheet uses modern neomorphic and soft-shadow palettes tailored in standard CSS HSL gradients for an exceptionally premium WordPress UI experience.</li>';
-    echo '      <li><strong>Log Safe Fallback:</strong> Removing the raw text placeholder fields (such as <code>faq_section_body</code>) from modern schemas will not break backwards log loading. The importer handles missing parameters safely by executing isset comparisons.</li>';
-    echo '    </ul>';
-    echo '  </div>';
     echo '</div>';
 
     // Helper to render TSV headers in beautiful bordered grid cells
@@ -1523,6 +1573,7 @@ function mdbb_render_info_page()
     echo '    <div id="tsv-supporting" class="mdbb-tsv-content-block" style="position: relative;">';
     echo '      <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#supporting-tsv-headers" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Headers</button>';
     echo mdbb_render_tsv_headers_grid($supporting_cols, 'supporting-tsv-headers');
+    echo '      <p style="color: #64748b; font-size: 12px; margin: 0;">Header matching is case-insensitive. The <code>FAQs Reviewed By:</code> column is also accepted as <code>FAQs Reviewed By</code>, <code>Reviewed By:</code> or <code>Reviewed By</code>. Benefit/Why Choose/Service/Q&amp;A columns are dynamic &mdash; add as many numbered pairs as needed.</p>';
     echo '    </div>';
 
     // Service Page TSV Content

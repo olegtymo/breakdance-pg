@@ -691,7 +691,10 @@
   line-height: 1.2;
   padding: 7px 16px;
   border-radius: 7px;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 #bdpg-wrap .mdbb-segmented__btn:hover {
   color: var(--mdbb-brand-strong);
@@ -720,7 +723,9 @@
   border: 1px solid #c7d2fe;
   border-radius: 8px;
   background: #f8faff;
-  overflow: hidden;
+  /* No overflow:hidden — it would clip the variable dropdown that pops out
+     past the accordion's bottom edge. Corner clipping of the summary hover
+     background is handled by the summary's own border-radius below. */
 }
 #bdpg-wrap .mdbb-accordion--wide {
   max-width: 100%;
@@ -735,6 +740,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  border-radius: 7px;
+}
+#bdpg-wrap .mdbb-accordion[open] > .mdbb-accordion__summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 #bdpg-wrap .mdbb-accordion__summary::-webkit-details-marker {
   display: none;
@@ -753,6 +763,28 @@
 #bdpg-wrap .mdbb-accordion__body {
   padding: 14px;
   border-top: 1px solid #e0e7ff;
+}
+
+/* Stage-2 navigation tools: locked (non-expandable) until pages are generated. */
+#bdpg-wrap .mdbb-nav-tools.is-locked {
+  background: #f1f3f6;
+  border-color: var(--mdbb-border);
+}
+#bdpg-wrap .mdbb-nav-tools.is-locked > .mdbb-accordion__summary {
+  cursor: not-allowed;
+  color: var(--mdbb-text-muted);
+}
+#bdpg-wrap .mdbb-nav-tools.is-locked > .mdbb-accordion__summary:hover {
+  background: transparent;
+}
+#bdpg-wrap .mdbb-nav-tools.is-locked > .mdbb-accordion__summary::before {
+  content: "\1F512"; /* padlock replaces the expand arrow */
+  font-size: 0.85rem;
+}
+#bdpg-wrap .mdbb-nav-tools__hint {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--mdbb-text-muted);
 }
 
 #bdpg-wrap button.mdbb-icon-reset {
@@ -882,6 +914,82 @@
   width: auto;
   min-width: 200px;
   max-width: 260px;
+}
+/* Custom variable dropdown (replaces the native datalist): always reopenable
+   and shows the resolved color chip next to each variable name. */
+#bdpg-wrap .mdbb-var-combo {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+}
+#bdpg-wrap .mdbb-var-combo input.mdbb-color-var {
+  width: 100%;
+  padding-right: 28px;
+}
+/* Chevron affordance so the field still reads as a dropdown (the native
+   datalist arrow disappeared when the list attribute was detached). */
+#bdpg-wrap .mdbb-var-combo::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--mdbb-text-muted);
+  border-bottom: 2px solid var(--mdbb-text-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+#bdpg-wrap .mdbb-var-combo:focus-within::after {
+  border-color: var(--mdbb-brand);
+}
+#bdpg-wrap .mdbb-var-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  min-width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--mdbb-border);
+  border-radius: var(--mdbb-radius-sm);
+  box-shadow: 0 6px 16px rgba(30, 41, 59, 0.14);
+  padding: var(--mdbb-space-3xs);
+}
+#bdpg-wrap .mdbb-var-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mdbb-space-xs);
+  padding: 6px 8px;
+  border-radius: var(--mdbb-radius-sm);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--mdbb-text-body);
+  white-space: nowrap;
+}
+#bdpg-wrap .mdbb-var-item:hover,
+#bdpg-wrap .mdbb-var-item.is-active {
+  background: var(--mdbb-brand-soft);
+  color: var(--mdbb-brand-strong);
+}
+#bdpg-wrap .mdbb-var-chip {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(30, 41, 59, 0.25);
+}
+#bdpg-wrap .mdbb-var-chip.is-unknown {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      #dc2626 calc(50% - 1px),
+      #dc2626 calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    #f8fafc;
 }
 #bdpg-wrap .mdbb-checkline {
   display: inline-flex;

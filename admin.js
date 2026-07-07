@@ -1182,6 +1182,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // Stage-2 navigation tools stay locked (non-expandable) until pages have
+  // been generated — there is no sitemap / service URLs to work with before.
+  var navToolsDetails = document.getElementById('mdbb_nav_tools');
+  if (navToolsDetails && navToolsDetails.classList.contains('is-locked')) {
+    var navToolsSummary = navToolsDetails.querySelector('summary');
+    if (navToolsSummary) {
+      navToolsSummary.addEventListener('click', function(e) { e.preventDefault(); });
+    }
+  }
+
   // Enable/disable the Custom Nav buttons based on the structure textarea,
   // and wire the "Update Sitemap" button to rebuild the Sitemap menu.
   var navStructureTextarea = document.getElementById('mdbb_services_supporting_menu_structure');
@@ -1194,7 +1204,20 @@ document.addEventListener('DOMContentLoaded', function () {
       if (generateNavBtn) { generateNavBtn.disabled = empty; }
       if (updateSitemapBtn) { updateSitemapBtn.disabled = empty; }
     };
-    navStructureTextarea.addEventListener('input', toggleNavButtons);
+    // Autosave the structure (debounced) so it survives page reloads.
+    var navSaveTimer = null;
+    var saveNavStructure = function() {
+      var fd = new FormData();
+      fd.append('action', 'mdbb_ajax_save_nav_structure');
+      fd.append('nonce', mdbb_ajax.nonce);
+      fd.append('structure', navStructureTextarea.value);
+      fetch(mdbb_ajax.ajax_url, { method: 'POST', body: fd }).catch(function() {});
+    };
+    navStructureTextarea.addEventListener('input', function() {
+      toggleNavButtons();
+      clearTimeout(navSaveTimer);
+      navSaveTimer = setTimeout(saveNavStructure, 800);
+    });
     toggleNavButtons();
   }
 
@@ -1550,6 +1573,92 @@ document.addEventListener('DOMContentLoaded', function () {
     return /^#([0-9a-f]{6})$/i.test(val) ? val.toLowerCase() : '';
   };
 
+  // Replace the native datalist on a variable input with a custom dropdown:
+  // the datalist hides all suggestions once the field holds an exact match, so
+  // it can't be reopened to change the variable — and it can't show colors.
+  // The custom list always opens on click and renders a color chip per option.
+  var mdbbInitVarCombo = function(input) {
+    if (!input) { return; }
+    var datalist = document.getElementById('mdbb_color_vars_list');
+    if (!datalist) { return; }
+    var values = Array.prototype.map.call(datalist.querySelectorAll('option'), function(o) { return o.value; });
+    if (!values.length) { return; }
+    input.removeAttribute('list');
+    // Keep the browser's own autofill/history popup from covering the custom list.
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('spellcheck', 'false');
+
+    var wrap = document.createElement('span');
+    wrap.className = 'mdbb-var-combo';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    var list = document.createElement('div');
+    list.className = 'mdbb-var-list';
+    list.style.display = 'none';
+    wrap.appendChild(list);
+    var activeIdx = -1;
+
+    var close = function() { list.style.display = 'none'; activeIdx = -1; };
+    var pick = function(value) {
+      input.value = value;
+      close();
+      // Reuse the existing input handler (fills the color text + preview).
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    var render = function(filter) {
+      list.innerHTML = '';
+      var f = (filter || '').toLowerCase();
+      var shown = 0;
+      values.forEach(function(v) {
+        if (f && v.toLowerCase().indexOf(f) === -1) { return; }
+        var item = document.createElement('div');
+        item.className = 'mdbb-var-item';
+        var chip = document.createElement('span');
+        chip.className = 'mdbb-var-chip';
+        var hex = mdbbResolveVarColor(v);
+        if (hex) { chip.style.background = hex; } else { chip.classList.add('is-unknown'); }
+        chip.title = hex || 'Color not resolved';
+        var label = document.createElement('span');
+        label.className = 'mdbb-var-label';
+        label.textContent = v;
+        item.appendChild(chip);
+        item.appendChild(label);
+        // mousedown (not click) so it fires before the input's blur closes the list.
+        item.addEventListener('mousedown', function(e) { e.preventDefault(); pick(v); });
+        list.appendChild(item);
+        shown++;
+      });
+      list.style.display = shown ? '' : 'none';
+    };
+    var openAll = function() { render(''); };
+
+    // Always show the full list on click/focus — even with a value selected —
+    // so the user can reopen it to switch variables without clearing the field.
+    input.addEventListener('mousedown', openAll);
+    input.addEventListener('focus', openAll);
+    input.addEventListener('input', function() { render(input.value.trim()); activeIdx = -1; });
+    input.addEventListener('blur', function() { setTimeout(close, 120); });
+    input.addEventListener('keydown', function(e) {
+      var items = list.querySelectorAll('.mdbb-var-item');
+      if (e.key === 'Escape') { close(); return; }
+      if (list.style.display === 'none' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { openAll(); return; }
+      if (!items.length) { return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = (e.key === 'ArrowDown')
+          ? (activeIdx + 1) % items.length
+          : (activeIdx <= 0 ? items.length - 1 : activeIdx - 1);
+        items.forEach(function(it, i) { it.classList.toggle('is-active', i === activeIdx); });
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && activeIdx >= 0) {
+        e.preventDefault();
+        pick(items[activeIdx].querySelector('.mdbb-var-label').textContent);
+      }
+    });
+  };
+  mdbbInitVarCombo(iconBgVar);
+  mdbbInitVarCombo(iconColorVar);
+
   // Why Choose icon background color: sync swatch <-> text, clear, live preview.
   if (iconBgText) {
     var iconCurrentPreviewEl = document.getElementById('mdbb_icon_current_preview');
@@ -1569,6 +1678,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (iconBgPicker) {
       iconBgPicker.addEventListener('input', function() {
         iconBgText.value = iconBgPicker.value;
+        // Picking a concrete color replaces any chosen design-system variable.
+        if (iconBgVar) { iconBgVar.value = ''; }
         applyBgPreview();
       });
     }
@@ -1628,6 +1739,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (iconColorPicker) {
       iconColorPicker.addEventListener('input', function() {
         iconColorText.value = iconColorPicker.value;
+        // Picking a concrete color replaces any chosen design-system variable.
+        if (iconColorVar) { iconColorVar.value = ''; }
         applyColorPreview();
       });
     }

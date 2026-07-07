@@ -304,7 +304,9 @@ class BDPG_Parser
         $cta_body = trim((string)$get_val(array('CTABody', 'cta_body')));
 
         $faq_heading = trim((string)$get_val(array('FAQHeading', 'faq_heading')));
-        $faq_body = trim((string)$get_val(array('FAQs Reviewed By:', 'FAQBody', 'faq_body')));
+        // Accept the "Reviewed By" column with or without the trailing colon /
+        // "FAQs" prefix — client sheets name it inconsistently.
+        $faq_body = trim((string)$get_val(array('FAQs Reviewed By:', 'FAQs Reviewed By', 'Reviewed By:', 'Reviewed By', 'FAQBody', 'faq_body')));
         $faq_title = trim((string)$get_val(array('FAQTitle', 'faq_title')));
         if (empty($faq_title)) {
             $faq_title = $faq_heading;
@@ -535,7 +537,9 @@ class BDPG_Parser
 
         // FAQ section
         $faq_heading = trim((string)$get_val(array('FAQ H2', 'FAQHeading', 'faq_heading')));
-        $faq_body = trim((string)$get_val(array('FAQs Reviewed By:', 'FAQBody', 'faq_body')));
+        // Accept the "Reviewed By" column with or without the trailing colon /
+        // "FAQs" prefix — client sheets name it inconsistently.
+        $faq_body = trim((string)$get_val(array('FAQs Reviewed By:', 'FAQs Reviewed By', 'Reviewed By:', 'Reviewed By', 'FAQBody', 'faq_body')));
 
         // Dynamic FAQ items: Q1, A1, Q2, A2, ...
         $faq_items = array();
