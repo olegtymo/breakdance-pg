@@ -138,6 +138,12 @@ function mdbb_generate_service_areas()
         'ctaText' => $cta_text
     );
 
+    // Optional custom page heading (empty option keeps the template default).
+    $areas_heading = get_option('mdbb_service_areas_heading', '');
+    if ($areas_heading !== '') {
+        $replacements['Proudly Serving the Following Areas'] = $areas_heading;
+    }
+
     $processed_template = mdbb_recursive_replace($template, $replacements);
 
     $cta_bg_url = get_option('mdbb_home_cta_bg_url', '');

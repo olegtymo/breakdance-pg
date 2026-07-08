@@ -33,10 +33,53 @@ function mdbb_icon_csv_path()
 
 
 /**
- * The built-in Breakdance icon sets, in the order shown in the picker.
+ * Breakdance's own icons table for this site, or '' when unavailable.
+ *
+ * The builder does NOT read the bundled stock-icons.csv at runtime — it
+ * queries the {prefix}breakdance_icons DB table populated on install (which
+ * on older sites holds a different FontAwesome generation than the current
+ * CSV, e.g. FA 5.15.1 in the DB vs FA 6.5.1 in the CSV). Reading the same
+ * table keeps our generated icons pixel-identical to the builder's picker
+ * and also exposes custom icon sets the user uploaded. The CSV remains the
+ * fallback when the table is missing/empty (e.g. CLI tests without WP).
+ */
+function mdbb_breakdance_icons_table()
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+    $cached = '';
+    global $wpdb;
+    if (!isset($wpdb) || !is_object($wpdb)) {
+        return $cached;
+    }
+    foreach (array('breakdance_icons', 'oxygen_icons') as $suffix) {
+        $table = $wpdb->prefix . $suffix;
+        $found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table));
+        if ($found === $table && (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$table}`") > 0) {
+            $cached = $table;
+            break;
+        }
+    }
+    return $cached;
+}
+
+
+/**
+ * The icon sets offered in the picker: the site's own Breakdance sets when
+ * available (includes custom uploaded sets), else the stock CSV sets.
  */
 function mdbb_icon_sets()
 {
+    $table = mdbb_breakdance_icons_table();
+    if ($table !== '') {
+        global $wpdb;
+        $sets = $wpdb->get_col("SELECT DISTINCT icon_set_slug FROM `{$table}` ORDER BY icon_set_slug ASC");
+        if (is_array($sets) && !empty($sets)) {
+            return $sets;
+        }
+    }
     return array(
         'IcoMoon Free',
         'FontAwesome 6 Free - Solid',
@@ -47,14 +90,15 @@ function mdbb_icon_sets()
 
 
 /**
- * Human-friendly label from an icon slug ("icon-address-book." -> "address book").
+ * Human-friendly label from an icon slug ("icon-address-book." -> "Address Book"),
+ * matching how Breakdance's own picker displays icon names.
  */
 function mdbb_icon_label_from_slug($slug)
 {
     $label = preg_replace('/^icon-/', '', (string) $slug);
     $label = rtrim($label, '.');
     $label = str_replace('-', ' ', $label);
-    return trim($label);
+    return ucwords(trim($label));
 }
 
 
@@ -71,16 +115,67 @@ function mdbb_search_icons($search = '', $set = '', $offset = 0, $limit = 60)
 {
     $result = array('icons' => array(), 'has_more' => false, 'available' => true);
 
+    $search = strtolower(trim(str_replace('-', ' ', (string) $search)));
+    $set = trim((string) $set);
+    $offset = max(0, (int) $offset);
+    $limit = max(1, min(200, (int) $limit));
+
+    // Preferred source: the same DB table the Breakdance builder reads, so the
+    // offered SVGs are identical to the builder's picker (see
+    // mdbb_breakdance_icons_table() for why this differs from the CSV).
+    $table = mdbb_breakdance_icons_table();
+    if ($table !== '') {
+        global $wpdb;
+        $where = array("svg_code <> ''");
+        if ($set !== '') {
+            $where[] = $wpdb->prepare('icon_set_slug = %s', $set);
+        }
+        if ($search !== '') {
+            // DB names are normalized (no "icon-" prefix, spaces, no dots) but
+            // custom-set names may not be — normalize both sides in SQL.
+            $like = '%' . $wpdb->esc_like($search) . '%';
+            $where[] = $wpdb->prepare(
+                "(REPLACE(REPLACE(name, '-', ' '), '.', '') LIKE %s OR REPLACE(REPLACE(slug, '-', ' '), '.', '') LIKE %s)",
+                $like,
+                $like
+            );
+        }
+        $order = 'name ASC';
+        if ($search !== '') {
+            // Exact name first, then prefix matches, then the rest.
+            $order = $wpdb->prepare(
+                '(name = %s) DESC, (name LIKE %s) DESC, name ASC',
+                $search,
+                $wpdb->esc_like($search) . '%'
+            );
+        }
+        $sql = 'SELECT slug, name, icon_set_slug, svg_code FROM `' . $table . '`'
+            . ' WHERE ' . implode(' AND ', $where)
+            . ' ORDER BY ' . $order
+            . $wpdb->prepare(' LIMIT %d OFFSET %d', $limit + 1, $offset);
+        $rows = $wpdb->get_results($sql, ARRAY_A);
+        if (is_array($rows)) {
+            $result['has_more'] = count($rows) > $limit;
+            foreach (array_slice($rows, 0, $limit) as $row) {
+                $label = trim((string) $row['name']) !== ''
+                    ? ucwords(trim((string) $row['name']))
+                    : mdbb_icon_label_from_slug($row['slug']);
+                $result['icons'][] = array(
+                    'slug' => $row['slug'],
+                    'name' => $label,
+                    'svgCode' => $row['svg_code'],
+                    'iconSetSlug' => $row['icon_set_slug'],
+                );
+            }
+            return $result;
+        }
+    }
+
     $path = mdbb_icon_csv_path();
     if ($path === '') {
         $result['available'] = false;
         return $result;
     }
-
-    $search = strtolower(trim(str_replace('-', ' ', (string) $search)));
-    $set = trim((string) $set);
-    $offset = max(0, (int) $offset);
-    $limit = max(1, min(200, (int) $limit));
 
     $fh = fopen($path, 'r');
     if ($fh === false) {
@@ -88,6 +183,12 @@ function mdbb_search_icons($search = '', $set = '', $offset = 0, $limit = 60)
         return $result;
     }
 
+    // With a search term, collect every match and rank it (exact name first,
+    // then prefix, then substring) so e.g. searching "check" surfaces the
+    // icon actually named "Check" at the top instead of burying it between
+    // "Anchor Circle Check" and "Calendar Check". Without a term, keep the
+    // cheap streaming pagination over the CSV.
+    $ranked = array();
     $seen = 0;
     while (($row = fgetcsv($fh)) !== false) {
         if (!is_array($row) || count($row) < 4) {
@@ -102,11 +203,28 @@ function mdbb_search_icons($search = '', $set = '', $offset = 0, $limit = 60)
         }
 
         $label = mdbb_icon_label_from_slug($slug);
+        $icon = array(
+            'slug' => $slug,
+            'name' => $label !== '' ? $label : $slug,
+            'svgCode' => $svg,
+            'iconSetSlug' => $icon_set,
+        );
+
         if ($search !== '') {
-            $haystack = strtolower($label . ' ' . str_replace('-', ' ', (string) $slug));
+            $label_lc = strtolower($label);
+            $haystack = $label_lc . ' ' . strtolower(str_replace('-', ' ', (string) $slug));
             if (strpos($haystack, $search) === false) {
                 continue;
             }
+            if ($label_lc === $search) {
+                $rank = 0; // exact name match
+            } elseif (strpos($label_lc, $search) === 0) {
+                $rank = 1; // name starts with the term
+            } else {
+                $rank = 2; // substring match
+            }
+            $ranked[] = array($rank, $label_lc, $icon);
+            continue;
         }
 
         if ($seen < $offset) {
@@ -118,15 +236,20 @@ function mdbb_search_icons($search = '', $set = '', $offset = 0, $limit = 60)
             break;
         }
         $seen++;
-
-        $result['icons'][] = array(
-            'slug' => $slug,
-            'name' => $label !== '' ? $label : $slug,
-            'svgCode' => $svg,
-            'iconSetSlug' => $icon_set,
-        );
+        $result['icons'][] = $icon;
     }
     fclose($fh);
+
+    if ($search !== '') {
+        usort($ranked, function ($a, $b) {
+            return ($a[0] !== $b[0]) ? ($a[0] - $b[0]) : strcmp($a[1], $b[1]);
+        });
+        $page = array_slice($ranked, $offset, $limit);
+        foreach ($page as $entry) {
+            $result['icons'][] = $entry[2];
+        }
+        $result['has_more'] = (count($ranked) > $offset + $limit);
+    }
 
     return $result;
 }
@@ -415,8 +538,45 @@ function mdbb_sanitize_css_color($val)
  */
 function mdbb_find_icon($slug, $set = '')
 {
+    if ((string) $slug === '') {
+        return null;
+    }
+
+    // Preferred source: the builder's own DB table (identical SVGs; see
+    // mdbb_breakdance_icons_table()).
+    $table = mdbb_breakdance_icons_table();
+    if ($table !== '') {
+        global $wpdb;
+        if ($set !== '') {
+            $sql = $wpdb->prepare(
+                'SELECT slug, name, icon_set_slug, svg_code FROM `' . $table . '` WHERE slug = %s AND icon_set_slug = %s LIMIT 1',
+                $slug,
+                $set
+            );
+        } else {
+            $sql = $wpdb->prepare(
+                'SELECT slug, name, icon_set_slug, svg_code FROM `' . $table . '` WHERE slug = %s LIMIT 1',
+                $slug
+            );
+        }
+        $row = $wpdb->get_row($sql, ARRAY_A);
+        if (is_array($row) && !empty($row['svg_code'])) {
+            $label = trim((string) $row['name']) !== ''
+                ? ucwords(trim((string) $row['name']))
+                : mdbb_icon_label_from_slug($row['slug']);
+            return array(
+                'slug' => $row['slug'],
+                'name' => $label,
+                'svgCode' => $row['svg_code'],
+                'iconSetSlug' => $row['icon_set_slug'],
+            );
+        }
+        // Not in the DB — fall through to the CSV (covers icons picked while
+        // the plugin was still reading the CSV).
+    }
+
     $path = mdbb_icon_csv_path();
-    if ($path === '' || (string) $slug === '') {
+    if ($path === '') {
         return null;
     }
 

@@ -241,7 +241,7 @@ function mdbb_get_valid_keys_for_warnings($page_type)
             'SolutionSectionBody', 'BenefitsSectionHeading', 'BenefitsSectionBody',
             'BenefitItems', 'WhychooseSectionHeading', 'WhychooseBody',
             'WhyChooseItems', 'ServicesSectionHeading', 'ServicesSectionBody', 'Services', 'CTAHeading',
-            'CTABody', 'FAQHeading', 'FAQs'
+            'CTABody', 'FAQHeading', 'FAQBody', 'FAQs'
         );
     } else {
         return array(

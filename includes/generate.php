@@ -46,6 +46,15 @@ function mdbb_handle_generate_pages()
 
     update_option('mdbb_button_text', $button_text);
 
+    // Optional heading override for the generated Service Areas page (empty =
+    // keep the template's "Proudly Serving the Following Areas").
+    $service_areas_heading = isset($_POST['mdbb_service_areas_heading']) ? sanitize_text_field(wp_unslash($_POST['mdbb_service_areas_heading'])) : '';
+    if ($service_areas_heading === '') {
+        delete_option('mdbb_service_areas_heading');
+    } else {
+        update_option('mdbb_service_areas_heading', $service_areas_heading);
+    }
+
     // Persist the global "Why Choose" icon before generation so apply_content
     // can inject it. The admin UI's source switcher (Default / From set / Custom)
     // posts mdbb_why_choose_icon_source; that active tab is the single source of
@@ -168,6 +177,14 @@ function mdbb_handle_generate_pages()
         if (!empty($files)) {
             foreach ($files as $file) {
                 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                // Surface unrecognized TSV columns (misnamed headers are otherwise
+                // silently ignored and the page generates with empty fields).
+                if ($ext === 'tsv' && isset($file['tmp_name']) && is_readable($file['tmp_name'])) {
+                    $first_line = (string) strtok((string) file_get_contents($file['tmp_name']), "\r\n");
+                    if ($first_line !== '') {
+                        $warnings = array_merge($warnings, mdbb_collect_unknown_header_warnings(explode("\t", $first_line), $file['name']));
+                    }
+                }
                 $pages_to_add = mdbb_parse_uploaded_file($file);
                 if (is_wp_error($pages_to_add)) {
                     $errors[] = $pages_to_add->get_error_message();
@@ -191,6 +208,7 @@ function mdbb_handle_generate_pages()
         if (!empty($service_pages_tsv)) {
             $rows = BDPG_Parser::parse_tsv_string($service_pages_tsv);
             if (!empty($rows)) {
+                $warnings = array_merge($warnings, mdbb_collect_unknown_header_warnings($rows[0], 'Service Pages Textarea'));
                 $parsed_tsv = BDPG_Parser::parse_rows($rows, 'service-page');
                 if (is_wp_error($parsed_tsv)) {
                     $errors[] = 'Textarea TSV Error: ' . $parsed_tsv->get_error_message();
@@ -222,6 +240,7 @@ function mdbb_handle_generate_pages()
     if (!empty($home_page_tsv) && $generate_home) {
             $rows = BDPG_Parser::parse_tsv_string($home_page_tsv);
             if (!empty($rows)) {
+                $warnings = array_merge($warnings, mdbb_collect_unknown_header_warnings($rows[0], 'Home Textarea'));
                 $parsed_home = BDPG_Parser::parse_rows($rows, 'Home');
                 if (is_wp_error($parsed_home)) {
                     $errors[] = 'Home Page Textarea TSV Error: ' . $parsed_home->get_error_message();
@@ -248,6 +267,7 @@ function mdbb_handle_generate_pages()
         if (!empty($about_page_tsv) && $generate_about_us) {
             $rows = BDPG_Parser::parse_tsv_string($about_page_tsv);
             if (!empty($rows)) {
+                $warnings = array_merge($warnings, mdbb_collect_unknown_header_warnings($rows[0], 'About Us Textarea'));
                 $parsed_about = BDPG_Parser::parse_rows($rows, 'About Us');
                 if (is_wp_error($parsed_about)) {
                     $errors[] = 'About Us Page Textarea TSV Error: ' . $parsed_about->get_error_message();
@@ -274,6 +294,7 @@ function mdbb_handle_generate_pages()
     if (!empty($supporting_pages_tsv)) {
         $rows = BDPG_Parser::parse_tsv_string($supporting_pages_tsv);
         if (!empty($rows)) {
+            $warnings = array_merge($warnings, mdbb_collect_unknown_header_warnings($rows[0], 'Supporting Pages Textarea'));
             $parsed_supporting = BDPG_Parser::parse_rows($rows, 'supporting-page');
             if (is_wp_error($parsed_supporting)) {
                 $errors[] = 'Supporting Pages Textarea TSV Error: ' . $parsed_supporting->get_error_message();

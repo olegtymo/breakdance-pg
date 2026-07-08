@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: Breakdance PG
-Version: 7.4.0
+Version: 7.5.0
 Author: Easyfish
 */
 

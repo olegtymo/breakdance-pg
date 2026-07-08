@@ -171,3 +171,93 @@ function mdbb_collect_empty_field_warnings($parsed, $valid_keys, $label, $skip_k
 
     return $warnings;
 }
+
+
+/**
+ * Warn about TSV header columns the parser does not recognize, so a misnamed
+ * column (e.g. "FAQs Reviewd By") fails loudly instead of silently generating
+ * pages with empty fields. Suggests the closest known header for near misses.
+ *
+ * @param array  $header_row First TSV row (column names).
+ * @param string $label      Input label used to prefix the warnings.
+ * @return string[] Warning messages (empty when every column is recognized).
+ */
+function mdbb_collect_unknown_header_warnings($header_row, $label)
+{
+    // Every header alias accepted by BDPG_Parser (all page types, lowercased).
+    static $known = array(
+        // Identity / SEO
+        'page title', 'pagetitle', 'title', 'h1', 'page_type', 'pagetype', 'page type',
+        'primary keyword', 'primarykeyword', 'primary_keyword',
+        'seo title tag', 'seotitle', 'seo_title',
+        'seo meta description', 'seometa', 'seo_meta', 'meta_description', 'meta description',
+        'url slug', 'pageslug', 'page_slug', 'slug',
+        // Intro / problem-solution
+        'intro paragraph 1', 'intro paragraph 2', 'introsectionheading', 'introsectionbody',
+        'intro_section_heading', 'intro_section_body',
+        'problem solution h2', 'solutionsectionheading', 'solutionsectionbody',
+        // Benefits
+        'benefits h2', 'benefits intro', 'benefitssectionheading', 'benefitssectionbody', 'benefititems',
+        // Why Choose
+        'why choose h2', 'why choose intro', 'whychoosesectionheading', 'whychoosebody', 'whychooseitems',
+        // Services
+        'comp services h2', 'comp services intro', 'servicessectionheading', 'servicessectionbody', 'services',
+        // CTA
+        'cta h2', 'cta body', 'ctaheading', 'ctabody',
+        // FAQ
+        'faq h2', 'faqheading', 'faqs', 'faqbody', 'faq_body', 'faqtitle',
+        'faqs reviewed by:', 'faqs reviewed by', 'reviewed by:', 'reviewed by',
+        // Home-specific
+        'heroheading', 'herobody', 'welcomeheading', 'welcomebody', 'reviewsheading', 'reviewsbody',
+        'locationsheading', 'locationsbody', 'generalseoheading', 'generalseobody',
+    );
+    // Numbered repeating columns (Benefit 3 H3, Q7, ...).
+    static $dynamic = array(
+        '/^benefit \d+ (h3|body)$/',
+        '/^why choose \d+ (h3|body)$/',
+        '/^service \d+ (h3|body)$/',
+        '/^problem solution p\d+$/',
+        '/^q\d+$/',
+        '/^a\d+$/',
+    );
+
+    $warnings = array();
+    foreach ((array) $header_row as $col) {
+        $col = trim((string) $col);
+        if ($col === '') {
+            continue;
+        }
+        $lc = strtolower($col);
+        if (in_array($lc, $known, true)) {
+            continue;
+        }
+        $matches_dynamic = false;
+        foreach ($dynamic as $rx) {
+            if (preg_match($rx, $lc)) {
+                $matches_dynamic = true;
+                break;
+            }
+        }
+        if ($matches_dynamic) {
+            continue;
+        }
+        // Typo hint: suggest the closest known header when it's a near miss.
+        $best = '';
+        $best_dist = PHP_INT_MAX;
+        foreach ($known as $k) {
+            $d = levenshtein($lc, $k);
+            if ($d < $best_dist) {
+                $best_dist = $d;
+                $best = $k;
+            }
+        }
+        $msg = $label . ': Column "' . $col . '" is not a recognized header — its data was IGNORED.';
+        if ($best !== '' && $best_dist <= max(2, (int) floor(strlen($lc) * 0.25))) {
+            $msg .= ' Did you mean "' . $best . '"?';
+        } else {
+            $msg .= ' See Info → Expected TSV Columns for supported headers.';
+        }
+        $warnings[] = $msg;
+    }
+    return $warnings;
+}

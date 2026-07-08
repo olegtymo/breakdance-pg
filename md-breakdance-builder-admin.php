@@ -518,6 +518,7 @@ function mdbb_render_admin_page()
             delete_option('mdbb_why_choose_icon_bg');
             delete_option('mdbb_why_choose_icon_color');
             delete_option('mdbb_nav_dropdown_structure');
+            delete_option('mdbb_service_areas_heading');
             delete_option('mdbb_service_pages');
             delete_option('mdbb_supporting_pages');
             delete_option('mdbb_privacy_email');
@@ -789,23 +790,9 @@ function mdbb_render_general_tab()
         }
     }
     
-    // Phone Number Display (Task 3)
+    // Current phone value (the "Current Phone Configuration" display lives in
+    // the Post-Generation Setup section below the Generated pages overview).
     $stored_phone = get_option('mdbb_phone_number', '');
-    if ($stored_phone) {
-        // Strip everything except digits
-        $digits = preg_replace('/\D/', '', $stored_phone);
-        // Assuming US number, ensure +1 prefix if 10 digits
-        if (strlen($digits) === 10) {
-            $digits = '1' . $digits;
-        }
-        $formatted_tel = 'tel:+' . $digits;
-        
-        echo '<div class="mdbb-card" style="margin-top: 20px; max-width: 100%;">';
-        echo '<h3>Current Phone Configuration</h3>';
-        echo '<p><strong>User Input:</strong> ' . esc_html($stored_phone) . '</p>';
-        echo '<p><strong>Formatted:</strong> <code>' . esc_html($formatted_tel) . '</code></p>';
-        echo '</div>';
-    }
 
     echo '<form method="post" enctype="multipart/form-data" id="mdbb-generator-form">';
     wp_nonce_field('mdbb_generate_pages');
@@ -824,6 +811,10 @@ function mdbb_render_general_tab()
     echo '<div class="mdbb-field mdbb-field--full"><label for="mdbb_button_text">Button Text</label>';
     echo '<input name="mdbb_button_text" id="mdbb_button_text" type="text" class="regular-text" placeholder="Get A Free Estimate!" value="' . esc_attr($stored_button_text) . '" required>';
     echo '<p class="description">This text will be used for all CTA buttons across all generated pages.</p></div>';
+    $service_areas_heading = get_option('mdbb_service_areas_heading', '');
+    echo '<div class="mdbb-field mdbb-field--full"><label for="mdbb_service_areas_heading">Service Areas Heading</label>';
+    echo '<input name="mdbb_service_areas_heading" id="mdbb_service_areas_heading" type="text" class="regular-text" value="' . esc_attr($service_areas_heading) . '">';
+    echo '<p class="description">Replaces &ldquo;Proudly Serving the Following Areas&rdquo; on the generated Service Areas page. Leave empty to keep the template default.</p></div>';
     echo '</div>'; // .mdbb-grid
     echo '</div>'; // Section 1
 
@@ -911,7 +902,10 @@ function mdbb_render_general_tab()
     // Panel: From set (Breakdance icon-library search).
     echo '<div class="mdbb-icon-panel" data-icon-panel="set"' . ($icon_source === 'set' ? '' : ' style="display:none;"') . '>';
     echo '<div class="mdbb-icon-controls">';
-    $icon_filter_default = $why_choose_icon_set !== '' ? $why_choose_icon_set : '';
+    // Always default to "All icon sets": preselecting the saved icon's set
+    // silently narrowed searches (e.g. "Check" lives in FontAwesome Solid and
+    // was invisible while the filter sat on IcoMoon).
+    $icon_filter_default = '';
     echo '<select id="mdbb_icon_set_filter" class="mdbb-icon-set-filter">';
     echo '<option value=""' . selected($icon_filter_default, '', false) . '>All icon sets</option>';
     if (function_exists('mdbb_icon_sets')) {
@@ -1005,77 +999,14 @@ function mdbb_render_general_tab()
 
     echo '<div class="mdbb-divider"></div>';
 
-    // ── Section 3: Locations & Navigation Menu ────────────────────────────────
+    // ── Section 3: Locations ──────────────────────────────────────────────────
+    // (Footer Locations and the Navigation & Sitemap tools live in the
+    // Post-Generation Setup section below the Generated pages overview.)
     echo '<div class="mdbb-section">';
-    echo '<h3 class="mdbb-section__title">Locations &amp; Navigation Menu</h3>';
+    echo '<h3 class="mdbb-section__title">Locations</h3>';
     echo '<div class="mdbb-grid">';
-    echo '<div class="mdbb-field"><label for="mdbb_locations">Locations (one per line)</label>';
+    echo '<div class="mdbb-field mdbb-field--full"><label for="mdbb_locations">Locations (one per line)</label>';
     echo '<textarea name="mdbb_locations" id="mdbb_locations" rows="8" class="large-text" placeholder="Rock Hill, SC&#10;Fort Mill, SC&#10;Monroe, NC&#10;Indian Land, SC&#10;Waxhaw, NC">' . esc_textarea($locations_raw) . '</textarea></div>';
-    echo '<div class="mdbb-field"><label for="mdbb_locations_main_preview">Footer Locations</label>';
-    echo '<textarea readonly rows="8" class="large-text" id="mdbb_locations_main_preview">' . esc_textarea($locations_preview_main) . '</textarea></div>';
-    echo '<div class="mdbb-field mdbb-field--full">';
-    $grid_disabled = empty($locations_raw) ? ' disabled' : '';
-    $services_list = mdbb_get_service_pages();
-    $services_disabled = empty($services_list) ? ' disabled' : '';
-
-    // Stage-2 tools (header dropdown JSON, Service Areas, sitemap) only make
-    // sense once pages exist: before generation there is no sitemap structure
-    // and no service page URLs to match. Keep them in a locked, non-expandable
-    // accordion until then (unlocks automatically on the post-generate reload).
-    $nav_tools_locked = empty($services_list);
-    echo '<details class="mdbb-accordion mdbb-nav-tools' . ($nav_tools_locked ? ' is-locked' : '') . '" id="mdbb_nav_tools">';
-    if ($nav_tools_locked) {
-        echo '<summary class="mdbb-accordion__summary">Navigation &amp; Sitemap tools <span class="mdbb-nav-tools__hint">— available after you generate pages (the sitemap and service page URLs don\'t exist yet)</span></summary>';
-    } else {
-        echo '<summary class="mdbb-accordion__summary">Navigation &amp; Sitemap tools (header dropdown, Service Areas, sitemap)</summary>';
-    }
-    echo '<div class="mdbb-accordion__body">';
-
-    $pre_rendered_grid_json = '';
-    if (empty($grid_disabled)) {
-        $pre_rendered_grid_json = mdbb_generate_header_grid_json_string($locations_raw);
-    }
-    $pre_rendered_services_json = '';
-    if (empty($services_disabled)) {
-        $pre_rendered_services_json = mdbb_generate_header_services_json_string($services_list);
-    }
-
-    echo '<textarea id="mdbb_header_grid_json_val" style="display:none;">' . esc_textarea($pre_rendered_grid_json) . '</textarea>';
-    echo '<textarea id="mdbb_header_services_json_val" style="display:none;">' . esc_textarea($pre_rendered_services_json) . '</textarea>';
-
-    echo '<div class="mdbb-stack actions">';
-    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_grid_json" class="button button-secondary"' . $grid_disabled . '>Copy Service Areas</button><span id="mdbb_copy_status" class="mdbb-status" style="display: none;"></span></div>';
-    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_services_json" class="button button-secondary"' . $services_disabled . '>Copy Header Services</button><span id="mdbb_copy_services_status" class="mdbb-status" style="display: none;"></span></div>';
-    echo '</div>';
-    
-    // Add Custom Nav Dropdown Generator
-    $template_path = plugin_dir_path(__FILE__) . 'templates/header-services-supporting.json';
-    $custom_nav_base_json = '';
-    if (file_exists($template_path)) {
-        $custom_nav_base_json = file_get_contents($template_path);
-    }
-    echo '<textarea id="mdbb_custom_nav_base_json" style="display:none;">' . esc_textarea($custom_nav_base_json) . '</textarea>';
-    echo '<div class="mdbb-divider"></div>';
-    echo '<h4 class="mdbb-subhead">Custom Nav Dropdown Generator</h4>';
-    echo '<p class="description">Format: Service Title on one line, followed by its Supporting Pages prefixed with <code>&gt; </code>.</p>';
-    echo '<div class="mdbb-stack">';
-    // Pre-fill from the saved option so the structure survives page reloads
-    // (autosaved via AJAX as the user types).
-    $nav_structure_saved = get_option('mdbb_nav_dropdown_structure', '');
-    echo '<textarea id="mdbb_services_supporting_menu_structure" rows="6" class="large-text" placeholder="EV Chargers&#10;> Dedicated Circuit Installation for EV Chargers&#10;> Level 2 EV Charger Installation&#10;Panel Troubleshooting&#10;> Electrical Panel Upgrade Services">' . esc_textarea($nav_structure_saved) . '</textarea>';
-    echo '<div class="mdbb-row">';
-    echo '<button type="button" id="mdbb_generate_custom_nav_dropdown" class="button button-primary" disabled>Generate & Copy JSON</button>';
-    echo '<button type="button" id="mdbb_update_sitemap_menu" class="button button-secondary" disabled>Update Sitemap</button>';
-    echo '</div>';
-    echo '<div class="mdbb-row">';
-    echo '<span id="mdbb_custom_nav_status" class="mdbb-status" style="display: none;"></span>';
-    echo '<span id="mdbb_update_sitemap_status" class="mdbb-status" style="display: none;"></span>';
-    echo '</div>';
-    echo '</div>';
-
-    echo '</div>'; // .mdbb-accordion__body
-    echo '</details>'; // #mdbb_nav_tools
-    echo '</div>'; // Actions field
     echo '</div>'; // .mdbb-grid
     echo '</div>'; // Section 3
 
@@ -1146,10 +1077,106 @@ function mdbb_render_general_tab()
     echo '</form>';
 
     $services = mdbb_get_service_pages();
-    
+
     $supporting = mdbb_get_supporting_pages();
     echo '<h2>Generated pages</h2>';
     mdbb_render_pages_overview_table($services, $supporting);
+
+    // ── Post-Generation Setup ─────────────────────────────────────────────────
+    // Everything the user needs AFTER pages are generated, in one place: the
+    // phone values to paste into the header, the ordered footer locations, and
+    // the navigation/sitemap tools.
+    echo '<div class="mdbb-divider"></div>';
+    echo '<div class="mdbb-section">';
+    echo '<h3 class="mdbb-section__title">Post-Generation Setup</h3>';
+    echo '<div class="mdbb-grid">';
+
+    // Current phone configuration (User Input + the tel: format used in links).
+    echo '<div class="mdbb-field"><label>Current Phone Configuration</label>';
+    if ($stored_phone) {
+        $digits = preg_replace('/\D/', '', $stored_phone);
+        // Assuming US number, ensure +1 prefix if 10 digits.
+        if (strlen($digits) === 10) {
+            $digits = '1' . $digits;
+        }
+        $formatted_tel = 'tel:+' . $digits;
+        echo '<p style="margin: 0;"><strong>User Input:</strong> ' . esc_html($stored_phone) . '</p>';
+        echo '<p style="margin: 0;"><strong>Formatted:</strong> <code>' . esc_html($formatted_tel) . '</code></p>';
+    } else {
+        echo '<p class="description">Not configured yet &mdash; fill in the Phone field above and generate pages.</p>';
+    }
+    echo '</div>';
+
+    // Footer Locations: ordered copy source for the footer.
+    echo '<div class="mdbb-field"><label for="mdbb_locations_main_preview">Footer Locations</label>';
+    echo '<textarea readonly rows="8" class="large-text" id="mdbb_locations_main_preview">' . esc_textarea($locations_preview_main) . '</textarea></div>';
+
+    // Navigation & Sitemap tools (locked until pages have been generated).
+    echo '<div class="mdbb-field mdbb-field--full">';
+    $grid_disabled = empty($locations_raw) ? ' disabled' : '';
+    $services_list = $services;
+    $services_disabled = empty($services_list) ? ' disabled' : '';
+
+    // These tools only make sense once pages exist: before generation there is
+    // no sitemap structure and no service page URLs to match. Keep them in a
+    // locked, non-expandable accordion until then (unlocks automatically on the
+    // post-generate reload).
+    $nav_tools_locked = empty($services_list);
+    echo '<details class="mdbb-accordion mdbb-nav-tools' . ($nav_tools_locked ? ' is-locked' : '') . '" id="mdbb_nav_tools">';
+    if ($nav_tools_locked) {
+        echo '<summary class="mdbb-accordion__summary">Navigation &amp; Sitemap tools <span class="mdbb-nav-tools__hint">— available after you generate pages (the sitemap and service page URLs don\'t exist yet)</span></summary>';
+    } else {
+        echo '<summary class="mdbb-accordion__summary">Navigation &amp; Sitemap tools (header dropdown, Service Areas, sitemap)</summary>';
+    }
+    echo '<div class="mdbb-accordion__body">';
+
+    $pre_rendered_grid_json = '';
+    if (empty($grid_disabled)) {
+        $pre_rendered_grid_json = mdbb_generate_header_grid_json_string($locations_raw);
+    }
+    $pre_rendered_services_json = '';
+    if (empty($services_disabled)) {
+        $pre_rendered_services_json = mdbb_generate_header_services_json_string($services_list);
+    }
+
+    echo '<textarea id="mdbb_header_grid_json_val" style="display:none;">' . esc_textarea($pre_rendered_grid_json) . '</textarea>';
+    echo '<textarea id="mdbb_header_services_json_val" style="display:none;">' . esc_textarea($pre_rendered_services_json) . '</textarea>';
+
+    echo '<div class="mdbb-stack actions">';
+    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_grid_json" class="button button-secondary"' . $grid_disabled . '>Copy Service Areas</button><span id="mdbb_copy_status" class="mdbb-status" style="display: none;"></span></div>';
+    echo '<div class="mdbb-row"><button type="button" id="mdbb_copy_header_services_json" class="button button-secondary"' . $services_disabled . '>Copy Header Services</button><span id="mdbb_copy_services_status" class="mdbb-status" style="display: none;"></span></div>';
+    echo '</div>';
+
+    // Custom Nav Dropdown Generator
+    $template_path = plugin_dir_path(__FILE__) . 'templates/header-services-supporting.json';
+    $custom_nav_base_json = '';
+    if (file_exists($template_path)) {
+        $custom_nav_base_json = file_get_contents($template_path);
+    }
+    echo '<textarea id="mdbb_custom_nav_base_json" style="display:none;">' . esc_textarea($custom_nav_base_json) . '</textarea>';
+    echo '<div class="mdbb-divider"></div>';
+    echo '<h4 class="mdbb-subhead">Custom Nav Dropdown Generator</h4>';
+    echo '<p class="description">Format: Service Title on one line, followed by its Supporting Pages prefixed with <code>&gt; </code>.</p>';
+    echo '<div class="mdbb-stack">';
+    // Pre-fill from the saved option so the structure survives page reloads
+    // (autosaved via AJAX as the user types).
+    $nav_structure_saved = get_option('mdbb_nav_dropdown_structure', '');
+    echo '<textarea id="mdbb_services_supporting_menu_structure" rows="6" class="large-text" placeholder="EV Chargers&#10;> Dedicated Circuit Installation for EV Chargers&#10;> Level 2 EV Charger Installation&#10;Panel Troubleshooting&#10;> Electrical Panel Upgrade Services">' . esc_textarea($nav_structure_saved) . '</textarea>';
+    echo '<div class="mdbb-row">';
+    echo '<button type="button" id="mdbb_generate_custom_nav_dropdown" class="button button-primary" disabled>Generate & Copy JSON</button>';
+    echo '<button type="button" id="mdbb_update_sitemap_menu" class="button button-secondary" disabled>Update Sitemap</button>';
+    echo '</div>';
+    echo '<div class="mdbb-row">';
+    echo '<span id="mdbb_custom_nav_status" class="mdbb-status" style="display: none;"></span>';
+    echo '<span id="mdbb_update_sitemap_status" class="mdbb-status" style="display: none;"></span>';
+    echo '</div>';
+    echo '</div>';
+
+    echo '</div>'; // .mdbb-accordion__body
+    echo '</details>'; // #mdbb_nav_tools
+    echo '</div>'; // Navigation tools field
+    echo '</div>'; // .mdbb-grid
+    echo '</div>'; // Post-Generation Setup section
 }
 
 /**
@@ -1205,20 +1232,30 @@ function mdbb_render_pages_overview_table($services, $supporting)
         array('head' => 'Supporting page URL', 'group' => false, 'url' => true, 'source' => $sup, 'key' => 'url'),
     );
 
-    echo '<div class="mdbb-cols">';
+    // Explicit row tracks (header + data rows) so each column can join them
+    // via subgrid — keeps names and URLs on the same visual row even when a
+    // long value wraps to multiple lines.
+    echo '<div class="mdbb-cols" style="grid-template-rows: repeat(' . (int) ($count + 1) . ', auto);">';
     foreach ($columns as $col) {
         $class = 'mdbb-col' . ($col['group'] ? ' mdbb-col--group-start' : '');
         echo '<div class="' . $class . '">';
         echo '<div class="mdbb-col__head">' . esc_html($col['head']) . '</div>';
         for ($i = 0; $i < $count; $i++) {
-            $value = isset($col['source'][$i]) ? $col['source'][$i][$col['key']] : '';
+            $row = isset($col['source'][$i]) ? $col['source'][$i] : null;
+            $value = $row ? $row[$col['key']] : '';
             echo '<div class="mdbb-col__cell">';
             if ($value === '') {
                 echo '&nbsp;';
             } elseif ($col['url']) {
                 echo '<code>' . esc_html($value) . '</code>';
             } else {
-                echo esc_html($value);
+                // Page names link to the generated page for a quick check.
+                $href = ($row && !empty($row['url'])) ? $row['url'] : '';
+                if ($href !== '') {
+                    echo '<a class="mdbb-col__pagelink" href="' . esc_url($href) . '" target="_blank" rel="noopener">' . esc_html($value) . '</a>';
+                } else {
+                    echo esc_html($value);
+                }
             }
             echo '</div>';
         }
@@ -1283,7 +1320,7 @@ function mdbb_render_logs_page()
             echo '<tr class="mdbb-log-preview-row" data-basename="' . esc_attr($basename) . '" style="display: none; background: #f1f5f9;">';
             echo '<td colspan="2" style="padding: 20px;">';
             echo '<div class="mdbb-log-preview-container" style="position: relative;">';
-            echo '<button type="button" class="button button-small mdbb-close-preview-btn" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #e8eaed; box-shadow: 2px 2px 4px #c5c7ca, -2px -2px 4px #ffffff; border: none; font-weight: 600; cursor: pointer;">Close</button>';
+            echo '<button type="button" class="button button-small mdbb-close-preview-btn">Close</button>';
             echo '<pre class="mdbb-log-json-pre" style="max-height: 400px; overflow: auto; background: #e8eaed; box-shadow: inset 3px 3px 7px #c5c7ca, inset -3px -3px 7px #ffffff; border-radius: 8px; padding: 20px; margin: 0; font-family: monospace; font-size: 12px; white-space: pre-wrap; word-wrap: break-word; color: #334155; border: none;"></pre>';
             echo '</div>';
             echo '</td>';
@@ -1308,9 +1345,9 @@ function mdbb_render_info_page()
 
     // Neomorphic Navigation Tabs
     echo '<div class="mdbb-info-tabs-wrapper" style="margin-top: 30px; display: flex; gap: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 30px;">';
-    echo '  <button class="button mdbb-info-tab-btn active" data-tab="schemas" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: #e2e8f0; color: #1e293b; transition: all 0.2s;">Empty JSON Schemas</button>';
-    echo '  <button class="button mdbb-info-tab-btn" data-tab="tsv-columns" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">Expected TSV Columns</button>';
-    echo '  <button class="button mdbb-info-tab-btn" data-tab="database" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">Database Reference</button>';
+    echo '  <button class="button mdbb-info-tab-btn active" data-tab="schemas" style="padding: 10px 20px; font-weight: 600; border: none; cursor: pointer; background: #e2e8f0; color: #1e293b; transition: all 0.2s;">Empty JSON Schemas</button>';
+    echo '  <button class="button mdbb-info-tab-btn" data-tab="tsv-columns" style="padding: 10px 20px; font-weight: 600; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">Expected TSV Columns</button>';
+    echo '  <button class="button mdbb-info-tab-btn" data-tab="database" style="padding: 10px 20px; font-weight: 600; border: none; cursor: pointer; background: transparent; color: #64748b; transition: all 0.2s;">Database Reference</button>';
     echo '</div>';
 
     // ── TAB: Empty JSON Schemas ──────────────────────────────────────────
@@ -1329,7 +1366,7 @@ function mdbb_render_info_page()
 
     // Subtab Content: Service
     echo '    <div id="mdbb-schema-content-service" class="mdbb-schema-content-block" style="position: relative;">';
-    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#service-schema-code" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Blueprint</button>';
+    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#service-schema-code">Copy Blueprint</button>';
     echo '      <pre id="service-schema-code" style="background: #0f172a; color: #e2e8f0; padding: 20px; border-radius: 8px; max-height: 450px; overflow: auto; font-family: monospace; font-size: 12px; margin: 0; line-height: 1.5; white-space: pre-wrap;">' . esc_html(wp_json_encode(array(
         array(
             'page_type' => 'service',
@@ -1369,7 +1406,7 @@ function mdbb_render_info_page()
 
     // Subtab Content: Supporting
     echo '    <div id="mdbb-schema-content-supporting" class="mdbb-schema-content-block" style="position: relative; display: none;">';
-    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#supporting-schema-code" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Blueprint</button>';
+    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#supporting-schema-code">Copy Blueprint</button>';
     echo '      <pre id="supporting-schema-code" style="background: #0f172a; color: #e2e8f0; padding: 20px; border-radius: 8px; max-height: 450px; overflow: auto; font-family: monospace; font-size: 12px; margin: 0; line-height: 1.5; white-space: pre-wrap;">' . esc_html(wp_json_encode(array(
         array(
             'page_type' => 'supporting-page',
@@ -1410,7 +1447,7 @@ function mdbb_render_info_page()
 
     // Subtab Content: Home
     echo '    <div id="mdbb-schema-content-home" class="mdbb-schema-content-block" style="position: relative; display: none;">';
-    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#home-schema-code" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Blueprint</button>';
+    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#home-schema-code">Copy Blueprint</button>';
     echo '      <pre id="home-schema-code" style="background: #0f172a; color: #e2e8f0; padding: 20px; border-radius: 8px; max-height: 450px; overflow: auto; font-family: monospace; font-size: 12px; margin: 0; line-height: 1.5; white-space: pre-wrap;">' . esc_html(wp_json_encode(array(
         array(
             'page_type' => 'home',
@@ -1451,7 +1488,7 @@ function mdbb_render_info_page()
 
     // Subtab Content: About Us
     echo '    <div id="mdbb-schema-content-about" class="mdbb-schema-content-block" style="position: relative; display: none;">';
-    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#about-schema-code" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Blueprint</button>';
+    echo '      <button class="button button-small mdbb-copy-schema-btn" data-clipboard-target="#about-schema-code">Copy Blueprint</button>';
     echo '      <pre id="about-schema-code" style="background: #0f172a; color: #e2e8f0; padding: 20px; border-radius: 8px; max-height: 450px; overflow: auto; font-family: monospace; font-size: 12px; margin: 0; line-height: 1.5; white-space: pre-wrap;">' . esc_html(wp_json_encode(array(
         array(
             'page_type' => 'about-us',
@@ -1506,6 +1543,7 @@ function mdbb_render_info_page()
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_home_cta_title</td><td style="padding: 12px;">String</td><td style="padding: 12px;">CTA heading captured from the parsed Home page; reused on static pages (Privacy, Terms, etc.).</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_home_cta_text</td><td style="padding: 12px;">String</td><td style="padding: 12px;">CTA body text captured from the parsed Home page; reused on static pages.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_nav_dropdown_structure</td><td style="padding: 12px;">Text</td><td style="padding: 12px;">Autosaved Custom Nav Dropdown Generator structure (survives page reloads).</td></tr>';
+    echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_service_areas_heading</td><td style="padding: 12px;">String</td><td style="padding: 12px;">Custom heading for the Service Areas page; empty keeps &ldquo;Proudly Serving the Following Areas&rdquo;.</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_md_file_order</td><td style="padding: 12px;">Array</td><td style="padding: 12px;">Saved drag-and-drop order of uploaded service page files (drives post dates / site order).</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_upload_type</td><td style="padding: 12px;">String</td><td style="padding: 12px;">Input type used by the last generation run (file upload vs. textarea).</td></tr>';
     echo '        <tr><td style="padding: 12px; font-family: monospace; font-weight: 600;">mdbb_seo_company_name</td><td style="padding: 12px;">String</td><td style="padding: 12px;">SEO Settings: [Company Name] placeholder value.</td></tr>';
@@ -1571,7 +1609,7 @@ function mdbb_render_info_page()
     // Supporting Page TSV Content
     $supporting_cols = "Page Title\tSEO Title Tag\tSEO Meta Description\tURL Slug\tH1\tIntro Paragraph 1\tIntro Paragraph 2\tProblem Solution H2\tProblem Solution P1\tProblem Solution P2\tProblem Solution P3\tProblem Solution P4\tBenefits H2\tBenefits Intro\tBenefit 1 H3\tBenefit 1 Body\tBenefit 2 H3\tBenefit 2 Body\tBenefit 3 H3\tBenefit 3 Body\tBenefit 4 H3\tBenefit 4 Body\tBenefit 5 H3\tBenefit 5 Body\tWhy Choose H2\tWhy Choose Intro\tWhy Choose 1 H3\tWhy Choose 1 Body\tWhy Choose 2 H3\tWhy Choose 2 Body\tWhy Choose 3 H3\tWhy Choose 3 Body\tWhy Choose 4 H3\tWhy Choose 4 Body\tWhy Choose 5 H3\tWhy Choose 5 Body\tComp Services H2\tComp Services Intro\tService 1 H3\tService 1 Body\tService 2 H3\tService 2 Body\tService 3 H3\tService 3 Body\tCTA H2\tCTA Body\tFAQ H2\tQ1\tA1\tQ2\tA2\tQ3\tA3\tQ4\tA4\tQ5\tA5\tFAQs Reviewed By:";
     echo '    <div id="tsv-supporting" class="mdbb-tsv-content-block" style="position: relative;">';
-    echo '      <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#supporting-tsv-headers" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Headers</button>';
+    echo '      <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#supporting-tsv-headers">Copy Headers</button>';
     echo mdbb_render_tsv_headers_grid($supporting_cols, 'supporting-tsv-headers');
     echo '      <p style="color: #64748b; font-size: 12px; margin: 0;">Header matching is case-insensitive. The <code>FAQs Reviewed By:</code> column is also accepted as <code>FAQs Reviewed By</code>, <code>Reviewed By:</code> or <code>Reviewed By</code>. Benefit/Why Choose/Service/Q&amp;A columns are dynamic &mdash; add as many numbered pairs as needed.</p>';
     echo '    </div>';
@@ -1584,13 +1622,13 @@ function mdbb_render_info_page()
     
     echo '      <h4 style="margin-top: 0; margin-bottom: 10px; color: #334155;">#1</h4>';
     echo '      <div style="position: relative; margin-bottom: 30px;">';
-    echo '        <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#service-tsv-headers-v2" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Headers</button>';
+    echo '        <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#service-tsv-headers-v2">Copy Headers</button>';
     echo mdbb_render_tsv_headers_grid($service_cols_v2, 'service-tsv-headers-v2');
     echo '      </div>';
 
     echo '      <h4 style="margin-top: 0; margin-bottom: 10px; color: #334155;">#2</h4>';
     echo '      <div style="position: relative; margin-bottom: 20px;">';
-    echo '        <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#service-tsv-headers-v1" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Headers</button>';
+    echo '        <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#service-tsv-headers-v1">Copy Headers</button>';
     echo mdbb_render_tsv_headers_grid($service_cols_v1, 'service-tsv-headers-v1');
     echo '      </div>';
 
@@ -1607,7 +1645,7 @@ function mdbb_render_info_page()
     // Home Page TSV Content
     $home_cols = "PageTitle\tSeoTitle\tSeoMeta\tPageSlug\tHeroHeading\tHeroBody\tWelcomeHeading\tWelcomeBody\tReviewsHeading\tReviewsBody\tServicesSectionHeading\tServices\tLocationsHeading\tLocationsBody\tGeneralSeoHeading\tGeneralSeoBody\tWhyChooseSectionHeading\tWhyChooseBody\tWhyChooseItems\tFAQHeading\tFAQs\tFAQBody\tCTAHeading\tCTABody";
     echo '    <div id="tsv-home" class="mdbb-tsv-content-block" style="position: relative; display: none;">';
-    echo '      <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#home-tsv-headers" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Headers</button>';
+    echo '      <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#home-tsv-headers">Copy Headers</button>';
     echo mdbb_render_tsv_headers_grid($home_cols, 'home-tsv-headers');
     echo '      <h4 style="margin-top: 0; color: #334155;">Brief Field Definitions:</h4>';
     echo '      <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; color: #475569; font-size: 13px; max-height: 250px; overflow-y: auto;">';
@@ -1621,7 +1659,7 @@ function mdbb_render_info_page()
     // About Us Page TSV Content
     $about_cols = "PageTitle\tSeoTitle\tSeoMeta\tPageSlug\tIntroSectionHeading\tIntroSectionBody\tServicesSectionHeading\tServices\tWhyChooseSectionHeading\tWhyChooseBody\tWhyChooseItems\tCTAHeading\tCTABody";
     echo '    <div id="tsv-about" class="mdbb-tsv-content-block" style="position: relative; display: none;">';
-    echo '      <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#about-tsv-headers" style="position: absolute; top: 15px; right: 15px; z-index: 10; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.1s;">Copy Headers</button>';
+    echo '      <button class="button button-small mdbb-copy-tsv-btn" data-clipboard-target="#about-tsv-headers">Copy Headers</button>';
     echo mdbb_render_tsv_headers_grid($about_cols, 'about-tsv-headers');
     echo '      <h4 style="margin-top: 0; color: #334155;">Brief Field Definitions:</h4>';
     echo '      <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; color: #475569; font-size: 13px; max-height: 250px; overflow-y: auto;">';
